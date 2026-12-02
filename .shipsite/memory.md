@@ -11,13 +11,15 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Never do
-_(none yet)_
+- 2026-12-02 · Do not seed the take with silentWav() or any stub audio. Show the player, “Take ready on this device,” and Download audio only after a real recording; before that the line is “No take yet.” — why: Instrument.tsx initialised takeUrl and takeBlob with silentWav(), so a visitor could download audio they never played. QA expected “No take yet.” (from run_e29ed933-f5f-infra-qa)
 
 ## Product decisions
+- 2026-12-02 · Maker chose build: A visitor sees “No take yet” and no player or Download audio until they record a real performance; recording stops at 2 minutes free or 5 minutes Studio; Studio — why: The three launch blockers are defects in the built instrument, not a wrong product, wrong price, or an owner-only key. The PRD and backend contract already sell compressed local audio on free and lossless WAV plus editable MIDI only after a (from run_e29ed933-f5f-infra-qa)
+- 2026-12-02 · Studio WAV and MIDI come only from a signed-in Studio plan via /api/pay/plan and /api/export/authorize. Never unlock them with a visitor Access menu such as Eligible subscriber (test). When Google or Waffo keys are missi — why: QA reproduced Download lossless WAV and Download MIDI after choosing Eligible subscriber (test) with no account. The tool spec’s test select is a fixture, not the entitlement. (from run_e29ed933-f5f-infra-qa)
 - 2026-12-01 · The instrument is one two-voice keybed: wide keys hold chords, narrow keys add notes, and keyboard, touch and both hands light the same keys. Camera failure must not swap in a second control set. — why: Competitors gate play behind camera permission. The first render showed the chord only after the keys were already on screen, which is the advantage. (from run_68670a42-693-design)
 
 ## Open issues
-_(none yet)_
+- 2026-12-02 · QA keeps finding: real-use-download:take-export:midi: the result is described as MIDI but no MIDI download was offered, in Chromium — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_e29ed933-f5f-infra-qa)
 
 ## Lessons
 - 2026-12-01 · @mediapipe/tasks-vision@0.10.35 was republished: lockfile must use integrity sha512-HOvadwVRE6JC+45nyYhmnywnr5h/J8KZvOeUNVOG9q/0875pZgItznFB9bRTvLc264YSJqiZ1NsIpCStJw/egg== from registry.npmjs.org, not the old sha512-l7U — why: Build check 2026-12-01: npm ci EINTEGRITY, 10231005 bytes. Live registry metadata matches the hash npm actually got. Engineer had blamed EIDLETIMEOUT; that was not the failing check. (from run_2c3a72e3-a6f)

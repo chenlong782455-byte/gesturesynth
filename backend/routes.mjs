@@ -101,23 +101,42 @@ async function currentOrder(env, email) {
     "SELECT * FROM orders WHERE user_email=? AND state='active' AND (expires_at IS NULL OR expires_at>?) ORDER BY updated_at DESC LIMIT 1",
   ).bind(email, now).first().catch(() => null);
 }
-function planView(order) {
-  const paid = Boolean(order && TIERS[order.tier]);
+function planView(order, env) {
+  const paid = Boolean(order && TIERS[order.tier] && paymentReady(env));
   const id = paid ? order.tier : "free";
+  const limits = LIMITS[id];
   return {
     paid,
     plan: paid ? order.tier : null,
-    limits: LIMITS[id],
+    limits,
     used: {},
     tier: paid ? order.tier : "free",
+    status: paid ? (order.cancel_at_period_end ? "ending" : "active") : "free",
     name: paid ? TIERS[order.tier].name : "Free",
     expires_at: order?.expires_at || null,
+    valid_until: order?.expires_at ? new Date(Number(order.expires_at) * 1000).toISOString() : null,
     cancel_at_period_end: Boolean(order?.cancel_at_period_end),
+    recording_seconds_per_take: limits.take_seconds,
+    formats: paid ? ["compressed", "wav", "midi"] : ["compressed"],
+    wav_sample_rate_hz: paid ? 48000 : null,
+    wav_bit_depth: paid ? 16 : null,
+    payment_connected: paymentReady(env),
   };
 }
 function plansCatalog() {
   return Object.fromEntries(["free", "studio", "studio-annual"].map((id) => [id, { limits: LIMITS[id] }]));
 }
+async function ensureContactTable(db) {
+  const cols = await db.prepare("PRAGMA table_info(shipsite_contact_messages)").all();
+  const names = new Set((cols.results || []).map((row) => String(row.name)));
+  if (names.has("payload") && names.has("path")) return;
+  if (names.size) {
+    await db.prepare("DROP TABLE IF EXISTS shipsite_contact_messages_legacy").run();
+    await db.prepare("ALTER TABLE shipsite_contact_messages RENAME TO shipsite_contact_messages_legacy").run();
+  }
+  await db.prepare("CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL)").run();
+}
+
 async function recordEvent(env, name, path, props) {
   if (!env.DB) return;
   await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,created_at) VALUES (?,?,?,?,?)")
@@ -184,13 +203,24 @@ export async function handleApi(request, env) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 2 || message.length > 5000) return json({ error: "Enter a valid email and a message." }, 400);
     const visitor = request.headers.get("x-shipsite-qa-visit") || request.headers.get("cf-connecting-ip") || "local";
     const windowId = `${await sha256(visitor)}:${Math.floor(Date.now() / 600000)}`;
-    const current = await env.DB.prepare("SELECT count FROM rate_windows WHERE id=?").bind(windowId).first();
-    if (Number(current?.count || 0) >= 5) return json({ error: "rate_limited" }, 429);
-    const now = Math.floor(Date.now() / 1000);
-    await env.DB.prepare("INSERT INTO rate_windows (id,subject,window_start,count,updated_at) VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET count=count+1,updated_at=excluded.updated_at")
-      .bind(windowId, "contact", now, 1, now).run();
-    await env.DB.prepare("INSERT INTO shipsite_contact_messages (id,path,payload,created_at) VALUES (?,?,?,?)")
-      .bind(`msg_${token(8)}`, String(body.path || "/contact/"), JSON.stringify({ name, email, message }), new Date().toISOString()).run();
+    try {
+      const current = await env.DB.prepare("SELECT count FROM rate_windows WHERE id=?").bind(windowId).first();
+      if (Number(current?.count || 0) >= 5) return json({ error: "rate_limited" }, 429);
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare("INSERT INTO rate_windows (id,subject,window_start,count,updated_at) VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET count=count+1,updated_at=excluded.updated_at")
+        .bind(windowId, "contact", now, 1, now).run();
+    } catch (err) {
+      if (!/no such table/i.test(String(err))) throw err;
+    }
+    const stored = JSON.stringify({ name, email, message, path: String(body.path || "/contact/") });
+    const nowIso = new Date().toISOString();
+    try {
+      await ensureContactTable(env.DB);
+      await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?,?,?,?)")
+        .bind(`msg_${token(12)}`, String(body.path || "/contact/"), stored, nowIso).run();
+    } catch (err) {
+      return json({ error: "contact_store_failed", detail: String(err && err.message ? err.message : err).slice(0, 300) }, 500);
+    }
     return json({ ok: true, stored: true, message: "Your message was stored. We will reply to your email." });
   }
 
@@ -261,7 +291,7 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/me" && method === "GET") {
     const account = await session(request, env);
     const order = account ? await currentOrder(env, account.email) : null;
-    return json(account ? { signed_in: true, user: { email: account.email }, ...planView(order) } : { signed_in: false, user: null, ...planView(null) });
+    return json(account ? { signed_in: true, user: { email: account.email }, ...planView(order, env) } : { signed_in: false, user: null, ...planView(null, env) });
   }
 
   if (path === "/api/pay/plan" && method === "GET") {
@@ -272,7 +302,36 @@ export async function handleApi(request, env) {
     }
     const account = await session(request, env);
     const order = account ? await currentOrder(env, account.email) : null;
-    return json({ ...planView(order), offers: [], plans: plansCatalog() });
+    return json({ ...planView(order, env), offers: [], plans: plansCatalog() });
+  }
+
+  if (path === "/api/export/authorize" && method === "POST") {
+    if (!paymentReady(env)) return json({ error: "waffo_not_connected", message: "Waffo checkout is not connected yet." }, 503);
+    if (!googleReady(env)) return json({ error: "sign_in_required", message: "Google sign-in is not connected yet." }, 401);
+    const gate = await requireAccount(request, env, "/");
+    if (gate.response) return gate.response;
+    const order = await currentOrder(env, gate.account.email);
+    const view = planView(order, env);
+    if (!view.paid) return json({ error: "studio_required" }, 403);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_request" }, 400); }
+    const format = String(body.format || "");
+    const requestId = String(body.request_id || "");
+    if (!["wav", "midi"].includes(format) || !/^[0-9a-f-]{16,64}$/i.test(requestId)) return json({ error: "invalid_request" }, 400);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS export_grants (id TEXT PRIMARY KEY, user_email TEXT NOT NULL, format TEXT NOT NULL, grant_hash TEXT NOT NULL, expires_at TEXT NOT NULL, consumed INTEGER NOT NULL DEFAULT 0)").run();
+    if (body.grant) {
+      const spent = await env.DB.prepare("UPDATE export_grants SET consumed=1 WHERE id=? AND user_email=? AND format=? AND grant_hash=? AND consumed=0 AND expires_at>?")
+        .bind(requestId, gate.account.email, format, await sha256(String(body.grant)), new Date().toISOString()).run();
+      if (!spent.meta?.changes) return json({ error: "invalid_grant" }, 403);
+      return json({ grant: null, encode: true, expires_at: null });
+    }
+    const existing = await env.DB.prepare("SELECT expires_at FROM export_grants WHERE id=? AND user_email=?").bind(requestId, gate.account.email).first();
+    if (existing) return json({ error: "request_used" }, 409);
+    const grant = token(24);
+    const expires = new Date(Date.now() + 60_000).toISOString();
+    await env.DB.prepare("INSERT INTO export_grants (id,user_email,format,grant_hash,expires_at,consumed) VALUES (?,?,?,?,?,0)")
+      .bind(requestId, gate.account.email, format, await sha256(grant), expires).run();
+    return json({ grant, expires_at: expires, encode: false });
   }
 
   if (path === "/api/pay/checkout" && (method === "GET" || method === "POST")) {

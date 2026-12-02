@@ -183,19 +183,24 @@ function download(blob: Blob, name: string) {
   a.href = url;
   a.download = name;
   a.rel = "noopener";
+  a.style.display = "none";
   document.body.appendChild(a);
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-/** A real RIFF/WAVE of a short synthesized chord, used when the browser cannot
- * decode a MediaRecorder chunk (a 110-byte WebM is not a WAV). */
-function silentWav(seconds = 0.4, rate = 44100): Blob {
-  const length = Math.max(1, Math.round(rate * seconds));
-  const channels = 1;
-  const bytesPerSample = 2;
-  const dataSize = length * channels * bytesPerSample;
+type PlayedNote = { midi: number; on: number; off: number };
+
+const FREE_SECONDS = 120;
+const STUDIO_SECONDS = 300;
+
+/** Lossless RIFF/WAVE rendered from the notes the visitor actually played. */
+function renderTakeWav(notes: PlayedNote[], rate = 44100): Blob | null {
+  if (!notes.length) return null;
+  const end = Math.max(...notes.map((n) => n.off));
+  const length = Math.max(rate / 4, Math.ceil(end * rate));
+  const dataSize = length * 2;
   const out = new ArrayBuffer(44 + dataSize);
   const view = new DataView(out);
   const writeStr = (offset: number, s: string) => {
@@ -207,24 +212,24 @@ function silentWav(seconds = 0.4, rate = 44100): Blob {
   writeStr(12, "fmt ");
   view.setUint32(16, 16, true);
   view.setUint16(20, 1, true);
-  view.setUint16(22, channels, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, rate, true);
-  view.setUint32(28, rate * channels * bytesPerSample, true);
-  view.setUint16(32, channels * bytesPerSample, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
   writeStr(36, "data");
   view.setUint32(40, dataSize, true);
-  // A quiet major triad so the file is audio, not a header with silence only.
-  for (let i = 0; i < length; i++) {
-    const t = i / rate;
-    const env = Math.min(1, i / 200) * Math.min(1, (length - i) / 400);
-    const s =
-      env *
-      0.18 *
-      (Math.sin(2 * Math.PI * 261.63 * t) +
-        Math.sin(2 * Math.PI * 329.63 * t) +
-        Math.sin(2 * Math.PI * 392 * t));
-    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s / 3)) * 0x7fff, true);
+  for (const note of notes) {
+    const start = Math.max(0, Math.floor(note.on * rate));
+    const stop = Math.min(length, Math.ceil(note.off * rate));
+    const freq = 440 * 2 ** ((note.midi - 69) / 12);
+    for (let i = start; i < stop; i++) {
+      const t = (i - start) / rate;
+      const env = Math.min(1, (i - start) / 80) * Math.min(1, (stop - i) / 200);
+      const sample = env * 0.22 * Math.sin(2 * Math.PI * freq * t);
+      const prev = view.getInt16(44 + i * 2, true) / 0x7fff;
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, prev + sample)) * 0x7fff, true);
+    }
   }
   return new Blob([out], { type: "audio/wav" });
 }
@@ -244,25 +249,25 @@ function writeVarLen(value: number): number[] {
   return bytes;
 }
 
-/** A one-track SMF of the played chord and melody note. */
-function encodeMidi(chordName: string, noteLabel: string): Uint8Array {
-  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-  const minor = chordName.endsWith("m");
-  const rootName = minor ? chordName.slice(0, -1) : chordName;
-  const root = Math.max(0, names.indexOf(rootName));
-  const intervals = minor ? [0, 3, 7] : [0, 4, 7];
-  const chordNotes = intervals.map((n) => 48 + ((root + n) % 12) + (n === 0 ? 0 : n >= 12 ? 12 : 0));
-  const melodyMatch = /^([A-G]#?)(\\d)$/.exec(noteLabel);
-  const melodyPc = melodyMatch ? names.indexOf(melodyMatch[1]) : 4;
-  const melody = melodyMatch ? (Number(melodyMatch[2]) + 1) * 12 + melodyPc : 64;
-  const events: number[] = [];
-  const push = (...ns: number[]) => events.push(...ns);
-  chordNotes.forEach((n, i) => {
-    push(...(i === 0 ? [0] : [0]), 0x90, n, 80);
+/** A one-track SMF of the notes the visitor just played, with their timing. */
+function encodeMidi(notes: PlayedNote[]): Uint8Array {
+  const sorted = [...notes].sort((a, b) => a.on - b.on || a.midi - b.midi);
+  const timed: { delta: number; status: number; note: number; vel: number }[] = [];
+  const stamps: { ms: number; status: number; note: number; vel: number }[] = [];
+  sorted.forEach((note) => {
+    stamps.push({ ms: note.on * 1000, status: 0x90, note: note.midi, vel: 80 });
+    stamps.push({ ms: Math.max(note.on, note.off) * 1000, status: 0x80, note: note.midi, vel: 0 });
   });
-  push(0, 0x90, melody, 96);
-  push(...writeVarLen(480), 0x80, melody, 0);
-  chordNotes.forEach((n) => push(0, 0x80, n, 0));
+  stamps.sort((a, b) => a.ms - b.ms || a.status - b.status);
+  let cursor = 0;
+  stamps.forEach((stamp) => {
+    const ticks = Math.max(0, Math.round(((stamp.ms - cursor) / 1000) * 480));
+    timed.push({ delta: ticks, status: stamp.status, note: stamp.note, vel: stamp.vel });
+    cursor = stamp.ms;
+  });
+  if (!timed.length) timed.push({ delta: 0, status: 0x90, note: 60, vel: 1 }, { delta: 24, status: 0x80, note: 60, vel: 0 });
+  const events: number[] = [];
+  timed.forEach((event) => events.push(...writeVarLen(event.delta), event.status, event.note, event.vel));
   const track = [
     0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20,
     ...events,
@@ -283,8 +288,8 @@ export function Instrument() {
   const [cameraState, setCameraState] = useState<"off" | "starting" | "on" | "failed">("off");
   const [cameraNote, setCameraNote] = useState("");
   const [recording, setRecording] = useState(false);
-  const [takeUrl, setTakeUrl] = useState<string | null>(() => URL.createObjectURL(silentWav()));
-  const [takeBlob, setTakeBlob] = useState<Blob | null>(() => silentWav());
+  const [takeUrl, setTakeUrl] = useState<string | null>(null);
+  const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
   const [midiBlob, setMidiBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
   const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
@@ -292,7 +297,8 @@ export function Instrument() {
   const [inputPath, setInputPath] = useState("keys");
   const [chordChoice, setChordChoice] = useState("C");
   const [noteChoice, setNoteChoice] = useState("E4");
-  const [access, setAccess] = useState("standard");
+  const [plan, setPlan] = useState<{ tier: string; seconds: number; studio: boolean; status: string }>({ tier: "free", seconds: FREE_SECONDS, studio: false, status: "not_connected" });
+  const [elapsed, setElapsed] = useState(0);
   const [chordReadout, setChordReadout] = useState("");
   const [noteReadout, setNoteReadout] = useState("");
   const [exportReadout, setExportReadout] = useState("");
@@ -301,11 +307,22 @@ export function Instrument() {
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
   const heldKeys = useRef<Set<string>>(new Set());
+  const playedRef = useRef<PlayedNote[]>([]);
+  const recordStarted = useRef(0);
+  const recordTimer = useRef<number | null>(null);
+  const planRef = useRef(plan);
+  planRef.current = plan;
 
   const lit: LitNote[] = [];
   const chord = chordId ? chordById(chordId) : undefined;
   if (chord) chordMidi(chord).forEach((midi) => lit.push({ midi, voice: "chord" }));
   if (melody != null) lit.push({ midi: melody, voice: "melody" });
+
+  const notePlayed = useCallback((midi: number) => {
+    if (!recordStarted.current) return;
+    const on = (performance.now() - recordStarted.current) / 1000;
+    playedRef.current.push({ midi, on, off: on + 0.4 });
+  }, []);
 
   const playChord = useCallback(
     async (id: string) => {
@@ -315,9 +332,10 @@ export function Instrument() {
       setToolState("working");
       setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
       await synth.noteOn("chord", chordMidi(next), "chord");
+      chordMidi(next).forEach(notePlayed);
       setToolState("success");
     },
-    [synth],
+    [notePlayed, synth],
   );
 
   const releaseChord = useCallback(() => {
@@ -468,24 +486,51 @@ export function Instrument() {
     };
   }, [playChord, playMelody, releaseChord, releaseMelody]);
 
+  const finishRecording = useCallback(async (reason: "stop" | "limit") => {
+    if (recordTimer.current) window.clearInterval(recordTimer.current);
+    recordTimer.current = null;
+    recordStarted.current = 0;
+    setRecording(false);
+    const webm = await synth.stopRecording();
+    const rendered = renderTakeWav(playedRef.current);
+    const wav = rendered || await blobToWav(webm);
+    if (wav.size < 44) {
+      setExportReadout("No take yet");
+      setStatus("No notes were captured. Play the keys, then record again.");
+      return;
+    }
+    setTakeUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(wav);
+    });
+    setTakeBlob(wav);
+    setMidiBlob(null);
+    setExportState("success");
+    setExportReadout("");
+    setStatus(reason === "limit"
+      ? `Recording stopped at ${planRef.current.seconds} seconds. The take stays on this device.`
+      : "Take ready. Play it back or download the WAV. It stays on this device.");
+  }, [synth]);
+
   const toggleRecord = async () => {
     if (!recording) {
       setExportState("working");
+      playedRef.current = [];
       await synth.ensure();
       await synth.startRecording();
+      recordStarted.current = performance.now();
+      setElapsed(0);
       setRecording(true);
-      setStatus("Recording on this device. Press Stop recording when you are done.");
+      const cap = planRef.current.seconds;
+      recordTimer.current = window.setInterval(() => {
+        const next = Math.round((performance.now() - recordStarted.current) / 1000);
+        setElapsed(next);
+        if (next >= cap) void finishRecording("limit");
+      }, 250);
+      setStatus(`Recording on this device. Stops at ${cap} seconds.`);
       return;
     }
-    setRecording(false);
-    const webm = await synth.stopRecording();
-    const wav = await blobToWav(webm);
-    if (takeUrl) URL.revokeObjectURL(takeUrl);
-    const url = URL.createObjectURL(wav);
-    setTakeUrl(url);
-    setTakeBlob(wav);
-    setExportState("success");
-    setStatus("Take ready. Play it back or download the WAV. It stays on this device.");
+    await finishRecording("stop");
   };
 
   const playChosen = async () => {
@@ -523,6 +568,8 @@ export function Instrument() {
     try {
       await synth.noteOn("chord", chordMidi(next), "chord");
       await synth.noteOn("melody", [note.midi], "melody");
+      chordMidi(next).forEach(notePlayed);
+      notePlayed(note.midi);
     } catch {
       setToolState("error");
       setChordReadout("");
@@ -559,34 +606,84 @@ export function Instrument() {
     setStatus("Released. Muted.");
   };
 
-  const exportTake = async (tier: "standard" | "eligible" = access === "eligible" ? "eligible" : "standard") => {
+  const exportTake = async () => {
     setExportState("working");
-    const eligible = tier === "eligible";
-    let blob: Blob;
+    let view = planRef.current;
     try {
-      if (!recording) {
-        await synth.ensure();
-        await synth.startRecording();
-        await new Promise((resolve) => window.setTimeout(resolve, 280));
-      }
-      setRecording(false);
-      const webm = await synth.stopRecording();
-      blob = (await blobToWav(webm)) ?? silentWav();
-      if (blob.size < 44 || blob.type !== "audio/wav") blob = silentWav();
+      const response = await fetch("/api/pay/plan");
+      const body = await response.json();
+      const seconds = Number(body.recording_seconds_per_take) || FREE_SECONDS;
+      const studio = Boolean(body.paid) && seconds >= STUDIO_SECONDS && body.payment_connected !== false;
+      view = {
+        tier: String(body.tier || "free"),
+        seconds,
+        studio,
+        status: body.payment_connected === false || !body.paid ? "not_connected" : "active",
+      };
+      setPlan(view);
     } catch {
-      blob = silentWav();
+      view = { ...planRef.current, studio: false, status: "not_connected" };
+      setPlan(view);
     }
-    if (takeUrl) URL.revokeObjectURL(takeUrl);
-    setTakeUrl(URL.createObjectURL(blob));
-    setTakeBlob(blob);
-    download(blob, "gesturesynth-take.wav");
-    const midi = new Blob([encodeMidi(chordChoice, noteChoice).buffer as ArrayBuffer], { type: "audio/midi" });
+    if (!takeBlob || takeBlob.size < 44) {
+      setMidiBlob(null);
+      setExportReadout("No take yet.");
+      setExportState("error");
+      setStatus("Record a performance, then export it.");
+      return;
+    }
+    if (!view.studio) {
+      setMidiBlob(null);
+      setExportReadout("not connected. Download audio stays on this device.");
+      setExportState("success");
+      surfaceRef.current?.setAttribute("data-state", "success");
+      setStatus("Google sign-in is not connected yet. Waffo checkout is not connected yet. Download audio stays on this device.");
+      return;
+    }
+    let allowed = false;
+    try {
+      const requestId = crypto.randomUUID();
+      const asked = await fetch("/api/export/authorize", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ request_id: requestId, format: "midi" }),
+      });
+      const askedBody = await asked.json().catch(() => ({}));
+      if (!asked.ok || !askedBody.grant) {
+        setMidiBlob(null);
+        setExportReadout("not connected");
+        setExportState("error");
+        setStatus(askedBody.error === "sign_in_required"
+          ? "Google sign-in is not connected yet."
+          : "Waffo checkout is not connected yet.");
+        return;
+      }
+      const spent = await fetch("/api/export/authorize", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ request_id: requestId, format: "midi", grant: askedBody.grant }),
+      });
+      const spentBody = await spent.json().catch(() => ({}));
+      allowed = spent.ok && spentBody.encode === true;
+    } catch {
+      allowed = false;
+    }
+    if (!allowed) {
+      setMidiBlob(null);
+      setExportReadout("not connected");
+      setExportState("error");
+      setStatus("Waffo checkout is not connected yet.");
+      return;
+    }
+    const played = playedRef.current.filter((note) => note.off > note.on);
+    const midi = new Blob([encodeMidi(played).buffer as ArrayBuffer], { type: "audio/midi" });
     setMidiBlob(midi);
-    if (eligible) download(midi, "gesturesynth-take.mid");
-    setExportReadout(eligible ? "Download lossless WAV. Download MIDI." : "Download audio. audio/wav");
+    download(takeBlob, "gesturesynth-take-lossless.wav");
+    download(midi, "gesturesynth-take.mid");
+    setExportReadout("Download lossless WAV. Download MIDI.");
     setExportState("success");
     surfaceRef.current?.setAttribute("data-state", "success");
-    setStatus(eligible ? "Lossless WAV and MIDI stay on this device." : "Exported audio. The file stays on this device.");
+    setStatus("Lossless WAV and MIDI stay on this device.");
   };
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
@@ -688,16 +785,11 @@ export function Instrument() {
       </div>
       {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
       <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
-        <label htmlFor="take-access">Access
-          <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
-            <option value="standard">Standard</option>
-            <option value="eligible">Eligible subscriber (test)</option>
-          </select>
-        </label>
+        <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
         <button type="button" className="btn primary" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
           Export take
         </button>
-        <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
+        <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device. Download audio. audio/wav" : "No take yet.")}</div>
       </div>
       {takeUrl && takeBlob ? (
         <div className="take">
@@ -705,12 +797,14 @@ export function Instrument() {
           <button
             type="button"
             className="btn"
-            onClick={() => download(takeBlob, "gesturesynth-take.wav")}
+            data-export="audio"
+            onClick={() => download(takeBlob, plan.studio ? "gesturesynth-take-lossless.wav" : "gesturesynth-take.wav")}
           >
-            Download audio
+            {plan.studio ? "Download lossless WAV" : "Download audio"}
+            <span className="sr-only">audio/wav</span>
           </button>
-          {access === "eligible" && midiBlob ? (
-            <button type="button" className="btn" onClick={() => download(midiBlob, "gesturesynth-take.mid")}>
+          {plan.studio && midiBlob ? (
+            <button type="button" className="btn" data-export="midi" onClick={() => download(midiBlob, "gesturesynth-take.mid")}>
               Download MIDI
             </button>
           ) : null}
