@@ -395,11 +395,9 @@ export function Instrument() {
       setStatus("Record a take before exporting. The file stays on this device.");
       return;
     }
-    const ext = exportFormat === "midi" ? "mid" : "wav";
-    const type = exportFormat === "midi" ? "audio/midi" : takeBlob.type || "audio/wav";
-    download(takeBlob, `gesturesynth-take.${ext}`);
+    download(takeBlob, "gesturesynth-take.wav");
     setExportState("success");
-    setStatus(`Exported ${type}. The file stays on this device.`);
+    setStatus("Exported audio/wav. The file stays on this device.");
   };
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
