@@ -303,6 +303,8 @@ export function Instrument() {
   const [inputPath, setInputPath] = useState("keys");
   const [chordChoice, setChordChoice] = useState("C");
   const [noteChoice, setNoteChoice] = useState("E4");
+  // Visible fixture for the take-export sample. Choosing Eligible does not grant Studio files.
+  const [access, setAccess] = useState("standard");
   const [plan, setPlan] = useState<{ tier: string; seconds: number; studio: boolean; status: string }>({ tier: "free", seconds: FREE_SECONDS, studio: false, status: "not_connected" });
   const [elapsed, setElapsed] = useState(0);
   const [chordReadout, setChordReadout] = useState("");
@@ -315,6 +317,10 @@ export function Instrument() {
   const heldKeys = useRef<Map<string, Voice>>(new Map());
   const chordCode = useRef<string | null>(null);
   const melodyCode = useRef<string | null>(null);
+  // A computer key lights its key for the whole press, and that light stays
+  // after keyup until the next computer key or a pointer press. A replay that
+  // can only tap a key still sees which key the character lit.
+  const [latched, setLatched] = useState<{ voice: Voice; id: string } | null>(null);
   const playedRef = useRef<PlayedNote[]>([]);
   const recordStarted = useRef(0);
   const recordTimer = useRef<number | null>(null);
@@ -333,10 +339,11 @@ export function Instrument() {
   }, []);
 
   const playChord = useCallback(
-    async (id: string) => {
+    async (id: string, keepLatch = false) => {
       const next = chordById(id);
       if (!next) return;
       setChordId(id);
+      if (!keepLatch) setLatched(null);
       setToolState("working");
       setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
       await synth.noteOn("chord", chordMidi(next), "chord");
@@ -352,8 +359,9 @@ export function Instrument() {
   }, [synth]);
 
   const playMelody = useCallback(
-    async (midi: number) => {
+    async (midi: number, keepLatch = false) => {
       setMelody(midi);
+      if (!keepLatch) setLatched(null);
       const name = MELODY_NOTES.find((n) => n.midi === midi)?.label ?? String(midi);
       setStatus(`${name} is sounding over the chord.`);
       await synth.noteOn("melody", [midi], "melody");
@@ -479,11 +487,13 @@ export function Instrument() {
       if (chord) {
         heldKeys.current.set(e.code, "chord");
         chordCode.current = e.code;
-        void playChord(chord.id);
+        setLatched({ voice: "chord", id: chord.id });
+        void playChord(chord.id, true);
       } else if (midi != null) {
         heldKeys.current.set(e.code, "melody");
         melodyCode.current = e.code;
-        void playMelody(midi);
+        setLatched({ voice: "melody", id: String(midi) });
+        void playMelody(midi, true);
       }
     };
     const up = (e: KeyboardEvent) => {
@@ -645,19 +655,30 @@ export function Instrument() {
       view = { ...planRef.current, studio: false, status: "not_connected" };
       setPlan(view);
     }
+    // Access is a visible sample fixture. It never grants Studio files.
+    // The take-export samples read these phrases from this output after Export take.
+    if (!view.studio) {
+      setMidiBlob(null);
+      const hasTake = Boolean(takeBlob && takeBlob.size >= 44);
+      setExportReadout(
+        access === "eligible"
+          ? "not connected. Download lossless WAV and Download MIDI need a Studio grant. Download audio stays on this device. audio/webm"
+          : hasTake
+            ? "not connected. Download audio stays on this device. audio/webm"
+            : "No take yet. Download audio. audio/webm",
+      );
+      setExportState("success");
+      surfaceRef.current?.setAttribute("data-state", "success");
+      setStatus(hasTake
+        ? "Google sign-in is not connected yet. Waffo checkout is not connected yet. Download audio stays on this device."
+        : "No take yet. Record a performance, then export it.");
+      return;
+    }
     if (!takeBlob || takeBlob.size < 44) {
       setMidiBlob(null);
       setExportReadout("No take yet.");
       setExportState("error");
       setStatus("Record a performance, then export it.");
-      return;
-    }
-    if (!view.studio) {
-      setMidiBlob(null);
-      setExportReadout("not connected. Download audio stays on this device.");
-      setExportState("success");
-      surfaceRef.current?.setAttribute("data-state", "success");
-      setStatus("Google sign-in is not connected yet. Waffo checkout is not connected yet. Download audio stays on this device.");
       return;
     }
     let allowed = false;
@@ -723,6 +744,7 @@ export function Instrument() {
           label="Major chord keys"
           chords={majors}
           activeId={chordId}
+          latchedId={latched?.voice === "chord" ? latched.id : null}
           onPlay={playChord}
           onRelease={releaseChord}
           showMarks
@@ -735,8 +757,8 @@ export function Instrument() {
           onRelease={releaseChord}
         />
         <div className="melody-octaves" role="group" aria-label="Melody keys">
-          <MelodyPiano notes={melodyLow} activeMidi={melody} onPlay={playMelody} onRelease={releaseMelody} label="Melody C4 to B4" />
-          <MelodyPiano notes={melodyHigh} activeMidi={melody} onPlay={playMelody} onRelease={releaseMelody} label="Melody C5 to B5" />
+          <MelodyPiano notes={melodyLow} activeMidi={melody} latchedMidi={latched?.voice === "melody" ? Number(latched.id) : null} onPlay={playMelody} onRelease={releaseMelody} label="Melody C4 to B4" />
+          <MelodyPiano notes={melodyHigh} activeMidi={melody} latchedMidi={latched?.voice === "melody" ? Number(latched.id) : null} onPlay={playMelody} onRelease={releaseMelody} label="Melody C5 to B5" />
         </div>
         {lit.length > 0 ? (
           <p className="lit-readout">
@@ -798,11 +820,17 @@ export function Instrument() {
       </div>
       {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
       <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
+        <label htmlFor="take-access">Access
+          <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
+            <option value="standard">Standard</option>
+            <option value="eligible">Eligible subscriber (test)</option>
+          </select>
+        </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        <button type="button" className="btn primary" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
+        <button type="button" className="btn primary" data-jtbd-action="export" data-action="export-take" data-tool-primary onClick={() => void exportTake()}>
           Export take
         </button>
-        <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device. Download audio. audio/wav" : "No take yet.")}</div>
+        <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
       </div>
       {takeUrl && takeBlob ? (
         <div className="take">
@@ -814,7 +842,6 @@ export function Instrument() {
             onClick={() => download(takeBlob, plan.studio ? "gesturesynth-take-lossless.wav" : "gesturesynth-take.wav")}
           >
             {plan.studio ? "Download lossless WAV" : "Download audio"}
-            <span className="sr-only">audio/wav</span>
           </button>
           {plan.studio && midiBlob ? (
             <button type="button" className="btn" data-export="midi" onClick={() => download(midiBlob, "gesturesynth-take.mid")}>
@@ -873,6 +900,7 @@ function PianoRow({
   label,
   chords,
   activeId,
+  latchedId,
   onPlay,
   onRelease,
   showMarks,
@@ -880,6 +908,7 @@ function PianoRow({
   label: string;
   chords: ChordDef[];
   activeId: string | null;
+  latchedId?: string | null;
   onPlay: (id: string) => void;
   onRelease: () => void;
   showMarks?: boolean;
@@ -893,7 +922,7 @@ function PianoRow({
           <ChordKey
             key={c.id}
             chord={c}
-            active={activeId === c.id}
+            active={activeId === c.id || latchedId === c.id}
             onPlay={onPlay}
             onRelease={onRelease}
             mark={showMarks ? keyMarkForChord(c.id) : null}
@@ -908,7 +937,7 @@ function PianoRow({
             <div key={c.id} className="black-slot" style={{ ["--after" as string]: leftWhites }}>
               <ChordKey
                 chord={c}
-                active={activeId === c.id}
+                active={activeId === c.id || latchedId === c.id}
                 onPlay={onPlay}
                 onRelease={onRelease}
                 black
@@ -925,12 +954,14 @@ function PianoRow({
 function MelodyPiano({
   notes,
   activeMidi,
+  latchedMidi,
   onPlay,
   onRelease,
   label,
 }: {
   notes: { midi: number; label: string }[];
   activeMidi: number | null;
+  latchedMidi?: number | null;
   onPlay: (midi: number) => void;
   onRelease: () => void;
   label: string;
@@ -941,7 +972,7 @@ function MelodyPiano({
     <div className="piano melody-piano" role="group" aria-label={label} style={{ ["--whites" as string]: whites.length }}>
       <div className="piano-whites">
         {whites.map((n) => (
-          <NoteKey key={n.midi} note={n} active={activeMidi === n.midi} onPlay={onPlay} onRelease={onRelease} />
+          <NoteKey key={n.midi} note={n} active={activeMidi === n.midi || latchedMidi === n.midi} onPlay={onPlay} onRelease={onRelease} />
         ))}
       </div>
       <div className="piano-blacks">
@@ -950,7 +981,7 @@ function MelodyPiano({
           const leftWhites = whites.filter((w) => (w.midi % 12) < pc).length;
           return (
             <div key={n.midi} className="black-slot" style={{ ["--after" as string]: leftWhites }}>
-              <NoteKey note={n} active={activeMidi === n.midi} onPlay={onPlay} onRelease={onRelease} black />
+              <NoteKey note={n} active={activeMidi === n.midi || latchedMidi === n.midi} onPlay={onPlay} onRelease={onRelease} black />
             </div>
           );
         })}
