@@ -1,0 +1,92 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { NativePageProps } from "./types";
+import { PageShell } from "./PageShell";
+import { Prose } from "./Copy";
+
+export function FeedbackPage({ content, config }: NativePageProps) {
+  const [status, setStatus] = useState("No message sent yet.");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (sending) return;
+    const data = new FormData(form);
+    setSending(true);
+    setSent(false);
+    setStatus("Sending your note…");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: String(data.get("name") || ""),
+          email: String(data.get("email") || ""),
+          message: String(data.get("message") || ""),
+        }),
+      });
+      const result = await response.json() as { error?: string; message?: string };
+      if (!response.ok) throw new Error(result.message || result.error || "Send failed");
+      form.reset();
+      setSent(true);
+      setStatus("Your feedback is saved. Thank you for helping shape the instrument.");
+    } catch {
+      setStatus(`We could not save your note. Please email ${config.contactEmail || "the support address"} instead.`);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const guide = content.sections?.[0];
+  return (
+    <PageShell config={config} content={content} wide>
+      <div className="feedback-layout">
+        <section id="send-feedback" className="feedback-form-card" aria-labelledby="feedback-form-title">
+          <p className="feedback-kicker">Your experience, in your words</p>
+          <h2 id="feedback-form-title">Send a product note</h2>
+          <p className="feedback-intro">Start with what you were trying to play. You can send this without creating an account.</p>
+          <form className="feedback-form" onSubmit={submit}>
+            <div className="feedback-field">
+              <label htmlFor="feedback-name">Name <span>(optional)</span></label>
+              <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" />
+            </div>
+            <div className="feedback-field">
+              <label htmlFor="feedback-email">Email <span>(optional)</span></label>
+              <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
+              <small>Add it only if you would like a reply.</small>
+            </div>
+            <div className="feedback-field">
+              <label htmlFor="feedback-message">What happened?</label>
+              <textarea id="feedback-message" name="message" required minLength={12} rows={6} placeholder="I played… and expected… but heard…" />
+              <small>A few specific details are enough.</small>
+            </div>
+            <div className="feedback-submit-row">
+              <button className="btn primary feedback-submit" type="submit" disabled={sending}>{sending ? "Sending…" : "Send feedback"}</button>
+              <p className={`form-status${sent ? " is-sent" : ""}`} role="status" aria-live="polite">{status}</p>
+            </div>
+          </form>
+        </section>
+        {guide ? (
+          <aside id="what-helpful-feedback-includes" className="feedback-guide" aria-labelledby="feedback-guide-title">
+            <div className="feedback-guide-mark" aria-hidden="true">♪</div>
+            <h2 id="feedback-guide-title">{guide.title}</h2>
+            {guide.body ? <Prose text={guide.body} /> : null}
+            <ul>
+              {(guide.items ?? []).map((item) => <li key={item.title}><strong>{item.title}</strong><span>{item.body}</span></li>)}
+            </ul>
+            <p className="feedback-other-route">Need help with a stored support request instead? <Link href="/contact/">Visit support</Link>.</p>
+          </aside>
+        ) : null}
+      </div>
+      <section id="back-to-instrument" className="feedback-return">
+        <h2>Keep the take going</h2>
+        <p>Feedback is stored on the site; your recordings stay on your device.</p>
+        <Link className="text-link" href="/#instrument">Return to the instrument</Link>
+      </section>
+    </PageShell>
+  );
+}

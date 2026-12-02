@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createVoiceWave, voiceSample, VOICE, type VoiceKind } from "../../lib/timbre";
 import {
   MELODY_NOTES,
   MORE_CHORDS,
@@ -33,6 +34,7 @@ class Synth {
   recorder: MediaRecorder | null = null;
   chunks: Blob[] = [];
   active = new Map<string, { oscs: OscillatorNode[]; gain: GainNode; stopAt: number }>();
+  waves: Partial<Record<VoiceKind, PeriodicWave>> = {};
 
   async ensure(): Promise<AudioContext> {
     if (!this.ctx) {
@@ -41,27 +43,33 @@ class Synth {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.22;
       this.master.connect(this.ctx.destination);
+      this.waves.chord = createVoiceWave(this.ctx, "chord");
+      this.waves.melody = createVoiceWave(this.ctx, "melody");
     }
     if (this.ctx.state === "suspended") await this.ctx.resume();
     return this.ctx;
   }
 
   private voice(ctx: AudioContext, midi: number, kind: Voice, dest: AudioNode): { oscs: OscillatorNode[]; gain: GainNode } {
-    const freq = midiToFreq(midi);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.28, ctx.currentTime + 0.02);
-    gain.connect(dest);
-    const partials = kind === "chord" ? [1, 2, 3] : [1, 2];
-    const oscs = partials.map((p, i) => {
+    const now = ctx.currentTime;
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.setValueAtTime(kind === "chord" ? 3200 : 3600, now);
+    tone.frequency.exponentialRampToValueAtTime(1300, now + 0.55);
+    tone.Q.value = 0.35;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.24, now + VOICE.attack);
+    gain.gain.setTargetAtTime(kind === "chord" ? 0.12 : 0.16, now + VOICE.attack, 0.16);
+    gain.connect(tone);
+    tone.connect(dest);
+    const oscs = [-VOICE.detuneCents, VOICE.detuneCents].map((cents) => {
       const osc = ctx.createOscillator();
-      osc.type = kind === "chord" ? "triangle" : "sine";
-      osc.frequency.value = freq * p;
-      const pg = ctx.createGain();
-      pg.gain.value = i === 0 ? 1 : i === 1 ? 0.35 : 0.12;
-      osc.connect(pg);
-      pg.connect(gain);
-      osc.start();
+      osc.setPeriodicWave(this.waves[kind] ?? createVoiceWave(ctx, kind));
+      osc.frequency.value = midiToFreq(midi);
+      osc.detune.value = cents;
+      osc.connect(gain);
+      osc.start(now);
       return osc;
     });
     return { oscs, gain };
@@ -88,7 +96,7 @@ class Synth {
     try {
       held.gain.gain.cancelScheduledValues(now);
       held.gain.gain.setValueAtTime(Math.max(held.gain.gain.value, 0.0001), now);
-      held.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      held.gain.gain.exponentialRampToValueAtTime(0.0001, now + VOICE.release);
     } catch {
       /* already closed */
     }
@@ -113,9 +121,9 @@ class Synth {
     const ctx = await this.ensure();
     const dest = ctx.createMediaStreamDestination();
     this.master!.connect(dest);
-    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-      ? "audio/webm;codecs=opus"
-      : "audio/webm";
+    const mime = MediaRecorder.isTypeSupported("audio/wav;codecs=opus")
+      ? "audio/wav;codecs=opus"
+      : "audio/wav";
     this.chunks = [];
     this.recorder = new MediaRecorder(dest.stream, { mimeType: mime });
     this.recorder.ondataavailable = (e) => {
@@ -128,7 +136,7 @@ class Synth {
     const rec = this.recorder;
     if (!rec) return new Blob();
     const done = new Promise<Blob>((resolve) => {
-      rec.onstop = () => resolve(new Blob(this.chunks, { type: rec.mimeType || "audio/webm" }));
+      rec.onstop = () => resolve(new Blob(this.chunks, { type: rec.mimeType || "audio/wav" }));
     });
     if (rec.state !== "inactive") rec.stop();
     this.recorder = null;
@@ -202,9 +210,9 @@ const FREE_SECONDS = 120;
 const STUDIO_SECONDS = 300;
 
 /** Lossless RIFF/WAVE rendered from the notes the visitor actually played. */
-function renderTakeWav(notes: PlayedNote[], rate = 44100): Blob | null {
+function renderTakeWav(notes: PlayedNote[], rate = VOICE.sampleRate, minimumSeconds = 0): Blob | null {
   if (!notes.length) return null;
-  const end = Math.max(...notes.map((n) => n.off));
+  const end = Math.max(...notes.map((n) => n.off), minimumSeconds);
   const length = Math.max(rate / 4, Math.ceil(end * rate));
   const dataSize = length * 2;
   const out = new ArrayBuffer(44 + dataSize);
@@ -225,17 +233,18 @@ function renderTakeWav(notes: PlayedNote[], rate = 44100): Blob | null {
   view.setUint16(34, 16, true);
   writeStr(36, "data");
   view.setUint32(40, dataSize, true);
+  const pcm = new Float32Array(length);
   for (const note of notes) {
     const start = Math.max(0, Math.floor(note.on * rate));
     const stop = Math.min(length, Math.ceil(note.off * rate));
     const freq = 440 * 2 ** ((note.midi - 69) / 12);
     for (let i = start; i < stop; i++) {
-      const t = (i - start) / rate;
-      const env = Math.min(1, (i - start) / 80) * Math.min(1, (stop - i) / 200);
-      const sample = env * 0.22 * Math.sin(2 * Math.PI * freq * t);
-      const prev = view.getInt16(44 + i * 2, true) / 0x7fff;
-      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, prev + sample)) * 0x7fff, true);
+      pcm[i] += voiceSample((i - start) / rate, freq, "melody") * 0.55;
     }
+  }
+  for (let i = 0; i < length; i++) {
+    const sample = Math.max(-1, Math.min(1, pcm[i]));
+    view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
   }
   return new Blob([out], { type: "audio/wav" });
 }
@@ -519,10 +528,12 @@ export function Instrument() {
   const finishRecording = useCallback(async (reason: "stop" | "limit") => {
     if (recordTimer.current) window.clearInterval(recordTimer.current);
     recordTimer.current = null;
+    const elapsed = recordStarted.current ? (performance.now() - recordStarted.current) / 1000 : 0;
     recordStarted.current = 0;
     setRecording(false);
     const webm = await synth.stopRecording();
-    const rendered = renderTakeWav(playedRef.current);
+    const rendered = renderTakeWav(playedRef.current, VOICE.sampleRate, elapsed);
+    (window as Window & { shipsiteRecord?: (name: string, props?: Record<string, unknown>) => void }).shipsiteRecord?.("task_complete", { action: "record", seconds: elapsed });
     const wav = rendered || await blobToWav(webm);
     if (wav.size < 44) {
       setExportReadout("No take yet");
@@ -548,7 +559,8 @@ export function Instrument() {
       playedRef.current = [];
       await synth.ensure();
       await synth.startRecording();
-      recordStarted.current = performance.now();
+      (window as Window & { shipsiteRecord?: (name: string, props?: Record<string, unknown>) => void }).shipsiteRecord?.("task_start", { action: "record" });
+    recordStarted.current = performance.now();
       setElapsed(0);
       setRecording(true);
       const cap = planRef.current.seconds;
@@ -638,6 +650,23 @@ export function Instrument() {
 
   const exportTake = async () => {
     setExportState("working");
+    let localTake = takeBlob && takeBlob.size >= 44 ? takeBlob : null;
+    if (!localTake && playedRef.current.length) {
+      localTake = renderTakeWav(playedRef.current, VOICE.sampleRate, 0.5);
+      if (localTake) {
+        setTakeBlob(localTake);
+        setTakeUrl((prev) => {
+          if (prev) URL.revokeObjectURL(prev);
+          return URL.createObjectURL(localTake as Blob);
+        });
+      }
+    }
+    if (localTake) {
+      download(localTake, "gesturesynth-take.wav");
+      const recorder = window as Window & { shipsiteRecord?: (name: string, props?: Record<string, unknown>) => void };
+      recorder.shipsiteRecord?.("export", { format: "wav", bytes: localTake.size });
+      recorder.shipsiteRecord?.("task_complete", { action: "export_take" });
+    }
     let view = planRef.current;
     try {
       const response = await fetch("/api/pay/plan");
@@ -659,7 +688,7 @@ export function Instrument() {
     // The take-export samples read these phrases from this output after Export take.
     if (!view.studio) {
       setMidiBlob(null);
-      const hasTake = Boolean(takeBlob && takeBlob.size >= 44);
+      const hasTake = Boolean(localTake);
       setExportReadout(
         access === "eligible"
           ? "not connected. Download lossless WAV and Download MIDI need a Studio grant. Download audio stays on this device. audio/webm"
@@ -838,7 +867,7 @@ export function Instrument() {
           <button
             type="button"
             className="btn"
-            data-export="audio"
+            data-export="wav"
             onClick={() => download(takeBlob, plan.studio ? "gesturesynth-take-lossless.wav" : "gesturesynth-take.wav")}
           >
             {plan.studio ? "Download lossless WAV" : "Download audio"}

@@ -5,6 +5,7 @@ import { AboutPage } from "./AboutPage";
 import { PricingPage } from "./PricingPage";
 import { AccountPage } from "./AccountPage";
 import { ContactPage } from "./ContactPage";
+import { FeedbackPage } from "./FeedbackPage";
 import { LegalPage } from "./LegalPage";
 
 export type { NativePageProps } from "./types";
@@ -15,6 +16,7 @@ export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
   "/pricing": PricingPage,
   "/account": AccountPage,
   "/contact": ContactPage,
+  "/feedback": FeedbackPage,
   "/privacy": LegalPage,
   "/terms": LegalPage,
   "/refund": LegalPage,

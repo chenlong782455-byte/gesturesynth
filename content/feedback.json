@@ -1,0 +1,20 @@
+{
+  "title": "GestureSynth feedback",
+  "description": "Tell GestureSynth what feels right, what sounds wrong, and what would make playing, recording, or exporting your take better.",
+  "h1": "Tell GestureSynth what would make playing better",
+  "heroText": "A specific note from a player helps more than a generic rating. Tell us what you tried, what you expected, and where the instrument got in the way.",
+  "seoKeywords": ["GestureSynth", "feedback", "browser instrument"],
+  "sections": [
+    {
+      "id": "what-helpful-feedback-includes",
+      "title": "A useful note can be short",
+      "body": "Name the key, chord, recording, or export you were using. Describe what happened and what you wanted instead. If the problem happens only on your phone or with a particular browser, that detail helps us reproduce it.",
+      "items": [
+        { "title": "Sound", "body": "Tell us whether a note felt thin, harsh, muddy, too quiet, or unlike the take you exported." },
+        { "title": "Playing", "body": "Tell us which gesture, key, or chord did not respond as you expected." },
+        { "title": "Your take", "body": "Tell us where recording, playback, or exporting interrupted what you were making." }
+      ]
+    }
+  ],
+  "schema": { "@graph": [{ "dateModified": "2026-12-02" }] }
+}

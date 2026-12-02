@@ -45,6 +45,30 @@
       "lastModified": "2026-12-01"
     },
     {
+      "path": "/feedback/",
+      "contentKey": "feedback",
+      "title": "GestureSynth feedback",
+      "description": "Tell GestureSynth what feels right, what sounds wrong, and what would make playing, recording, or exporting your take better.",
+      "h1": "Tell GestureSynth what would make playing better",
+      "index": true,
+      "canonical": "/feedback/",
+      "navLabel": "Feedback",
+      "role": "contact",
+      "routeArchetype": "contact",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/feedback/",
+      "coverageMode": "native",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": ["ready", "submitted"],
+      "requiredActions": ["submit_feedback", "return_to_instrument"],
+      "copyContractRef": null,
+      "verdict": "native",
+      "publicExposure": true,
+      "lastModified": "2026-12-02"
+    },
+    {
       "path": "/about/",
       "contentKey": "about",
       "title": "About Gesturesynth",
@@ -980,6 +1004,10 @@
         {
           "label": "Contact",
           "href": "/contact/"
+        },
+        {
+          "label": "Feedback",
+          "href": "/feedback/"
         },
         {
           "label": "Privacy",
