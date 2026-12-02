@@ -1,17 +1,22 @@
 import type { NativePageProps } from "./types";
 import { Instrument } from "./Instrument";
-import { Prose, RichText } from "./Copy";
+import { LastChecked, SectionBlocks } from "./Copy";
 
 export function HomePage({ content }: NativePageProps) {
   const sections = content.sections ?? [];
   const faq = content.faq ?? [];
+  const graph = content.schema?.["@graph"];
+  const modified =
+    (Array.isArray(graph) && (graph[0] as { dateModified?: string } | undefined)?.dateModified) ||
+    "2026-12-01";
   return (
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
           <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
           <h1 id="home-title">{content.h1}</h1>
-          {content.heroText ? <p className="hero-text"><RichText text={content.heroText} /></p> : null}
+          {content.heroText ? <SectionBlocks section={{ id: "hero", title: "", body: content.heroText }} /> : null}
+          <LastChecked at={modified} />
         </div>
         <Instrument />
       </section>
@@ -21,17 +26,7 @@ export function HomePage({ content }: NativePageProps) {
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
           </div>
-          {section.body ? <Prose text={section.body} /> : null}
-          {section.steps ? (
-            <ol className="steps-list">
-              {section.steps.map((step, stepIndex) => (
-                <li key={stepIndex}>
-                  <span>{String(stepIndex + 1).padStart(2, "0")}</span>
-                  <div><h3>{step.title}</h3><Prose text={step.body} /></div>
-                </li>
-              ))}
-            </ol>
-          ) : null}
+          <SectionBlocks section={section} />
         </section>
       ))}
       {faq.length ? (
@@ -41,7 +36,7 @@ export function HomePage({ content }: NativePageProps) {
             {faq.map((item) => (
               <details key={item.question}>
                 <summary>{item.question}</summary>
-                <Prose text={item.answer} />
+                <SectionBlocks section={{ id: item.question, title: item.question, body: item.answer }} />
               </details>
             ))}
           </div>

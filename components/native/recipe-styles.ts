@@ -14,8 +14,12 @@ export const recipeStyles: string = `
 }
 html,body{background:var(--background);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
 h1,h2,h3{font-family:var(--heading-font);font-weight:650;text-wrap:balance;line-height:1.15}
-a{color:var(--accent)}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 a:hover{color:#fff}
+.brand,.nav a,.site-footer a,.btn,.prose-action a{text-decoration-thickness:auto}
+.brand,.nav a,.btn{text-decoration:none}
+.nav a[aria-current="page"]{text-decoration:underline}
+.prose a,.faq-list a,.hero-text a,.lede a,.checked a,p a,li a,.item-list a{text-decoration:underline;text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:var(--text)}
 button,input,select{min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -26,7 +30,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav{display:flex;gap:16px;align-items:center}
 .nav a{color:var(--text);text-decoration:none}
 .nav a[aria-current="page"]{color:var(--accent)}
-.page{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+.page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;overflow-x:clip}
 .page-wide{max-width:1120px}
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
 .lede{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
@@ -69,8 +73,9 @@ select,input[type="email"],textarea{background:var(--background);border:1px soli
 .plan .price span{font-family:var(--heading-font);font-size:1.8rem;color:var(--accent)}
 .plan.recommended{outline:2px solid var(--accent)}
 .mark{color:var(--accent);font-size:0.8rem;letter-spacing:0.04em;text-transform:uppercase;margin:0}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.table-wrap{display:block;width:100%;max-width:100%;overflow-x:clip;box-sizing:border-box}
+table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 form[data-shipsite-contact]{display:grid;gap:8px;max-width:36rem}
 textarea{min-height:140px}
 .hp{position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden}

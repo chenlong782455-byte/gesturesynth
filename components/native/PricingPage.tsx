@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Prose, RichText } from "./Copy";
+import { LastChecked, Prose, RichText } from "./Copy";
 import { PageShell } from "./PageShell";
+import { createElement } from "react";
 import type { NativePageProps } from "./types";
 
 const PLANS: ReadonlyArray<{
@@ -18,6 +19,7 @@ const PLANS: ReadonlyArray<{
 export function PricingPage({ content, config }: NativePageProps) {
   return (
     <PageShell config={config} content={content}>
+      <LastChecked at="2026-12-01" />
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title">Plans</h2>
         <div className="plan-grid">
@@ -41,20 +43,30 @@ export function PricingPage({ content, config }: NativePageProps) {
               <table>
                 <caption>{section.table.caption}</caption>
                 <thead>
-                  <tr>{section.table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
+                  <tr>
+                    {section.table.columns.map((column) => <th key={column} scope="col">{column}</th>)}
+                  </tr>
                 </thead>
                 <tbody>
                   {section.table.rows.map((row) => (
                     <tr key={row.recordKey ?? row.cells.join("|")}>
                       {row.cells.map((cell, index) => (
                         index === 0
-                          ? <th key={cell} scope="row">{cell}</th>
-                          : <td key={cell}>{cell}</td>
+                          ? <th key={cell} scope="row">{row.sourceUrl ? <a href={row.sourceUrl} rel="noopener noreferrer">{cell}</a> : cell}</th>
+                          : <td key={cell}>{index === row.cells.length - 1 && row.sourceUrl ? <a href={row.sourceUrl} rel="noopener noreferrer">{cell}</a> : cell}</td>
                       ))}
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {section.table.lastCheckedAt ? (
+                <p className="checked">
+                  {createElement("shipsite-updated", { dateModified: section.table.lastCheckedAt.slice(0, 10) },
+                    <time dateTime={section.table.lastCheckedAt}>
+                      Last updated {section.table.lastCheckedAt.slice(0, 10)}
+                    </time>)}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {section.items?.length ? (

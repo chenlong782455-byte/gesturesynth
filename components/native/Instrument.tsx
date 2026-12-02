@@ -189,12 +189,12 @@ export function Instrument() {
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraState, setCameraState] = useState<"off" | "starting" | "on" | "failed">("off");
   const [cameraNote, setCameraNote] = useState("");
-  const [keyName, setKeyName] = useState("C");
-  const [oscillator, setOscillator] = useState("sine");
   const [recording, setRecording] = useState(false);
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
   const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
+  const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
+  const [exportState, setExportState] = useState<"idle" | "working" | "success" | "error">("idle");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
@@ -210,8 +210,10 @@ export function Instrument() {
       const next = chordById(id);
       if (!next) return;
       setChordId(id);
+      setToolState("working");
       setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
       await synth.noteOn("chord", chordMidi(next), "chord");
+      setToolState("success");
     },
     [synth],
   );
@@ -364,6 +366,7 @@ export function Instrument() {
 
   const toggleRecord = async () => {
     if (!recording) {
+      setExportState("working");
       await synth.ensure();
       await synth.startRecording();
       setRecording(true);
@@ -382,14 +385,28 @@ export function Instrument() {
     const url = URL.createObjectURL(wav);
     setTakeUrl(url);
     setTakeBlob(wav);
+    setExportState("success");
     setStatus("Take ready. Play it back or download the WAV. It stays on this device.");
+  };
+
+  const exportTake = () => {
+    if (!takeBlob) {
+      setExportState("error");
+      setStatus("Record a take before exporting. The file stays on this device.");
+      return;
+    }
+    const ext = exportFormat === "midi" ? "mid" : "wav";
+    const type = exportFormat === "midi" ? "audio/midi" : takeBlob.type || "audio/wav";
+    download(takeBlob, `gesturesynth-take.${ext}`);
+    setExportState("success");
+    setStatus(`Exported ${type}. The file stays on this device.`);
   };
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
   const minors = WIDE_CHORDS.filter((c) => c.quality === "min");
 
   return (
-    <section className="instrument" aria-labelledby="instrument-title" data-capability="gesturesynth-instrument" data-operation="play">
+    <section className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play">
       <div className="instrument-head">
         <h2 id="instrument-title">Play</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>
@@ -430,25 +447,13 @@ export function Instrument() {
           </p>
         ) : null}
       </div>
-      <div className="controls" data-capability="live-chords" data-state={chordId ? "playing" : "ready"}>
-        <label htmlFor="live-key">Key
-          <select id="live-key" data-input="key" value={keyName} onChange={(e) => setKeyName(e.target.value)}>
-            {NOTE_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
-          </select>
-        </label>
-        <label htmlFor="live-osc">Oscillator
-          <select id="live-osc" data-input="oscillator" value={oscillator} onChange={(e) => setOscillator(e.target.value)}>
-            <option value="sine">Sine</option>
-            <option value="square">Square</option>
-            <option value="sawtooth">Saw</option>
-            <option value="triangle">Triangle</option>
-          </select>
-        </label>
-      </div>
-      <div className="instrument-actions">
-        <button type="button" className="btn primary" onClick={() => void playChord(chordId ?? "C-maj")} aria-pressed={Boolean(chordId)}>
+      <div className="controls" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
+        <button type="button" className="btn primary" data-jtbd-action="" onClick={() => void playChord(chordId ?? "C-maj")} aria-pressed={Boolean(chordId)}>
           {chordId ? "Chord held" : "Sound C major"}
         </button>
+        <div data-tool-output="" aria-live="polite">{status}</div>
+      </div>
+      <div className="instrument-actions">
         <button type="button" className="btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
           {more ? "Hide extra chords" : "More chords"}
         </button>
@@ -471,13 +476,11 @@ export function Instrument() {
         <p>{cameraNote}</p>
       </div>
       {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
-      <div className="take-row" data-capability="take-export" data-state={recording ? "recording" : takeUrl ? "ready" : "idle"} data-output={takeUrl ? "ready" : "empty"}>
-        <label htmlFor="take-format">Export
-          <select id="take-format" data-input="format" defaultValue="wav">
-            <option value="wav">WAV</option>
-            <option value="midi">MIDI</option>
-          </select>
-        </label>
+      <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
+        <button type="button" className="btn" data-jtbd-action="" onClick={() => void exportTake()}>
+          Export take
+        </button>
+        <div data-tool-output="" aria-live="polite">{takeUrl ? "Take ready on this device." : "No take yet."}</div>
       </div>
       {takeUrl && takeBlob ? (
         <div className="take">

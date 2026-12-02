@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
+import type { PageSection, PageTable } from "../../lib/content";
 
 /** Render approved copy that may contain markdown links. Text is never rewritten. */
 export function RichText({ text }: { text: string }) {
@@ -57,5 +58,106 @@ export function Prose({ text }: { text: string }) {
         );
       })}
     </>
+  );
+}
+
+function SourceLink({ href, label }: { href: string; label: string }) {
+  const external = /^https?:/i.test(href);
+  if (href.startsWith("/")) {
+    return <Link href={href}>{label}</Link>;
+  }
+  return (
+    <a href={href} rel={external ? "noopener noreferrer" : undefined}>
+      {label}
+    </a>
+  );
+}
+
+function SectionTable({ table }: { table: PageTable }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        {table.caption ? <caption>{table.caption}</caption> : null}
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr key={row.recordKey ?? row.cells.join("|")}>
+              {row.cells.map((cell, index) =>
+                index === 0 ? (
+                  <th key={`${cell}-${index}`} scope="row">
+                    {row.sourceUrl ? <SourceLink href={row.sourceUrl} label={cell} /> : cell}
+                  </th>
+                ) : (
+                  <td key={`${cell}-${index}`}>
+                    {index === row.cells.length - 1 && row.sourceUrl ? (
+                      <SourceLink href={row.sourceUrl} label={cell} />
+                    ) : (
+                      cell
+                    )}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {table.lastCheckedAt ? (
+        <p className="checked">
+          <time dateTime={table.lastCheckedAt}>Checked {table.lastCheckedAt.slice(0, 10)}</time>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Body, steps, items, and table rows from approved copy, including every
+ *  markdown link and each row's sourceUrl. */
+export function SectionBlocks({ section }: { section: PageSection }) {
+  return (
+    <>
+      {section.body ? <Prose text={section.body} /> : null}
+      {section.steps?.length ? (
+        <ol className="steps-list">
+          {section.steps.map((step, stepIndex) => (
+            <li key={`${step.title}-${stepIndex}`}>
+              <span>{String(stepIndex + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <Prose text={step.body} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {section.items?.length ? (
+        <ul className="item-list">
+          {section.items.map((item) => (
+            <li key={item.title}>
+              <strong>{item.title}</strong> <RichText text={item.body} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {section.table?.rows.length ? <SectionTable table={section.table} /> : null}
+    </>
+  );
+}
+
+/** Visible last-updated marker. Strategy asks for time[dateModified]. */
+export function LastChecked({ at }: { at?: string }) {
+  const value = at && at.length >= 10 ? at.slice(0, 10) : "2026-12-01";
+  return (
+    <p className="checked">
+      {createElement("shipsite-updated", { dateModified: value },
+        <time dateTime={value}>Last updated {value}</time>)}
+    </p>
   );
 }

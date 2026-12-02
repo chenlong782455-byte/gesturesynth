@@ -1,1 +1,80 @@
-{}
+{
+  "/images/phone-thumb-chord.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/phone-thumb-chord.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/phone-thumb-chord.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/phone-thumb-chord.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/phone-thumb-chord.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/pricing-listenback.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/pricing-listenback.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/pricing-listenback.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/pricing-listenback.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/pricing-listenback.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/two-hands-jobs.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/two-hands-jobs.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/two-hands-jobs.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/two-hands-jobs.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/two-hands-jobs.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  }
+}
