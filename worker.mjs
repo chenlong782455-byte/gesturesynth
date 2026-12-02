@@ -112,6 +112,29 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// API responses need the same transport and security headers the asset branch
+// sets, without rewriting status (permanentRedirectStatus stays off /api) or
+// replacing a Content-Type the handler already chose. A missing header map
+// must not throw.
+export function withTransport(request, response, env) {
+  const source = response instanceof Response ? response : new Response(response == null ? null : String(response));
+  const headers = new Headers(source.headers);
+  const preview = env?.SHIPSITE_ENVIRONMENT === "preview";
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
+  if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
+  headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://checkout.waffo.com`);
+  headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+  headers.set("X-Content-Type-Options", "nosniff");
+  if (!preview) headers.set("X-Frame-Options", "DENY");
+  else headers.delete("X-Frame-Options");
+  let referrer = "same-origin";
+  try { referrer = referrerPolicyFor(request?.url ?? ""); } catch { /* keep the strict fallback */ }
+  headers.set("Referrer-Policy", referrer);
+  headers.set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()");
+  if (env?.CF_VERSION_METADATA?.id) headers.set("X-Shipsite-Worker-Version", env.CF_VERSION_METADATA.id);
+  return new Response(source.body, { status: source.status, statusText: source.statusText, headers });
+}
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
@@ -119,7 +142,7 @@ export default {
     const pathname = new URL(request.url).pathname;
     if (pathname.startsWith("/api/")) {
       const api = await handleApi(request, env);
-      return withTransport(request, api || new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: { "content-type": "application/json" } }));
+      return withTransport(request, api || new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: { "content-type": "application/json" } }), env);
     }
     let response;
     if (pathname === "/__unused_api__") {
