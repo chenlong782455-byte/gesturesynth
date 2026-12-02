@@ -6,8 +6,14 @@ import {
   MORE_CHORDS,
   WIDE_CHORDS,
   chordById,
+  chordForCode,
   chordMidi,
+  chordRootPc,
   isBlackKey,
+  isBlackPc,
+  keyMarkForChord,
+  keyMarkForMidi,
+  melodyForCode,
   type ChordDef,
 } from "../../lib/chords";
 
@@ -15,7 +21,7 @@ type Voice = "chord" | "melody";
 
 type LitNote = { midi: number; voice: Voice };
 
-const COMPUTER_KEYS = "asdfghjkl;'zxcvbnm,./qwertyuiop[]".split("");
+const KEYBED_HINT = "Letter keys play that note (C plays C). The mark on a key is the keyboard key that plays it.";
 
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -306,7 +312,9 @@ export function Instrument() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
-  const heldKeys = useRef<Set<string>>(new Set());
+  const heldKeys = useRef<Map<string, Voice>>(new Map());
+  const chordCode = useRef<string | null>(null);
+  const melodyCode = useRef<string | null>(null);
   const playedRef = useRef<PlayedNote[]>([]);
   const recordStarted = useRef(0);
   const recordTimer = useRef<number | null>(null);
@@ -340,6 +348,7 @@ export function Instrument() {
 
   const releaseChord = useCallback(() => {
     synth.noteOff("chord");
+    setChordId(null);
   }, [synth]);
 
   const playMelody = useCallback(
@@ -453,30 +462,41 @@ export function Instrument() {
   }, [synth]);
 
   useEffect(() => {
+    const typing = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return false;
+      const tag = target.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+    };
     const down = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
-      const key = e.key.toLowerCase();
-      const index = COMPUTER_KEYS.indexOf(key);
-      if (index < 0) return;
+      if (typing(e)) return;
+      const chord = chordForCode(e.code);
+      const midi = chord ? null : melodyForCode(e.code, e.shiftKey);
+      if (!chord && midi == null) return;
       e.preventDefault();
-      if (heldKeys.current.has(key)) return;
-      heldKeys.current.add(key);
-      if (index < 12) {
-        const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
-        void playChord(majors[index].id);
-      } else if (index < 24) {
-        void playMelody(MELODY_NOTES[index - 12].midi);
+      if (heldKeys.current.has(e.code)) return;
+      if (chord) {
+        heldKeys.current.set(e.code, "chord");
+        chordCode.current = e.code;
+        void playChord(chord.id);
+      } else if (midi != null) {
+        heldKeys.current.set(e.code, "melody");
+        melodyCode.current = e.code;
+        void playMelody(midi);
       }
     };
     const up = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      if (!heldKeys.current.has(key)) return;
-      heldKeys.current.delete(key);
-      const index = COMPUTER_KEYS.indexOf(key);
-      if (index < 12) releaseChord();
-      else releaseMelody();
+      const voice = heldKeys.current.get(e.code);
+      if (!voice) return;
+      heldKeys.current.delete(e.code);
+      if (voice === "chord" && chordCode.current === e.code) {
+        chordCode.current = null;
+        releaseChord();
+      } else if (voice === "melody" && melodyCode.current === e.code) {
+        melodyCode.current = null;
+        releaseMelody();
+      }
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -688,6 +708,8 @@ export function Instrument() {
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
   const minors = WIDE_CHORDS.filter((c) => c.quality === "min");
+  const melodyLow = MELODY_NOTES.filter((n) => n.midi < 72);
+  const melodyHigh = MELODY_NOTES.filter((n) => n.midi >= 72);
 
   return (
     <section ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
@@ -696,34 +718,25 @@ export function Instrument() {
         <p className="hint" role="status" aria-live="polite">{status}</p>
       </div>
       <div className="keybed" role="group" aria-label="Two-voice keybed">
-        <div className="wide-row" role="group" aria-label="Chord keys">
-          {majors.map((c) => (
-            <ChordKey key={c.id} chord={c} active={chordId === c.id} onPlay={playChord} onRelease={releaseChord} />
-          ))}
-        </div>
-        <div className="wide-row minor-row" role="group" aria-label="Minor chord keys">
-          {minors.map((c) => (
-            <ChordKey key={c.id} chord={c} active={chordId === c.id} onPlay={playChord} onRelease={releaseChord} />
-          ))}
-        </div>
-        <div className="melody-row" role="group" aria-label="Melody keys">
-          {MELODY_NOTES.map((n) => (
-            <button
-              key={n.midi}
-              type="button"
-              className={isBlackKey(n.midi) ? "key narrow black" : "key narrow"}
-              aria-pressed={melody === n.midi}
-              aria-label={n.label}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                void playMelody(n.midi);
-              }}
-              onPointerUp={() => releaseMelody()}
-              onPointerCancel={() => releaseMelody()}
-            >
-              <span>{n.label}</span>
-            </button>
-          ))}
+        <p className="hint keybed-hint">{KEYBED_HINT}</p>
+        <PianoRow
+          label="Major chord keys"
+          chords={majors}
+          activeId={chordId}
+          onPlay={playChord}
+          onRelease={releaseChord}
+          showMarks
+        />
+        <PianoRow
+          label="Minor chord keys"
+          chords={minors}
+          activeId={chordId}
+          onPlay={playChord}
+          onRelease={releaseChord}
+        />
+        <div className="melody-octaves" role="group" aria-label="Melody keys">
+          <MelodyPiano notes={melodyLow} activeMidi={melody} onPlay={playMelody} onRelease={releaseMelody} label="Melody C4 to B4" />
+          <MelodyPiano notes={melodyHigh} activeMidi={melody} onPlay={playMelody} onRelease={releaseMelody} label="Melody C5 to B5" />
         </div>
         {lit.length > 0 ? (
           <p className="lit-readout">
@@ -824,19 +837,25 @@ function ChordKey({
   onPlay,
   onRelease,
   compact,
+  mark,
+  black,
 }: {
   chord: ChordDef;
   active: boolean;
   onPlay: (id: string) => void;
   onRelease: () => void;
   compact?: boolean;
+  mark?: string | null;
+  black?: boolean;
 }) {
+  const name = `${chord.label} chord`;
   return (
     <button
       type="button"
-      className={compact ? "key wide compact" : "key wide"}
+      className={["key", compact ? "wide compact" : "wide", black ? "black" : ""].filter(Boolean).join(" ")}
       aria-pressed={active}
-      aria-label={`${chord.label} chord`}
+      aria-label={mark ? `${name}, keyboard ${mark}` : name}
+      data-key-mark={mark ?? undefined}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         void onPlay(chord.id);
@@ -844,7 +863,132 @@ function ChordKey({
       onPointerUp={() => onRelease()}
       onPointerCancel={() => onRelease()}
     >
-      <span>{chord.label}</span>
+      {mark ? <span className="key-mark" aria-hidden="true">{mark}</span> : null}
+      <span className="key-name">{chord.label}</span>
+    </button>
+  );
+}
+
+function PianoRow({
+  label,
+  chords,
+  activeId,
+  onPlay,
+  onRelease,
+  showMarks,
+}: {
+  label: string;
+  chords: ChordDef[];
+  activeId: string | null;
+  onPlay: (id: string) => void;
+  onRelease: () => void;
+  showMarks?: boolean;
+}) {
+  const whites = chords.filter((c) => !isBlackPc(chordRootPc(c.id)));
+  const blacks = chords.filter((c) => isBlackPc(chordRootPc(c.id)));
+  return (
+    <div className="piano" role="group" aria-label={label} style={{ ["--whites" as string]: whites.length }}>
+      <div className="piano-whites">
+        {whites.map((c) => (
+          <ChordKey
+            key={c.id}
+            chord={c}
+            active={activeId === c.id}
+            onPlay={onPlay}
+            onRelease={onRelease}
+            mark={showMarks ? keyMarkForChord(c.id) : null}
+          />
+        ))}
+      </div>
+      <div className="piano-blacks">
+        {blacks.map((c) => {
+          const pc = chordRootPc(c.id);
+          const leftWhites = whites.filter((w) => chordRootPc(w.id) < pc).length;
+          return (
+            <div key={c.id} className="black-slot" style={{ ["--after" as string]: leftWhites }}>
+              <ChordKey
+                chord={c}
+                active={activeId === c.id}
+                onPlay={onPlay}
+                onRelease={onRelease}
+                black
+                mark={showMarks ? keyMarkForChord(c.id) : null}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MelodyPiano({
+  notes,
+  activeMidi,
+  onPlay,
+  onRelease,
+  label,
+}: {
+  notes: { midi: number; label: string }[];
+  activeMidi: number | null;
+  onPlay: (midi: number) => void;
+  onRelease: () => void;
+  label: string;
+}) {
+  const whites = notes.filter((n) => !isBlackKey(n.midi));
+  const blacks = notes.filter((n) => isBlackKey(n.midi));
+  return (
+    <div className="piano melody-piano" role="group" aria-label={label} style={{ ["--whites" as string]: whites.length }}>
+      <div className="piano-whites">
+        {whites.map((n) => (
+          <NoteKey key={n.midi} note={n} active={activeMidi === n.midi} onPlay={onPlay} onRelease={onRelease} />
+        ))}
+      </div>
+      <div className="piano-blacks">
+        {blacks.map((n) => {
+          const pc = n.midi % 12;
+          const leftWhites = whites.filter((w) => (w.midi % 12) < pc).length;
+          return (
+            <div key={n.midi} className="black-slot" style={{ ["--after" as string]: leftWhites }}>
+              <NoteKey note={n} active={activeMidi === n.midi} onPlay={onPlay} onRelease={onRelease} black />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function NoteKey({
+  note,
+  active,
+  onPlay,
+  onRelease,
+  black,
+}: {
+  note: { midi: number; label: string };
+  active: boolean;
+  onPlay: (midi: number) => void;
+  onRelease: () => void;
+  black?: boolean;
+}) {
+  const mark = keyMarkForMidi(note.midi);
+  return (
+    <button
+      type="button"
+      className={black ? "key narrow black" : "key narrow"}
+      aria-pressed={active}
+      aria-label={mark ? `${note.label}, keyboard ${mark}` : note.label}
+      data-key-mark={mark ?? undefined}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        void onPlay(note.midi);
+      }}
+      onPointerUp={() => onRelease()}
+      onPointerCancel={() => onRelease()}
+    >
+      {mark ? <span className="key-mark" aria-hidden="true">{mark}</span> : null}
+      <span className="key-name">{note.label}</span>
     </button>
   );
 }
