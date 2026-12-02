@@ -134,7 +134,7 @@ export const MAJOR_CHORD_KEY: Record<string, string> = {
   Period: "B-maj",
   KeyQ: "C#-maj",
   KeyW: "D#-maj",
-  KeyE: "F#-maj",
+  KeyY: "F#-maj",
   KeyR: "G#-maj",
   KeyT: "A#-maj",
 };
@@ -150,7 +150,7 @@ export const KEY_MARK: Record<string, string> = {
   "B-maj": ".",
   "C#-maj": "Q",
   "D#-maj": "W",
-  "F#-maj": "E",
+  "F#-maj": "Y",
   "G#-maj": "R",
   "A#-maj": "T",
   "60": "C",

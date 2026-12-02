@@ -1,40 +1,44 @@
 export type VoiceKind = "chord" | "melody";
 
-/**
- * One shared, mellow mallet voice for the live oscillators and the offline WAV.
- * The fundamental carries the note; small, rapidly decaying upper partials add
- * the strike without the hard edge of a full-strength square or saw wave.
- */
-export const VOICE = {
-  sampleRate: 44100,
-  partials: [1, 0.3, 0.11, 0.045, 0.018, 0.009, 0.004, 0.002],
-  attack: 0.012,
-  release: 0.16,
-  detuneCents: 3.5,
-  partialDecay: 0.42,
-} as const;
-
+// A rounded, sustained chord bed leaves the upper register to the lead.
+// Unlike a doubled detuned saw, these voices retain a steady, clear pitch.
+export const VOICE = { sampleRate: 48000, attack: 0.025, release: 0.09 } as const;
 export function createVoiceWave(context: BaseAudioContext, kind: VoiceKind): PeriodicWave {
-  const real = new Float32Array(VOICE.partials.length + 1);
-  const imag = new Float32Array(VOICE.partials.length + 1);
-  const colour = kind === "chord" ? 1 : 0.88;
-  VOICE.partials.forEach((level, index) => { imag[index + 1] = level * colour; });
-  return context.createPeriodicWave(real, imag, { disableNormalization: false });
+  const partials = kind === "chord" ? [0,1,.16,.055,.015] : [0,1,.31,.13,.04,.012];
+  return context.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
 }
+export type PcmTake = { samples: Float32Array; sampleRate: number };
 
-/** A normalized sample of the same voice used by Synth.noteOn. */
-export function voiceSample(midi: number, seconds: number, kind: VoiceKind): number {
-  const frequency = 440 * 2 ** ((midi - 69) / 12);
-  const attack = Math.min(1, Math.max(0, seconds / VOICE.attack));
-  const body = kind === "chord" ? 0.72 : 0.78;
-  const sustain = attack * (body + (1 - body) * Math.exp(-seconds * 2.4));
-  const colour = kind === "chord" ? 1 : 0.88;
-  let sample = 0;
-  for (let h = 0; h < VOICE.partials.length; h++) {
-    const level = VOICE.partials[h] * colour * Math.exp(-h * seconds / VOICE.partialDecay);
-    sample += level * Math.sin(2 * Math.PI * frequency * (h + 1) * seconds);
+/** Encode the actual captured live output as 48 kHz, signed 16-bit mono PCM. */
+export function encodePcmWav(take: PcmTake): Blob {
+  const length = Math.max(1, Math.ceil(take.samples.length * VOICE.sampleRate / take.sampleRate));
+  const dataSize = length * 2;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+  const text = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+  text(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  text(8, "WAVE");
+  text(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, VOICE.sampleRate, true);
+  view.setUint32(28, VOICE.sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, dataSize, true);
+  for (let i = 0; i < length; i += 1) {
+    const position = i * take.sampleRate / VOICE.sampleRate;
+    const left = Math.min(take.samples.length - 1, Math.floor(position));
+    const right = Math.min(take.samples.length - 1, left + 1);
+    const mix = position - Math.floor(position);
+    const sample = take.samples[left] * (1 - mix) + take.samples[right] * mix;
+    const clamped = Math.max(-1, Math.min(1, sample));
+    view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
   }
-  // The live voice uses a pair of very slightly detuned oscillators.
-  const companion = 0.16 * Math.sin(2 * Math.PI * frequency * 2 ** (VOICE.detuneCents / 1200) * seconds);
-  return (sample + companion) * sustain;
+  return new Blob([buffer], { type: "audio/wav" });
 }
