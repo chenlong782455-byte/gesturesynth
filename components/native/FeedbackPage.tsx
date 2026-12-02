@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { NativePageProps } from "./types";
 import { PageShell } from "./PageShell";
-import { Prose } from "./Copy";
+import { Prose, RichText } from "./Copy";
 
 export function FeedbackPage({ content, config }: NativePageProps) {
   const [status, setStatus] = useState("No message sent yet.");
@@ -76,7 +76,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
             <h2 id="feedback-guide-title">{guide.title}</h2>
             {guide.body ? <Prose text={guide.body} /> : null}
             <ul>
-              {(guide.items ?? []).map((item) => <li key={item.title}><strong>{item.title}</strong><span>{item.body}</span></li>)}
+              {(guide.items ?? []).map((item) => <li key={item.title}><strong>{item.title}</strong><span><RichText text={item.body} /></span></li>)}
             </ul>
             <p className="feedback-other-route">Need help with a stored support request instead? <Link href="/contact/">Visit support</Link>.</p>
           </aside>
