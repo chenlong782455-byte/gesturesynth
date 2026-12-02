@@ -1,0 +1,25 @@
+import type { ComponentType } from "react";
+import type { NativePageProps } from "./types";
+import { HomePage } from "./HomePage";
+import { AboutPage } from "./AboutPage";
+import { PricingPage } from "./PricingPage";
+import { AccountPage } from "./AccountPage";
+import { ContactPage } from "./ContactPage";
+import { LegalPage } from "./LegalPage";
+
+export type { NativePageProps } from "./types";
+
+export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
+  "/": HomePage,
+  "/about": AboutPage,
+  "/pricing": PricingPage,
+  "/account": AccountPage,
+  "/contact": ContactPage,
+  "/privacy": LegalPage,
+  "/terms": LegalPage,
+  "/refund": LegalPage,
+};
+
+export function nativePage(route: string): ComponentType<NativePageProps> | undefined {
+  return nativeRoutes[route];
+}

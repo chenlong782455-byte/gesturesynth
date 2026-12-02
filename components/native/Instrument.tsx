@@ -1,0 +1,527 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  MELODY_NOTES,
+  MORE_CHORDS,
+  NOTE_NAMES,
+  WIDE_CHORDS,
+  chordById,
+  chordMidi,
+  isBlackKey,
+  type ChordDef,
+} from "../../lib/chords";
+
+type Voice = "chord" | "melody";
+
+type LitNote = { midi: number; voice: Voice };
+
+const COMPUTER_KEYS = "asdfghjkl;'zxcvbnm,./qwertyuiop[]".split("");
+
+function midiToFreq(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+class Synth {
+  ctx: AudioContext | null = null;
+  master: GainNode | null = null;
+  recorder: MediaRecorder | null = null;
+  chunks: Blob[] = [];
+  active = new Map<string, { oscs: OscillatorNode[]; gain: GainNode; stopAt: number }>();
+
+  async ensure(): Promise<AudioContext> {
+    if (!this.ctx) {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new Ctx();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.22;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") await this.ctx.resume();
+    return this.ctx;
+  }
+
+  private voice(ctx: AudioContext, midi: number, kind: Voice, dest: AudioNode): { oscs: OscillatorNode[]; gain: GainNode } {
+    const freq = midiToFreq(midi);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.28, ctx.currentTime + 0.02);
+    gain.connect(dest);
+    const partials = kind === "chord" ? [1, 2, 3] : [1, 2];
+    const oscs = partials.map((p, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = kind === "chord" ? "triangle" : "sine";
+      osc.frequency.value = freq * p;
+      const pg = ctx.createGain();
+      pg.gain.value = i === 0 ? 1 : i === 1 ? 0.35 : 0.12;
+      osc.connect(pg);
+      pg.connect(gain);
+      osc.start();
+      return osc;
+    });
+    return { oscs, gain };
+  }
+
+  async noteOn(id: string, midis: number[], kind: Voice) {
+    const ctx = await this.ensure();
+    this.noteOff(id);
+    const bus = ctx.createGain();
+    bus.gain.value = 1;
+    bus.connect(this.master!);
+    const voices = midis.map((m) => this.voice(ctx, m, kind, bus));
+    this.active.set(id, {
+      oscs: voices.flatMap((v) => v.oscs),
+      gain: bus,
+      stopAt: 0,
+    });
+  }
+
+  noteOff(id: string) {
+    const held = this.active.get(id);
+    if (!held || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    try {
+      held.gain.gain.cancelScheduledValues(now);
+      held.gain.gain.setValueAtTime(Math.max(held.gain.gain.value, 0.0001), now);
+      held.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    } catch {
+      /* already closed */
+    }
+    const oscs = held.oscs;
+    window.setTimeout(() => {
+      oscs.forEach((o) => {
+        try {
+          o.stop();
+        } catch {
+          /* stopped */
+        }
+      });
+    }, 160);
+    this.active.delete(id);
+  }
+
+  releaseAll() {
+    [...this.active.keys()].forEach((id) => this.noteOff(id));
+  }
+
+  async startRecording(): Promise<void> {
+    const ctx = await this.ensure();
+    const dest = ctx.createMediaStreamDestination();
+    this.master!.connect(dest);
+    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+      ? "audio/webm;codecs=opus"
+      : "audio/webm";
+    this.chunks = [];
+    this.recorder = new MediaRecorder(dest.stream, { mimeType: mime });
+    this.recorder.ondataavailable = (e) => {
+      if (e.data.size) this.chunks.push(e.data);
+    };
+    this.recorder.start();
+  }
+
+  async stopRecording(): Promise<Blob> {
+    const rec = this.recorder;
+    if (!rec) return new Blob();
+    const done = new Promise<Blob>((resolve) => {
+      rec.onstop = () => resolve(new Blob(this.chunks, { type: rec.mimeType || "audio/webm" }));
+    });
+    if (rec.state !== "inactive") rec.stop();
+    this.recorder = null;
+    return done;
+  }
+}
+
+async function blobToWav(blob: Blob): Promise<Blob> {
+  const buf = await blob.arrayBuffer();
+  const ctx = new AudioContext();
+  const audio = await ctx.decodeAudioData(buf.slice(0));
+  await ctx.close();
+  const channels = audio.numberOfChannels;
+  const rate = audio.sampleRate;
+  const length = audio.length;
+  const bytesPerSample = 2;
+  const blockAlign = channels * bytesPerSample;
+  const dataSize = length * blockAlign;
+  const out = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(out);
+  const writeStr = (offset: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, dataSize, true);
+  let offset = 44;
+  const data = Array.from({ length: channels }, (_, c) => audio.getChannelData(c));
+  for (let i = 0; i < length; i++) {
+    for (let c = 0; c < channels; c++) {
+      const s = Math.max(-1, Math.min(1, data[c][i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      offset += 2;
+    }
+  }
+  return new Blob([out], { type: "audio/wav" });
+}
+
+function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+export function Instrument() {
+  const synth = useMemo(() => new Synth(), []);
+  const [chordId, setChordId] = useState<string | null>(null);
+  const [melody, setMelody] = useState<number | null>(null);
+  const [more, setMore] = useState(false);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [cameraState, setCameraState] = useState<"off" | "starting" | "on" | "failed">("off");
+  const [cameraNote, setCameraNote] = useState("");
+  const [keyName, setKeyName] = useState("C");
+  const [oscillator, setOscillator] = useState("sine");
+  const [recording, setRecording] = useState(false);
+  const [takeUrl, setTakeUrl] = useState<string | null>(null);
+  const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
+  const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const handsRef = useRef<{ close: () => void } | null>(null);
+  const heldKeys = useRef<Set<string>>(new Set());
+
+  const lit: LitNote[] = [];
+  const chord = chordId ? chordById(chordId) : undefined;
+  if (chord) chordMidi(chord).forEach((midi) => lit.push({ midi, voice: "chord" }));
+  if (melody != null) lit.push({ midi: melody, voice: "melody" });
+
+  const playChord = useCallback(
+    async (id: string) => {
+      const next = chordById(id);
+      if (!next) return;
+      setChordId(id);
+      setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
+      await synth.noteOn("chord", chordMidi(next), "chord");
+    },
+    [synth],
+  );
+
+  const releaseChord = useCallback(() => {
+    synth.noteOff("chord");
+  }, [synth]);
+
+  const playMelody = useCallback(
+    async (midi: number) => {
+      setMelody(midi);
+      const name = MELODY_NOTES.find((n) => n.midi === midi)?.label ?? String(midi);
+      setStatus(`${name} is sounding over the chord.`);
+      await synth.noteOn("melody", [midi], "melody");
+    },
+    [synth],
+  );
+
+  const releaseMelody = useCallback(() => {
+    synth.noteOff("melody");
+    setMelody(null);
+  }, [synth]);
+
+  const stopCamera = useCallback(async () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    if (handsRef.current) {
+      try {
+        await handsRef.current.close();
+      } catch {
+        /* already closed */
+      }
+      handsRef.current = null;
+    }
+    setCameraOn(false);
+    setCameraState("off");
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    if (cameraState === "starting" || cameraState === "on") {
+      await stopCamera();
+      setCameraNote("Camera off. Keyboard and touch still play the same keys.");
+      return;
+    }
+    setCameraState("starting");
+    setCameraNote("Asking for the camera. Keyboard and touch keep working.");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640 }, audio: false });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      const vision = await import("@mediapipe/tasks-vision");
+      const files = await vision.FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm",
+      );
+      const hands = await vision.HandLandmarker.createFromOptions(files, {
+        baseOptions: {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          delegate: "GPU",
+        },
+        runningMode: "VIDEO",
+        numHands: 2,
+      });
+      handsRef.current = hands;
+      setCameraOn(true);
+      setCameraState("on");
+      setCameraNote("Camera on. Move a hand across the keys. Keyboard and touch still play the same keys.");
+      const video = videoRef.current;
+      const tick = () => {
+        if (!video || !handsRef.current || video.readyState < 2) {
+          if (handsRef.current) requestAnimationFrame(tick);
+          return;
+        }
+        const result = hands.detectForVideo(video, performance.now());
+        const landmarks = result.landmarks ?? [];
+        if (landmarks[0]) {
+          const tip = landmarks[0][8];
+          const x = 1 - tip.x;
+          const wide = WIDE_CHORDS.filter((c) => c.quality === "maj" || c.quality === "min").slice(0, 12);
+          const index = Math.min(wide.length - 1, Math.max(0, Math.floor(x * wide.length)));
+          const picked = wide[index];
+          if (picked && tip.y < 0.72) void playChord(picked.id);
+          else releaseChord();
+        }
+        if (landmarks[1]) {
+          const tip = landmarks[1][8];
+          const x = 1 - tip.x;
+          const index = Math.min(MELODY_NOTES.length - 1, Math.max(0, Math.floor(x * MELODY_NOTES.length)));
+          if (tip.y < 0.72) void playMelody(MELODY_NOTES[index].midi);
+          else releaseMelody();
+        }
+        if (handsRef.current) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    } catch (err) {
+      await stopCamera();
+      setCameraState("failed");
+      setCameraNote(
+        err instanceof DOMException && err.name === "NotAllowedError"
+          ? "Camera permission was denied. Keyboard and touch still play the same keys."
+          : "Camera could not start. Keyboard and touch still play the same keys.",
+      );
+    }
+  }, [cameraState, playChord, playMelody, releaseChord, releaseMelody, stopCamera]);
+
+  useEffect(() => {
+    return () => {
+      synth.releaseAll();
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, [synth]);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const key = e.key.toLowerCase();
+      const index = COMPUTER_KEYS.indexOf(key);
+      if (index < 0) return;
+      e.preventDefault();
+      if (heldKeys.current.has(key)) return;
+      heldKeys.current.add(key);
+      if (index < 12) {
+        const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
+        void playChord(majors[index].id);
+      } else if (index < 24) {
+        void playMelody(MELODY_NOTES[index - 12].midi);
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      if (!heldKeys.current.has(key)) return;
+      heldKeys.current.delete(key);
+      const index = COMPUTER_KEYS.indexOf(key);
+      if (index < 12) releaseChord();
+      else releaseMelody();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, [playChord, playMelody, releaseChord, releaseMelody]);
+
+  const toggleRecord = async () => {
+    if (!recording) {
+      await synth.ensure();
+      await synth.startRecording();
+      setRecording(true);
+      setStatus("Recording on this device. Press Stop recording when you are done.");
+      return;
+    }
+    setRecording(false);
+    const webm = await synth.stopRecording();
+    let wav = webm;
+    try {
+      wav = await blobToWav(webm);
+    } catch {
+      wav = webm;
+    }
+    if (takeUrl) URL.revokeObjectURL(takeUrl);
+    const url = URL.createObjectURL(wav);
+    setTakeUrl(url);
+    setTakeBlob(wav);
+    setStatus("Take ready. Play it back or download the WAV. It stays on this device.");
+  };
+
+  const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
+  const minors = WIDE_CHORDS.filter((c) => c.quality === "min");
+
+  return (
+    <section className="instrument" aria-labelledby="instrument-title" data-capability="gesturesynth-instrument" data-operation="play">
+      <div className="instrument-head">
+        <h2 id="instrument-title">Play</h2>
+        <p className="hint" role="status" aria-live="polite">{status}</p>
+      </div>
+      <div className="keybed" role="group" aria-label="Two-voice keybed">
+        <div className="wide-row" role="group" aria-label="Chord keys">
+          {majors.map((c) => (
+            <ChordKey key={c.id} chord={c} active={chordId === c.id} onPlay={playChord} onRelease={releaseChord} />
+          ))}
+        </div>
+        <div className="wide-row minor-row" role="group" aria-label="Minor chord keys">
+          {minors.map((c) => (
+            <ChordKey key={c.id} chord={c} active={chordId === c.id} onPlay={playChord} onRelease={releaseChord} />
+          ))}
+        </div>
+        <div className="melody-row" role="group" aria-label="Melody keys">
+          {MELODY_NOTES.map((n) => (
+            <button
+              key={n.midi}
+              type="button"
+              className={isBlackKey(n.midi) ? "key narrow black" : "key narrow"}
+              aria-pressed={melody === n.midi}
+              aria-label={n.label}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                void playMelody(n.midi);
+              }}
+              onPointerUp={() => releaseMelody()}
+              onPointerCancel={() => releaseMelody()}
+            >
+              <span>{n.label}</span>
+            </button>
+          ))}
+        </div>
+        {lit.length > 0 ? (
+          <p className="lit-readout">
+            Lit: {lit.map((n) => `${n.voice === "chord" ? "chord" : "melody"} ${n.midi}`).join(", ")}
+          </p>
+        ) : null}
+      </div>
+      <div className="controls" data-capability="live-chords" data-state={chordId ? "playing" : "ready"}>
+        <label htmlFor="live-key">Key
+          <select id="live-key" data-input="key" value={keyName} onChange={(e) => setKeyName(e.target.value)}>
+            {NOTE_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+        <label htmlFor="live-osc">Oscillator
+          <select id="live-osc" data-input="oscillator" value={oscillator} onChange={(e) => setOscillator(e.target.value)}>
+            <option value="sine">Sine</option>
+            <option value="square">Square</option>
+            <option value="sawtooth">Saw</option>
+            <option value="triangle">Triangle</option>
+          </select>
+        </label>
+      </div>
+      <div className="instrument-actions">
+        <button type="button" className="btn primary" onClick={() => void playChord(chordId ?? "C-maj")} aria-pressed={Boolean(chordId)}>
+          {chordId ? "Chord held" : "Sound C major"}
+        </button>
+        <button type="button" className="btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+          {more ? "Hide extra chords" : "More chords"}
+        </button>
+        <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
+          {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
+        </button>
+        <button type="button" className="btn" aria-pressed={recording} onClick={() => void toggleRecord()}>
+          {recording ? "Stop recording" : "Record"}
+        </button>
+      </div>
+      {more ? (
+        <div className="more-chords" role="group" aria-label="Extra chords">
+          {MORE_CHORDS.map((c) => (
+            <ChordKey key={c.id} chord={c} active={chordId === c.id} onPlay={playChord} onRelease={releaseChord} compact />
+          ))}
+        </div>
+      ) : null}
+      <div className="camera-pane" hidden={!cameraOn && cameraState !== "failed" && cameraState !== "starting"}>
+        <video ref={videoRef} muted playsInline aria-label="Camera preview" />
+        <p>{cameraNote}</p>
+      </div>
+      {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
+      <div className="take-row" data-capability="take-export" data-state={recording ? "recording" : takeUrl ? "ready" : "idle"} data-output={takeUrl ? "ready" : "empty"}>
+        <label htmlFor="take-format">Export
+          <select id="take-format" data-input="format" defaultValue="wav">
+            <option value="wav">WAV</option>
+            <option value="midi">MIDI</option>
+          </select>
+        </label>
+      </div>
+      {takeUrl && takeBlob ? (
+        <div className="take">
+          <audio controls src={takeUrl} aria-label="Recorded take" />
+          <button type="button" className="btn" onClick={() => download(takeBlob, "gesturesynth-take.wav")}>
+            Download WAV
+          </button>
+        </div>
+      ) : null}
+      <p className="sr-only" aria-live="polite">
+        {cameraOn ? "Camera is on and lights the same keys." : "Camera is off."}
+        {recording ? " Recording." : ""}
+      </p>
+    </section>
+  );
+}
+
+function ChordKey({
+  chord,
+  active,
+  onPlay,
+  onRelease,
+  compact,
+}: {
+  chord: ChordDef;
+  active: boolean;
+  onPlay: (id: string) => void;
+  onRelease: () => void;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={compact ? "key wide compact" : "key wide"}
+      aria-pressed={active}
+      aria-label={`${chord.label} chord`}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        void onPlay(chord.id);
+      }}
+      onPointerUp={() => onRelease()}
+      onPointerCancel={() => onRelease()}
+    >
+      <span>{chord.label}</span>
+    </button>
+  );
+}

@@ -1,0 +1,115 @@
+{
+  "title": "About Gesturesynth",
+  "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
+  "h1": "About Gesturesynth",
+  "heroText": "Gesturesynth is for someone who wants a short tune without installing an app. It is not a class, and not a studio plugin.",
+  "ctas": [
+    {
+      "label": "Play a chord now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Write to the owner",
+      "href": "/contact/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-a-result-is-made",
+      "title": "How a result is made",
+      "body": "The instrument reads live input on this device and returns sound plus a file you can keep. A browser that cannot play sound from the page, or a page that is not on a secure connection, cannot run it.",
+      "steps": [
+        {
+          "title": "What it reads",
+          "body": "Keyboard presses, screen touch, and, only if you allow it, two hands in the webcam. The page never asks for a microphone."
+        },
+        {
+          "title": "Where it runs",
+          "body": "Synthesis and hand tracking run on this device. Camera frames and landmarks stay in memory and are not uploaded."
+        },
+        {
+          "title": "What you get back",
+          "body": "Chords and melody notes while you play, then a downloaded audio file of the instrument. [Pricing](/pricing/) is where a longer take and production files are sold."
+        }
+      ]
+    },
+    {
+      "id": "left-out-on-purpose",
+      "title": "Left out on purpose",
+      "body": "The build stays on chords, notes, and switching among keyboard, touch, and hands. Several neighboring ideas were set aside so the first chord stays close.",
+      "items": [
+        {
+          "title": "No slide between notes",
+          "body": "Pitch moves in notes and chords, not as a continuous glide."
+        },
+        {
+          "title": "No effect rack",
+          "body": "There is no library of effects to stack on the sound."
+        },
+        {
+          "title": "No cloud features",
+          "body": "Nothing is stored for you online, and there is no shared library or remote session."
+        },
+        {
+          "title": "Not the original",
+          "body": "[Eric Wei's Gesture Synth](https://gesture-synth-weld.vercel.app/) required camera access before play, as of 1 Dec 2026. Names are used here only to tell the two apart."
+        }
+      ]
+    },
+    {
+      "id": "who-runs-it",
+      "title": "Who runs it",
+      "body": "An independent site run by its owner. There is no company name behind it. A wrong note, a missing feature, or a billing question goes through the message form.\n\n[Contact page](/contact/)"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "name": "About Gesturesynth",
+        "description": "How Gesturesynth reads keys, touch, and two hands, where the audio is made, and who runs this independent site.",
+        "url": "https://site.example/about/",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "publisher": {
+          "@id": "https://site.example/#org"
+        },
+        "mainEntity": {
+          "@id": "https://site.example/about/#article"
+        }
+      },
+      {
+        "@type": "Article",
+        "@id": "https://site.example/about/#article",
+        "headline": "About Gesturesynth",
+        "description": "How Gesturesynth reads keys, touch, and two hands, where the audio is made, and who runs this independent site.",
+        "author": {
+          "@id": "https://site.example/#org"
+        },
+        "publisher": {
+          "@id": "https://site.example/#org"
+        },
+        "mainEntityOfPage": "https://site.example/about/"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#org",
+        "name": "Gesturesynth",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Gesturesynth",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#org"
+        }
+      }
+    ]
+  }
+}
