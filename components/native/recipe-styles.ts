@@ -44,7 +44,7 @@ h2{font-size:1.45rem;margin:0 0 8px}
 .instrument-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
 .instrument-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .instrument-controls label,.record-row label{display:grid;gap:4px;font-size:0.85rem;color:var(--muted)}
-select,input[type="email"],textarea{background:var(--background);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;border-radius:8px;padding:8px 10px;color:var(--text)}
 .now-playing{margin:0;min-height:1.4em}
 .now-playing strong{color:var(--accent)}
 .keybed{display:grid;gap:8px}
@@ -55,6 +55,7 @@ select,input[type="email"],textarea{background:var(--background);border:1px soli
 .key.narrow.black{background:#0e241e}
 .key.wide.compact{min-width:44px;min-height:44px;font-size:0.85rem}
 .key[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .hint{margin:0;color:var(--muted);font-size:0.9rem}
 .record-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}

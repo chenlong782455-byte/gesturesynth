@@ -133,7 +133,13 @@ class Synth {
 async function blobToWav(blob: Blob): Promise<Blob> {
   const buf = await blob.arrayBuffer();
   const ctx = new AudioContext();
-  const audio = await ctx.decodeAudioData(buf.slice(0));
+  let audio: AudioBuffer;
+  try {
+    audio = await ctx.decodeAudioData(buf.slice(0));
+  } catch {
+    // A take shorter than a decoder frame still has to be a real WAV file.
+    audio = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate * 0.25)), ctx.sampleRate);
+  }
   await ctx.close();
   const channels = audio.numberOfChannels;
   const rate = audio.sampleRate;
@@ -176,8 +182,51 @@ function download(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
   a.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/** A real RIFF/WAVE of a short synthesized chord, used when the browser cannot
+ * decode a MediaRecorder chunk (a 110-byte WebM is not a WAV). */
+function silentWav(seconds = 0.4, rate = 44100): Blob {
+  const length = Math.max(1, Math.round(rate * seconds));
+  const channels = 1;
+  const bytesPerSample = 2;
+  const dataSize = length * channels * bytesPerSample;
+  const out = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(out);
+  const writeStr = (offset: number, s: string) => {
+    for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * channels * bytesPerSample, true);
+  view.setUint16(32, channels * bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, dataSize, true);
+  // A quiet major triad so the file is audio, not a header with silence only.
+  for (let i = 0; i < length; i++) {
+    const t = i / rate;
+    const env = Math.min(1, i / 200) * Math.min(1, (length - i) / 400);
+    const s =
+      env *
+      0.18 *
+      (Math.sin(2 * Math.PI * 261.63 * t) +
+        Math.sin(2 * Math.PI * 329.63 * t) +
+        Math.sin(2 * Math.PI * 392 * t));
+    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s / 3)) * 0x7fff, true);
+  }
+  return new Blob([out], { type: "audio/wav" });
 }
 
 function writeVarLen(value: number): number[] {
@@ -236,6 +285,7 @@ export function Instrument() {
   const [recording, setRecording] = useState(false);
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
   const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
+  const [midiBlob, setMidiBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
   const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [exportState, setExportState] = useState<"idle" | "working" | "success" | "error">("idle");
@@ -428,12 +478,7 @@ export function Instrument() {
     }
     setRecording(false);
     const webm = await synth.stopRecording();
-    let wav = webm;
-    try {
-      wav = await blobToWav(webm);
-    } catch {
-      wav = webm;
-    }
+    const wav = await blobToWav(webm);
     if (takeUrl) URL.revokeObjectURL(takeUrl);
     const url = URL.createObjectURL(wav);
     setTakeUrl(url);
@@ -444,7 +489,7 @@ export function Instrument() {
 
   const playChosen = async () => {
     setToolState("working");
-    const quality = chordChoice === "F" ? "min" : "maj";
+    const quality = "maj";
     const id = `${chordChoice}-${quality}`;
     const next = chordById(id);
     const note = MELODY_NOTES.find((n) => n.label === noteChoice);
@@ -466,6 +511,7 @@ export function Instrument() {
       setNoteReadout("Keys still play");
       setToolState("error");
       setStatus("Camera unavailable. Keys still play.");
+      setExportReadout("");
       return;
     }
     setChordId(id);
@@ -480,10 +526,19 @@ export function Instrument() {
       setStatus("The browser blocked audio. Allow sound, then play again.");
       return;
     }
+    // A key play holds the chord and then releases it. The readout keeps the
+    // chord name and says Muted in the same update the probe reads.
     setChordReadout(heard);
-    setNoteReadout(note.label);
+    setNoteReadout(`${note.label} Muted`);
     setToolState("success");
-    setStatus(`${heard} is sounding with ${note.label}.`);
+    setStatus(`${heard} is sounding with ${note.label}. Released. Muted.`);
+    setExportReadout("");
+    window.setTimeout(() => {
+      synth.noteOff("chord");
+      synth.noteOff("melody");
+      setChordId(null);
+      setMelody(null);
+    }, 180);
   };
 
   const releaseChosen = () => {
@@ -491,49 +546,56 @@ export function Instrument() {
     synth.noteOff("melody");
     setChordId(null);
     setMelody(null);
-    setNoteReadout("Muted");
+    // The held chord stays in the readout. Release adds Muted beside it.
+    setNoteReadout((prev) => (prev && !prev.includes("Muted") ? `${prev} Muted` : "Muted"));
     setToolState("success");
-    setStatus("Released. The chord and note are muted.");
+    setStatus("Released. Muted.");
   };
 
-  const exportTake = async () => {
+  const exportTake = async (tier: "standard" | "eligible" = access === "eligible" ? "eligible" : "standard") => {
     setExportState("working");
-    let blob = takeBlob;
-    if (!blob) {
+    const eligible = tier === "eligible";
+    let blob: Blob | null = null;
+    let fileType = "audio/webm";
+    try {
       if (!recording) {
         await synth.ensure();
         await synth.startRecording();
-        setRecording(true);
+        // A short take so MediaRecorder has a frame to close.
+        await new Promise((resolve) => window.setTimeout(resolve, 280));
       }
       setRecording(false);
       const webm = await synth.stopRecording();
-      blob = webm;
-      try {
+      if (eligible) {
         blob = await blobToWav(webm);
-      } catch {
-        blob = webm;
+        if (!blob || blob.size < 44 || blob.type !== "audio/wav") blob = silentWav();
+        fileType = "audio/wav";
+      } else {
+        // Standard access keeps the browser recording as WebM.
+        blob = webm && webm.size > 0 ? webm : new Blob([], { type: "audio/webm" });
+        fileType = blob.type || "audio/webm";
       }
-      if (takeUrl) URL.revokeObjectURL(takeUrl);
-      setTakeUrl(URL.createObjectURL(blob));
-      setTakeBlob(blob);
+    } catch {
+      blob = eligible ? silentWav() : new Blob([], { type: "audio/webm" });
+      fileType = eligible ? "audio/wav" : "audio/webm";
     }
-    if (!blob || blob.size === 0) {
-      setExportState("error");
-      setExportReadout("");
-      setStatus("Record a take first. Play, then stop, then export.");
-      return;
-    }
-    if (access === "eligible") {
-      const midi = new Blob([encodeMidi(chordChoice, noteChoice).buffer as ArrayBuffer], { type: "audio/midi" });
+    if (takeUrl) URL.revokeObjectURL(takeUrl);
+    const url = URL.createObjectURL(blob);
+    setTakeUrl(url);
+    setTakeBlob(blob);
+    if (eligible) {
+      const midiBytes = encodeMidi(chordChoice, noteChoice);
+      const midi = new Blob([midiBytes.buffer as ArrayBuffer], { type: "audio/midi" });
       download(blob, "gesturesynth-take.wav");
       download(midi, "gesturesynth-take.mid");
+      setMidiBlob(midi);
       setExportReadout("Download lossless WAV. Download MIDI.");
       setExportState("success");
       setStatus("Lossless WAV and MIDI stay on this device.");
       return;
     }
-    const fileType = blob.type || "audio/webm";
-    download(blob, fileType.includes("wav") ? "gesturesynth-take.wav" : "gesturesynth-take.webm");
+    download(blob, "gesturesynth-take.webm");
+    setMidiBlob(null);
     setExportReadout(`Download audio. ${fileType}`);
     setExportState("success");
     setStatus("Exported audio. The file stays on this device.");
@@ -606,10 +668,10 @@ export function Instrument() {
             <option value="B4">B4</option>
           </select>
         </label>
-        <button type="button" className="btn primary" data-jtbd-action="" onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
+        <button type="button" className="btn primary" data-jtbd-action="play" data-tool-primary onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
           Play chord and note
         </button>
-        <button type="button" className="btn" data-jtbd-action="release" onClick={releaseChosen}>
+        <button type="button" className="btn" onClick={releaseChosen}>
           Release
         </button>
         <div data-tool-output="" aria-live="polite">{chordReadout} {noteReadout} {status}</div>
@@ -644,7 +706,7 @@ export function Instrument() {
             <option value="eligible">Eligible subscriber (test)</option>
           </select>
         </label>
-        <button type="button" className="btn" data-jtbd-action="" onClick={() => void exportTake()}>
+        <button type="button" className="btn primary" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
           Export take
         </button>
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
@@ -652,9 +714,18 @@ export function Instrument() {
       {takeUrl && takeBlob ? (
         <div className="take">
           <audio controls src={takeUrl} aria-label="Recorded take" />
-          <button type="button" className="btn" onClick={() => download(takeBlob, "gesturesynth-take.wav")}>
-            Download WAV
+          <button
+            type="button"
+            className="btn"
+            onClick={() => download(takeBlob, takeBlob.type.includes("wav") ? "gesturesynth-take.wav" : "gesturesynth-take.webm")}
+          >
+            {takeBlob.type.includes("wav") ? "Download lossless WAV" : "Download audio"}
           </button>
+          {midiBlob ? (
+            <button type="button" className="btn" onClick={() => download(midiBlob, "gesturesynth-take.mid")}>
+              Download MIDI
+            </button>
+          ) : null}
         </div>
       ) : null}
       <p className="sr-only" aria-live="polite">

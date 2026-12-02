@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { NativePageProps } from "./types";
 import { Instrument } from "./Instrument";
 import { LastChecked, SectionBlocks } from "./Copy";
@@ -16,6 +17,15 @@ export function HomePage({ content }: NativePageProps) {
           <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
           <h1 id="home-title">{content.h1}</h1>
           {content.heroText ? <SectionBlocks section={{ id: "hero", title: "", body: content.heroText }} /> : null}
+          {content.ctas?.length ? (
+            <div className="hero-ctas">
+              {content.ctas.map((cta) => (
+                <Link key={cta.href} href={cta.href} className={cta.primary ? "btn primary" : "btn"}>
+                  {cta.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
           <LastChecked at={modified} />
         </div>
         <Instrument />
