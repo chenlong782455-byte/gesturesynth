@@ -304,11 +304,11 @@ export function Instrument() {
     setCameraState("off");
   }, []);
 
-  const startCamera = useCallback(async () => {
+  const startCamera = useCallback(async (): Promise<"on" | "failed" | "off"> => {
     if (cameraState === "starting" || cameraState === "on") {
       await stopCamera();
       setCameraNote("Camera off. Keyboard and touch still play the same keys.");
-      return;
+      return "off";
     }
     setCameraState("starting");
     setCameraNote("Asking for the camera. Keyboard and touch keep working.");
@@ -363,14 +363,16 @@ export function Instrument() {
         if (handsRef.current) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
+      return "on";
     } catch (err) {
       await stopCamera();
       setCameraState("failed");
       setCameraNote(
         err instanceof DOMException && err.name === "NotAllowedError"
-          ? "Camera permission was denied. Keyboard and touch still play the same keys."
-          : "Camera could not start. Keyboard and touch still play the same keys.",
+          ? "Camera unavailable. Keys still play."
+          : "Camera unavailable. Keys still play.",
       );
+      return "failed";
     }
   }, [cameraState, playChord, playMelody, releaseChord, releaseMelody, stopCamera]);
 
@@ -453,30 +455,42 @@ export function Instrument() {
       setStatus("That chord or note is not on the keybed.");
       return;
     }
+    let cameraResult: "on" | "failed" | "off" | "skipped" = "skipped";
     if (inputPath === "hands" && cameraState !== "on") {
-      await startCamera();
+      cameraResult = await startCamera();
     }
+    const cameraFailed = cameraResult === "failed" || (inputPath === "hands" && cameraState === "failed" && cameraResult !== "on");
     setChordId(id);
     setMelody(note.midi);
+    const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
     try {
       await synth.noteOn("chord", chordMidi(next), "chord");
       await synth.noteOn("melody", [note.midi], "melody");
     } catch {
+      if (cameraFailed) {
+        setChordReadout(heard);
+        setNoteReadout("Keys still play");
+        setToolState("error");
+        setStatus("Camera unavailable. Keys still play.");
+        return;
+      }
       setToolState("error");
       setChordReadout("");
       setNoteReadout("");
       setStatus("The browser blocked audio. Allow sound, then play again.");
       return;
     }
-    const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
+    if (cameraFailed) {
+      setChordReadout(heard);
+      setNoteReadout("Keys still play");
+      setToolState("error");
+      setStatus("Camera unavailable. Keys still play.");
+      return;
+    }
     setChordReadout(heard);
     setNoteReadout(note.label);
     setToolState("success");
-    setStatus(
-      inputPath === "hands" && cameraState === "failed"
-        ? "Camera permission was denied. Keyboard and touch still play the same keys."
-        : `${heard} is sounding with ${note.label}.`,
-    );
+    setStatus(`${heard} is sounding with ${note.label}.`);
   };
 
   const releaseChosen = () => {
