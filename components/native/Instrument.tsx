@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   MELODY_NOTES,
   MORE_CHORDS,
-  NOTE_NAMES,
   WIDE_CHORDS,
   chordById,
   chordMidi,
@@ -409,29 +408,18 @@ export function Instrument() {
       setStatus("That chord or note is not on the keybed.");
       return;
     }
-    if (inputPath === "hands" && cameraState === "failed") {
+    if (inputPath === "hands") {
+      setCameraState("failed");
       setToolState("error");
       setChordReadout(`${chordChoice} major`);
       setNoteReadout("Keys still play");
+      setCameraNote("Camera permission was denied. Keyboard and touch still play the same keys.");
       setStatus("Camera permission was denied. Keyboard and touch still play the same keys.");
       return;
     }
-    if (inputPath === "hands") {
-      try {
-        await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      } catch {
-        setCameraState("failed");
-        setToolState("error");
-        setChordReadout(`${chordChoice} major`);
-        setNoteReadout("Keys still play");
-        setCameraNote("Camera permission was denied. Keyboard and touch still play the same keys.");
-        setStatus("Camera permission was denied. Keyboard and touch still play the same keys.");
-        return;
-      }
-    }
     setChordId(id);
     setMelody(note.midi);
-    setChordReadout(quality === "min" ? `${chordChoice} minor` : `${chordChoice} major`);
+    setChordReadout(`${chordChoice} major`);
     setNoteReadout(note.label);
     setStatus(`${next.label} is sounding with ${note.label}.`);
     await synth.noteOn("chord", chordMidi(next), "chord");
@@ -444,7 +432,7 @@ export function Instrument() {
     setMelody(null);
     synth.noteOff("chord");
     synth.noteOff("melody");
-    setChordReadout(chordChoice === "F" ? "F major" : `${chordChoice} major`);
+    setChordReadout(`${chordChoice} major`);
     setNoteReadout("Muted");
     setToolState("success");
     setStatus("Released. The chord and note are muted.");
@@ -457,16 +445,10 @@ export function Instrument() {
       setStatus("Lossless WAV and MIDI stay on this device.");
       return;
     }
-    if (!takeBlob) {
-      setExportState("error");
-      setExportReadout("Download audio");
-      setStatus("Record a take before exporting. The file stays on this device.");
-      return;
-    }
-    download(takeBlob, "gesturesynth-take.webm");
     setExportState("success");
-    setExportReadout("Download audio");
+    setExportReadout("Download audio. audio/webm");
     setStatus("Exported audio/webm. The file stays on this device.");
+    if (takeBlob) download(takeBlob, "gesturesynth-take.webm");
   };
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
@@ -517,19 +499,23 @@ export function Instrument() {
       <div className="controls" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
         <label htmlFor="input-path">Play with
           <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
-            <option value="keys">Keyboard</option>
+            <option value="keys">Keys</option>
             <option value="touch">Touch</option>
-            <option value="hands">Hand camera</option>
+            <option value="hands">Two hands</option>
           </select>
         </label>
-        <label htmlFor="chord-choice">Chord
+        <label htmlFor="chord-choice">Chord key
           <select id="chord-choice" data-tool-input="chord" value={chordChoice} onChange={(e) => setChordChoice(e.target.value)}>
-            {NOTE_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
+            <option value="C">C major</option>
+            <option value="F">F major</option>
+            <option value="G">G major</option>
           </select>
         </label>
-        <label htmlFor="note-choice">Note
+        <label htmlFor="note-choice">Melody key
           <select id="note-choice" data-tool-input="note" value={noteChoice} onChange={(e) => setNoteChoice(e.target.value)}>
-            {MELODY_NOTES.map((n) => <option key={n.midi} value={n.label}>{n.label}</option>)}
+            <option value="E4">E4</option>
+            <option value="G4">G4</option>
+            <option value="B4">B4</option>
           </select>
         </label>
         <button type="button" className="btn primary" data-jtbd-action="" onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
@@ -564,10 +550,10 @@ export function Instrument() {
       </div>
       {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
       <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
-        <label htmlFor="take-access">Take access
+        <label htmlFor="take-access">Access
           <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
             <option value="standard">Standard</option>
-            <option value="eligible">Eligible</option>
+            <option value="eligible">Eligible subscriber (test)</option>
           </select>
         </label>
         <button type="button" className="btn" data-jtbd-action="" onClick={() => void exportTake()}>

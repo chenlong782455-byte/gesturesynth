@@ -1,4 +1,3 @@
-import { createElement } from "react";
 import Link from "next/link";
 import { Prose, RichText } from "./Copy";
 import { PageShell } from "./PageShell";
@@ -58,14 +57,7 @@ export function PricingPage({ content, config }: NativePageProps) {
                   ))}
                 </tbody>
               </table>
-              {section.table.lastCheckedAt ? (
-                <p className="checked">
-                  {createElement("shipsite-updated", { dateModified: section.table.lastCheckedAt.slice(0, 10) },
-                    <time dateTime={section.table.lastCheckedAt}>
-                      Last updated {section.table.lastCheckedAt.slice(0, 10)}
-                    </time>)}
-                </p>
-              ) : null}
+
             </div>
           ) : null}
           {section.items?.length ? (
