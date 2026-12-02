@@ -460,31 +460,24 @@ export function Instrument() {
       cameraResult = await startCamera();
     }
     const cameraFailed = cameraResult === "failed" || (inputPath === "hands" && cameraState === "failed" && cameraResult !== "on");
-    setChordId(id);
-    setMelody(note.midi);
     const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
-    try {
-      await synth.noteOn("chord", chordMidi(next), "chord");
-      await synth.noteOn("melody", [note.midi], "melody");
-    } catch {
-      if (cameraFailed) {
-        setChordReadout(heard);
-        setNoteReadout("Keys still play");
-        setToolState("error");
-        setStatus("Camera unavailable. Keys still play.");
-        return;
-      }
-      setToolState("error");
-      setChordReadout("");
-      setNoteReadout("");
-      setStatus("The browser blocked audio. Allow sound, then play again.");
-      return;
-    }
     if (cameraFailed) {
       setChordReadout(heard);
       setNoteReadout("Keys still play");
       setToolState("error");
       setStatus("Camera unavailable. Keys still play.");
+      return;
+    }
+    setChordId(id);
+    setMelody(note.midi);
+    try {
+      await synth.noteOn("chord", chordMidi(next), "chord");
+      await synth.noteOn("melody", [note.midi], "melody");
+    } catch {
+      setToolState("error");
+      setChordReadout("");
+      setNoteReadout("");
+      setStatus("The browser blocked audio. Allow sound, then play again.");
       return;
     }
     setChordReadout(heard);
