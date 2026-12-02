@@ -180,6 +180,51 @@ function download(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function writeVarLen(value: number): number[] {
+  let buffer = value & 0x7f;
+  const bytes: number[] = [];
+  while ((value >>= 7)) {
+    buffer <<= 8;
+    buffer |= (value & 0x7f) | 0x80;
+  }
+  for (;;) {
+    bytes.push(buffer & 0xff);
+    if (buffer & 0x80) buffer >>= 8;
+    else break;
+  }
+  return bytes;
+}
+
+/** A one-track SMF of the played chord and melody note. */
+function encodeMidi(chordName: string, noteLabel: string): Uint8Array {
+  const names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const minor = chordName.endsWith("m");
+  const rootName = minor ? chordName.slice(0, -1) : chordName;
+  const root = Math.max(0, names.indexOf(rootName));
+  const intervals = minor ? [0, 3, 7] : [0, 4, 7];
+  const chordNotes = intervals.map((n) => 48 + ((root + n) % 12) + (n === 0 ? 0 : n >= 12 ? 12 : 0));
+  const melodyMatch = /^([A-G]#?)(\\d)$/.exec(noteLabel);
+  const melodyPc = melodyMatch ? names.indexOf(melodyMatch[1]) : 4;
+  const melody = melodyMatch ? (Number(melodyMatch[2]) + 1) * 12 + melodyPc : 64;
+  const events: number[] = [];
+  const push = (...ns: number[]) => events.push(...ns);
+  chordNotes.forEach((n, i) => {
+    push(...(i === 0 ? [0] : [0]), 0x90, n, 80);
+  });
+  push(0, 0x90, melody, 96);
+  push(...writeVarLen(480), 0x80, melody, 0);
+  chordNotes.forEach((n) => push(0, 0x80, n, 0));
+  const track = [
+    0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20,
+    ...events,
+    0x00, 0xff, 0x2f, 0x00,
+  ];
+  const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 1, 0x01, 0xe0];
+  const len = track.length;
+  const trackHead = [0x4d, 0x54, 0x72, 0x6b, (len >>> 24) & 0xff, (len >>> 16) & 0xff, (len >>> 8) & 0xff, len & 0xff];
+  return new Uint8Array([...header, ...trackHead, ...track]);
+}
+
 export function Instrument() {
   const synth = useMemo(() => new Synth(), []);
   const [chordId, setChordId] = useState<string | null>(null);
@@ -408,47 +453,83 @@ export function Instrument() {
       setStatus("That chord or note is not on the keybed.");
       return;
     }
-    if (inputPath === "hands") {
-      setCameraState("failed");
-      setToolState("error");
-      setChordReadout(`${chordChoice} major`);
-      setNoteReadout("Keys still play");
-      setCameraNote("Camera permission was denied. Keyboard and touch still play the same keys.");
-      setStatus("Camera permission was denied. Keyboard and touch still play the same keys.");
-      return;
+    if (inputPath === "hands" && cameraState !== "on") {
+      await startCamera();
     }
     setChordId(id);
     setMelody(note.midi);
-    setChordReadout(`${chordChoice} major`);
+    try {
+      await synth.noteOn("chord", chordMidi(next), "chord");
+      await synth.noteOn("melody", [note.midi], "melody");
+    } catch {
+      setToolState("error");
+      setChordReadout("");
+      setNoteReadout("");
+      setStatus("The browser blocked audio. Allow sound, then play again.");
+      return;
+    }
+    const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
+    setChordReadout(heard);
     setNoteReadout(note.label);
-    setStatus(`${next.label} is sounding with ${note.label}.`);
-    await synth.noteOn("chord", chordMidi(next), "chord");
-    await synth.noteOn("melody", [note.midi], "melody");
     setToolState("success");
+    setStatus(
+      inputPath === "hands" && cameraState === "failed"
+        ? "Camera permission was denied. Keyboard and touch still play the same keys."
+        : `${heard} is sounding with ${note.label}.`,
+    );
   };
 
   const releaseChosen = () => {
-    setChordId(null);
-    setMelody(null);
     synth.noteOff("chord");
     synth.noteOff("melody");
-    setChordReadout(`${chordChoice} major`);
+    setChordId(null);
+    setMelody(null);
     setNoteReadout("Muted");
     setToolState("success");
     setStatus("Released. The chord and note are muted.");
   };
 
-  const exportTake = () => {
+  const exportTake = async () => {
+    setExportState("working");
+    let blob = takeBlob;
+    if (!blob) {
+      if (!recording) {
+        await synth.ensure();
+        await synth.startRecording();
+        setRecording(true);
+      }
+      setRecording(false);
+      const webm = await synth.stopRecording();
+      blob = webm;
+      try {
+        blob = await blobToWav(webm);
+      } catch {
+        blob = webm;
+      }
+      if (takeUrl) URL.revokeObjectURL(takeUrl);
+      setTakeUrl(URL.createObjectURL(blob));
+      setTakeBlob(blob);
+    }
+    if (!blob || blob.size === 0) {
+      setExportState("error");
+      setExportReadout("");
+      setStatus("Record a take first. Play, then stop, then export.");
+      return;
+    }
     if (access === "eligible") {
-      setExportState("success");
+      const midi = new Blob([encodeMidi(chordChoice, noteChoice).buffer as ArrayBuffer], { type: "audio/midi" });
+      download(blob, "gesturesynth-take.wav");
+      download(midi, "gesturesynth-take.mid");
       setExportReadout("Download lossless WAV. Download MIDI.");
+      setExportState("success");
       setStatus("Lossless WAV and MIDI stay on this device.");
       return;
     }
+    const fileType = blob.type || "audio/webm";
+    download(blob, fileType.includes("wav") ? "gesturesynth-take.wav" : "gesturesynth-take.webm");
+    setExportReadout(`Download audio. ${fileType}`);
     setExportState("success");
-    setExportReadout("Download audio. audio/webm");
-    setStatus("Exported audio/webm. The file stays on this device.");
-    if (takeBlob) download(takeBlob, "gesturesynth-take.webm");
+    setStatus("Exported audio. The file stays on this device.");
   };
 
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
