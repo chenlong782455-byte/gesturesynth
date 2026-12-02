@@ -51,11 +51,11 @@ export function FeedbackPage({ content, config }: NativePageProps) {
           <p className="feedback-intro">Start with what you were trying to play. You can send this without creating an account.</p>
           <form className="feedback-form" onSubmit={submit}>
             <div className="feedback-field">
-              <label htmlFor="feedback-name">Name <span>(optional)</span></label>
+              <label htmlFor="feedback-name">Name <small>Optional</small></label>
               <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" />
             </div>
             <div className="feedback-field">
-              <label htmlFor="feedback-email">Email <span>(optional)</span></label>
+              <label htmlFor="feedback-email">Email <small>Optional</small></label>
               <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
               <small>Add it only if you would like a reply.</small>
             </div>

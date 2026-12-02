@@ -193,14 +193,14 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/integrations/payments" && method === "GET") return json({ configured: paymentReady(env), provider: "waffo", mode: liveMode(env) ? "live" : "test" });
   if (path === "/api/_site/integrations/auth" && method === "GET") return json({ provider: "google", configured: googleReady(env), client_id: env.GOOGLE_CLIENT_ID || null });
 
-  if (path === "/api/_site/contact" && method === "POST") {
+  if ((path === "/api/_site/contact" || path === "/api/contact") && method === "POST") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
     if (body.company) return json({ ok: true, stored: true });
     const email = String(body.email || "").trim();
     const message = String(body.message || "").trim();
     const name = String(body.name || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 2 || message.length > 5000) return json({ error: "Enter a valid email and a message." }, 400);
+    if (((path !== "/api/contact" || email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || message.length < 2 || message.length > 5000) return json({ error: "Enter a valid email and a message." }, 400);
     const visitor = request.headers.get("x-shipsite-qa-visit") || request.headers.get("cf-connecting-ip") || "local";
     const windowId = `${await sha256(visitor)}:${Math.floor(Date.now() / 600000)}`;
     try {

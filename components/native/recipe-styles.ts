@@ -131,4 +131,16 @@ textarea{min-height:140px}
 .feedback-actions{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px}
 @media(max-width:760px){.feedback-layout{grid-template-columns:1fr;gap:24px}.feedback-form{padding:20px}.feedback-guide{padding:20px}.page-head .lede{max-width:65ch}}
 @media(max-width:390px){.feedback-form{padding:16px;border-radius:14px}.feedback-submit{width:100%}.feedback-actions{gap:14px}}
+
+.feedback-page .page-head{max-width:1040px;margin-inline:auto}
+.feedback-layout{grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:clamp(24px,4vw,64px)}
+.feedback-form{background:#f4f1e6;border-top:5px solid #304d41;border-radius:6px;padding:clamp(20px,3vw,40px)}
+.feedback-field small{font-size:.77em;color:#41584e;font-weight:500;margin-left:.45em}
+.feedback-form .feedback-field :is(input,textarea){background:#fff;border:2px solid #526b5b;border-radius:5px;padding:12px 14px;width:100%;min-height:48px;color:#17271f}
+.feedback-field input::placeholder{color:#597061}
+.feedback-form .feedback-field :is(input,textarea):focus{outline:3px solid #274f40;outline-offset:3px}
+.feedback-guide{background:#f4f2e7;color:#12352c;border:0;border-radius:0;padding:24px;border-top:2px solid #526b5b}
+.feedback-guide li+li{margin-top:1em}
+.feedback-guide strong{display:block}
+@media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr)}}
 `;

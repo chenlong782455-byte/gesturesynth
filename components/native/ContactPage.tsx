@@ -11,6 +11,7 @@ export function ContactPage({ content, config }: NativePageProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     const data = new FormData(event.currentTarget);
     setBusy(true);
     setStatus("");
@@ -22,7 +23,7 @@ export function ContactPage({ content, config }: NativePageProps) {
       });
       const result = await response.json().catch(() => ({}));
       setStatus(result.message || (result.stored ? "Your message was stored. We will reply to your email." : "The message could not be stored. Try again."));
-      if (result.stored) event.currentTarget.reset();
+      if (result.stored) form.reset();
     } catch {
       setStatus("The message could not be stored. Try again.");
     } finally {

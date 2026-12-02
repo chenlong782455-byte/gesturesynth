@@ -4,7 +4,7 @@ export type VoiceKind = "chord" | "melody";
 // Unlike a doubled detuned saw, these voices retain a steady, clear pitch.
 export const VOICE = { sampleRate: 48000, attack: 0.025, release: 0.09 } as const;
 export function createVoiceWave(context: BaseAudioContext, kind: VoiceKind): PeriodicWave {
-  const partials = kind === "chord" ? [0,1,.16,.055,.015] : [0,1,.31,.13,.04,.012];
+  const partials = kind === "chord" ? [0,1,.12,.055,.018] : [0,1,.36,.19,.095,.044,.026,.012];
   return context.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
 }
 export type PcmTake = { samples: Float32Array; sampleRate: number };

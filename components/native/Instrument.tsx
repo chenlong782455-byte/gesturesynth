@@ -54,12 +54,13 @@ class Synth {
     const now = ctx.currentTime;
     const tone = ctx.createBiquadFilter();
     tone.type = "lowpass";
-    tone.frequency.setValueAtTime(kind === "chord" ? 3200 : 3600, now);
-    tone.frequency.exponentialRampToValueAtTime(1300, now + 0.55);
+    const attack = kind === "chord" ? VOICE.attack : 0.009;
+    tone.frequency.setValueAtTime(kind === "chord" ? 2100 : 5200, now);
+    tone.frequency.exponentialRampToValueAtTime(kind === "chord" ? 1050 : 1450, now + (kind === "chord" ? 0.50 : 0.23));
     tone.Q.value = 0.35;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.24, now + VOICE.attack);
-    gain.gain.setTargetAtTime(kind === "chord" ? 0.12 : 0.16, now + VOICE.attack, 0.16);
+    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.24, now + attack);
+    gain.gain.setTargetAtTime(kind === "chord" ? 0.12 : 0.16, now + attack, 0.16);
     gain.connect(tone);
     tone.connect(dest);
     const oscs = [0].map((cents) => {
