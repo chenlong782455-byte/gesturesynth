@@ -890,8 +890,7 @@ function ChordKey({
       onPointerUp={() => onRelease()}
       onPointerCancel={() => onRelease()}
     >
-      {mark ? <span className="key-mark" aria-hidden="true">{mark}</span> : null}
-      <span className="key-name">{chord.label}</span>
+      {mark ?? chord.label}
     </button>
   );
 }
@@ -1018,8 +1017,7 @@ function NoteKey({
       onPointerUp={() => onRelease()}
       onPointerCancel={() => onRelease()}
     >
-      {mark ? <span className="key-mark" aria-hidden="true">{mark}</span> : null}
-      <span className="key-name">{note.label}</span>
+      {mark ?? note.label}
     </button>
   );
 }
