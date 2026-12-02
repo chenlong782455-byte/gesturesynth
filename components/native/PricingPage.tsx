@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Prose, RichText } from "./Copy";
+import { LastChecked, Prose, RichText } from "./Copy";
 import { PageShell } from "./PageShell";
 import type { NativePageProps } from "./types";
 
@@ -18,6 +18,7 @@ const PLANS: ReadonlyArray<{
 export function PricingPage({ content, config }: NativePageProps) {
   return (
     <PageShell config={config} content={content}>
+      <LastChecked at="2026-12-01" />
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title">Plans</h2>
         <div className="plan-grid">
