@@ -23,11 +23,11 @@ a:hover{color:#fff}
 button,input,select,textarea{font:inherit;color:var(--text)}
 button,input,select{min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.skip{position:absolute;left:12px;top:-40px;background:var(--accent);color:var(--ink);padding:8px 12px;z-index:5}
+.skip{position:absolute;left:12px;top:-80px;background:var(--accent);color:var(--ink);padding:10px 16px;min-height:44px;z-index:5}
 .skip:focus{top:8px}
-.site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line)}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px}
 .brand{font-family:var(--heading-font);font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-0.03em}
-.nav{display:flex;gap:16px;align-items:center}
+.nav{display:flex;gap:16px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .nav a{color:var(--text);text-decoration:none}
 .nav a[aria-current="page"]{color:var(--accent)}
 .page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;overflow-x:clip}
@@ -49,8 +49,8 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .now-playing strong{color:var(--accent)}
 .keybed{display:grid;gap:8px}
 .wide-row,.melody-row,.more-chords{display:flex;flex-wrap:wrap;gap:6px}
-.key{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);cursor:pointer;padding:8px 6px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;min-height:44px;box-sizing:border-box}
-.key.wide{min-width:52px;min-height:52px;font-weight:650}
+.key{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);cursor:pointer;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:44px;min-height:44px;box-sizing:border-box}
+.key.wide{min-width:64px;min-height:52px;font-weight:650;padding:10px 16px}
 .key.narrow{min-width:44px;min-height:48px;background:#17382f}
 .key.narrow.black{background:#0e241e}
 .key.wide.compact{min-width:44px;min-height:44px;font-size:0.85rem}
@@ -68,7 +68,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .controls,.take-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
 .controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
 .controls select,.take-row select{min-height:40px}
-.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
 .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .plan .price span{font-family:var(--heading-font);font-size:1.8rem;color:var(--accent)}
@@ -76,11 +76,12 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .mark{color:var(--accent);font-size:0.8rem;letter-spacing:0.04em;text-transform:uppercase;margin:0}
 .table-wrap{display:block;width:100%;max-width:100%;overflow-x:clip;box-sizing:border-box}
 table{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;word-break:break-word;max-width:100%;vertical-align:top}
 form[data-shipsite-contact]{display:grid;gap:8px;max-width:36rem}
 textarea{min-height:140px}
 .hp{position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden}
-.site-footer{border-top:1px solid var(--line);padding:20px 24px 32px;display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;color:var(--muted)}
+.site-footer{padding:28px 24px 40px;display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;color:var(--muted);background:#0e2a23}
+	.license-credit{flex-basis:100%;margin:8px 0 0;font-size:0.85rem}
 .site-footer nav{display:flex;flex-wrap:wrap;gap:12px 16px}
 .site-footer a{color:var(--muted);text-decoration:none}
 @media (max-width:800px){

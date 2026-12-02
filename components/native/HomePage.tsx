@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { NativePageProps } from "./types";
 import { Instrument } from "./Instrument";
 import { LastChecked, SectionBlocks } from "./Copy";
+import { SiteChrome } from "./SiteChrome";
 
-export function HomePage({ content }: NativePageProps) {
+export function HomePage({ content, config }: NativePageProps) {
   const sections = content.sections ?? [];
   const faq = content.faq ?? [];
   const graph = content.schema?.["@graph"];
@@ -11,6 +12,7 @@ export function HomePage({ content }: NativePageProps) {
     (Array.isArray(graph) && (graph[0] as { dateModified?: string } | undefined)?.dateModified) ||
     "2026-12-01";
   return (
+    <SiteChrome config={config}>
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
@@ -53,5 +55,6 @@ export function HomePage({ content }: NativePageProps) {
         </section>
       ) : null}
     </main>
+    </SiteChrome>
   );
 }

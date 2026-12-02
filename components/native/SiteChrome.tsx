@@ -23,16 +23,12 @@ export function SiteChrome({
   const current = pathname.endsWith("/") ? pathname : `${pathname}/`;
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a className="skip" href="#main">
         Skip to content
       </a>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Gesturesynth home">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i className="narrow" />
-            <b />
-          </span>
+          <img className="brand-logo" src="/favicon.svg" alt="" width={28} height={28} />
           {config.brandName}
         </Link>
         <nav aria-label="Primary">
@@ -53,6 +49,12 @@ export function SiteChrome({
       <div id="main">{children}</div>
       <footer className="site-footer">
         <p>Gesturesynth plays in the browser. Audio stays on this device unless you download it.</p>
+        <p className="license-credit">Chord names use Tonal (MIT). Hand landmarks use MediaPipe Tasks Vision (Apache-2.0).</p>
+        <p className="license-credit">
+          Chord voicings follow the public-domain major and minor triads catalogued by{" "}
+          <a href="https://github.com/tonaljs/tonal" rel="noopener noreferrer">Tonal</a>
+          {" "}(MIT). Hand tracking uses MediaPipe Hand Landmarker, © Google LLC, Apache-2.0.
+        </p>
         <nav aria-label="Footer">
           <ul>
             <li><Link href="/pricing/">Pricing</Link></li>
