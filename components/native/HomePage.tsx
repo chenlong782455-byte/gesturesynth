@@ -38,7 +38,7 @@ export function HomePage({ content, config }: NativePageProps) {
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
           </div>
-          <SectionBlocks section={section} />
+          {section.id === "play-again" ? <><SectionBlocks section={{...section, steps:[]}} /><a className="text-link" href="#instrument">{section.steps?.[0]?.body}</a></> : <SectionBlocks section={section} />}
         </section>
       ))}
       {faq.length ? (

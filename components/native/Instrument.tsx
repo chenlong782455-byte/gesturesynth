@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startCapture } from "../../lib/capture";
 import { createVoiceWave, encodePcmWav, VOICE, type VoiceKind } from "../../lib/timbre";
 import {
   MELODY_NOTES,
@@ -59,16 +60,23 @@ class Synth {
     tone.frequency.exponentialRampToValueAtTime(kind === "chord" ? 1050 : 1450, now + (kind === "chord" ? 0.50 : 0.23));
     tone.Q.value = 0.35;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.18 : 0.24, now + attack);
-    gain.gain.setTargetAtTime(kind === "chord" ? 0.12 : 0.16, now + attack, 0.16);
+    gain.gain.exponentialRampToValueAtTime(kind === "chord" ? 0.115 : 0.24, now + attack);
+    gain.gain.setTargetAtTime(kind === "chord" ? 0.075 : 0.16, now + attack, 0.16);
     gain.connect(tone);
     tone.connect(dest);
-    const oscs = [0].map((cents) => {
+    // Gentle unison on the chord bed; the lead keeps a single, stable pitch.
+
+    const oscs = (kind === "chord" ? [-3, 3] : [0]).map((cents) => {
       const osc = ctx.createOscillator();
       osc.setPeriodicWave(this.waves[kind] ?? createVoiceWave(ctx, kind));
       osc.frequency.value = midiToFreq(midi);
       osc.detune.value = cents;
-      osc.connect(gain);
+      const color = ctx.createBiquadFilter();
+      color.type = "lowpass";
+      color.Q.value = 0.55;
+      color.frequency.setValueAtTime(midiToFreq(midi) * 9, now);
+      color.frequency.exponentialRampToValueAtTime(midiToFreq(midi) * (kind === "chord" ? 2.2 : 4.5), now + 0.32);
+      osc.connect(color).connect(gain);
       osc.start(now);
       return osc;
     });
@@ -191,7 +199,7 @@ export function Instrument() {
   const [cameraNote, setCameraNote] = useState("");
   const [capture, setCapture] = useState<"idle"|"recording"|"finalizing"|"ready"|"error">("idle");
   const recording = capture === "recording";
-  const take = useRef<{ recorder: MediaRecorder; exportNow: boolean } | null>(null);
+  const take = useRef<{ finish: () => Promise<void>; exportNow: boolean } | null>(null);
   const starting = useRef(false);
   const [wavBlob, setWavBlob] = useState<Blob | null>(null);
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
@@ -420,37 +428,35 @@ export function Instrument() {
 
   const stopTake = (save = false) => {
     const session = take.current;
-    if (!session || session.recorder.state === "inactive") return;
+    if (!session || !recordStarted.current) return;
     session.exportNow = save;
     const end = (performance.now()-recordStarted.current)/1000;
     for (const n of playedRef.current) if (n.off < 0) n.off=end;
     recordStarted.current=0; setElapsed(Math.floor(end));
-    setCapture("finalizing"); setExportReadout("Finishing take…"); session.recorder.stop();
+    setCapture("finalizing"); setExportReadout("Finishing take…"); void session.finish();
   };
   const toggleRecord = async () => {
     if (take.current) { stopTake(); return; }
     if (starting.current) return;
     starting.current=true;
     setTakeUrl(null); setTakeBlob(null); setWavBlob(null); setMidiBlob(null); setElapsed(0);
-    let cleanup=()=>{};
-    const fail=()=>{cleanup(); take.current=null; recordStarted.current=0; setCapture("error"); setExportState("error"); setExportReadout("Recording unavailable. Try Record again.");};
+
+    const fail=()=>{if(recordTimer.current)clearInterval(recordTimer.current); take.current=null; recordStarted.current=0; setCapture("error"); setExportState("error"); setExportReadout("Recording unavailable. Try Record again.");};
     try {
-      const ctx=await synth.ensure(), dest=ctx.createMediaStreamDestination(), master=synth.master!;
-      master.connect(dest);
-      const chunks: Blob[] = [], pcm: Float32Array[]=[];
-      const tap=planRef.current.studio ? ctx.createScriptProcessor(1024,1,1) : null;
-      if(tap){master.connect(tap);tap.connect(ctx.destination);tap.onaudioprocess=e=>pcm.push(e.inputBuffer.getChannelData(0).slice());}
-      cleanup=()=>{ if(recordTimer.current)clearInterval(recordTimer.current);master.disconnect(dest);dest.stream.getTracks().forEach(t=>t.stop());if(tap){tap.onaudioprocess=null;master.disconnect(tap);tap.disconnect();} };
-      const mime=["audio/webm;codecs=opus","audio/mp4;codecs=mp4a.40.2","audio/mp4"].find(m=>MediaRecorder.isTypeSupported(m));
-      const recorder=new MediaRecorder(dest.stream,mime?{mimeType:mime}:undefined);
-      const session={recorder,exportNow:false};take.current=session;
-      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-      recorder.onerror=()=>{recorder.onstop=null;fail();};
-      recorder.onstop=()=>{if(!chunks.length){fail();return;}cleanup();take.current=null;
-        const blob=new Blob(chunks,{type:chunks[0].type||recorder.mimeType});
-        if(tap && pcm.length){const samples=new Float32Array(pcm.reduce((n,x)=>n+x.length,0));let i=0;for(const x of pcm){samples.set(x,i);i+=x.length;}setWavBlob(encodePcmWav({samples,sampleRate:ctx.sampleRate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
-        setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");setExportReadout("Take ready · "+blob.type);if(session.exportNow)download(blob,fileName(blob));};
-      recorder.start();recordStarted.current=performance.now();playedRef.current=[];
+      const ctx=await synth.ensure();
+      const finishCapture=await startCapture(ctx,synth.master!,planRef.current.studio);
+      const session={exportNow:false, finish:async()=>{
+        if(recordTimer.current)clearInterval(recordTimer.current);
+        try {
+          const {blob,samples}=await finishCapture();
+          if(samples){setWavBlob(encodePcmWav({samples,sampleRate:ctx.sampleRate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
+          setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");setExportReadout("Take ready · "+blob.type);
+          if(session.exportNow)download(blob,fileName(blob));
+          take.current=null;
+        } catch {fail();}
+      }};
+      take.current=session;
+      recordStarted.current=performance.now();playedRef.current=[];
       for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
       setCapture("recording");setExportState("working");setExportReadout("Recording instrument output.");const limit=planRef.current.seconds;
       recordTimer.current=window.setInterval(()=>{if(!recordStarted.current)return;const t=(performance.now()-recordStarted.current)/1000;setElapsed(Math.floor(t));if(t>=limit)stopTake();},100);
@@ -535,7 +541,7 @@ export function Instrument() {
       if(current)setPlan({studio,tier:studio?body.tier:"free",seconds:studio?STUDIO_SECONDS:FREE_SECONDS,status:body.status});
     }).catch(()=>{});return ()=>{current=false;};},[]);
   useEffect(()=>()=>{if(takeUrl)URL.revokeObjectURL(takeUrl);},[takeUrl]);
-  const fileName=(blob:Blob)=>"gesturesynth-take."+(blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm");
+  const fileName=(blob:Blob)=>"gesturesynth-take."+(blob.type.includes("mpeg")?"mp3":blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm");
   const exportTake=()=>{
     if(recording){stopTake(true);return;}
     if(capture!=="ready" || !takeBlob){setExportReadout(capture==="finalizing"?"Finishing take…":"No take yet. Record a performance first.");setExportState(capture==="finalizing"?"working":"error");return;}
@@ -554,7 +560,7 @@ export function Instrument() {
   const melodyHigh = MELODY_NOTES.filter((n) => n.midi >= 72);
 
   return (
-    <section ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
+    <section id="instrument" ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
       <div className="instrument-head">
         <h2 id="instrument-title">Play</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>

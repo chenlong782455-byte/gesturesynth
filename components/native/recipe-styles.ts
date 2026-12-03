@@ -143,4 +143,7 @@ textarea{min-height:140px}
 .feedback-guide li+li{margin-top:1em}
 .feedback-guide strong{display:block}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr)}}
+
+.feedback-form{padding:clamp(18px,3vw,36px);border:1px solid #a3aa9e;background:#fffdf5;border-radius:12px;display:grid;gap:14px}
+.feedback-form label{display:grid;gap:6px;font-weight:650}.feedback-form input,.feedback-form textarea,.feedback-form select{box-sizing:border-box;width:100%;border:2px solid #556858;background:white;color:#16251a;padding:10px 12px;border-radius:6px;min-height:44px}.feedback-form input[name=name]{background:#f1f6ec;border-inline-start:5px solid #3b6249}.feedback-form :focus-visible{outline:3px solid #356246;outline-offset:2px}.feedback-help{align-self:start;padding-block:24px;border-top:3px solid #536a55}.feedback-help li+li{margin-top:16px}
 `;
