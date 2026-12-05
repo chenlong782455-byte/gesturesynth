@@ -451,7 +451,7 @@ export function Instrument() {
           const {blob,samples}=await finishCapture();
           if(samples){setWavBlob(encodePcmWav({samples,sampleRate:ctx.sampleRate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
           setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");setExportReadout("Take ready · "+blob.type);
-          if(session.exportNow)download(blob,fileName(blob));
+          if(session.exportNow||pendingExport.current){pendingExport.current=false;download(blob,fileName(blob));setExportReadout("Download audio · "+blob.type);}
           take.current=null;
         } catch {fail();}
       }};
@@ -542,9 +542,11 @@ export function Instrument() {
     }).catch(()=>{});return ()=>{current=false;};},[]);
   useEffect(()=>()=>{if(takeUrl)URL.revokeObjectURL(takeUrl);},[takeUrl]);
   const fileName=(blob:Blob)=>"gesturesynth-take."+(blob.type.includes("mpeg")?"mp3":blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm");
+  const pendingExport = useRef(false);
   const exportTake=()=>{
     if(recording){stopTake(true);return;}
-    if(capture!=="ready" || !takeBlob){setExportReadout(capture==="finalizing"?"Finishing take…":"No take yet. Record a performance first.");setExportState(capture==="finalizing"?"working":"error");return;}
+    if(capture==="finalizing"){pendingExport.current=true;setExportReadout("Finishing take… the audio download starts the moment it is ready.");return;}
+    if(capture!=="ready" || !takeBlob){setExportReadout(capture==="error"?"Recording unavailable. Try Record again.":"No take yet. Record a performance first.");setExportState("idle");return;}
     download(takeBlob,fileName(takeBlob));setExportState("success");setExportReadout("Download audio · "+takeBlob.type);
   };
   const studioDownload=async(format:"wav"|"midi")=>{
@@ -654,10 +656,11 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        <button type="button" className="btn primary" data-jtbd-action="export" data-action="export-take" data-tool-primary onClick={() => void exportTake()}>
+        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
           Export take
         </button>
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
+        <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as webm audio.</p>
       </div>
       {takeUrl && takeBlob ? (
         <div className="take">

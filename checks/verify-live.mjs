@@ -3,10 +3,10 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const base = new URL(process.env.SHIPSITE_BASE_URL || process.env.BASE_URL || process.env.PREVIEW_URL || process.argv[2]).origin;
 const selected = process.env.SHIPSITE_BROWSER || process.env.BROWSER_ENGINE || process.env.BROWSER || process.argv[3];
 const results=[];
 try {
+const base = new URL(process.env.SHIPSITE_BASE_URL || process.env.BASE_URL || process.env.PREVIEW_URL || process.argv[2]).origin;
 for (const [name,engine] of Object.entries({chromium,webkit})) {
   if(selected && selected!==name)continue;
   const browser=await engine.launch();
@@ -34,4 +34,6 @@ for (const [name,engine] of Object.entries({chromium,webkit})) {
 }
 assert(results.length>0,'No browser measured');
 console.log('VERIFY_LIVE '+JSON.stringify({pass:true, results}));
-} catch(error){console.log('VERIFY_LIVE '+JSON.stringify({pass:false,error:String(error),results}));process.exitCode=1;}
+  } catch(error){
+    if (error instanceof RangeError || /Invalid URL|URL constructor/i.test(String(error))) error = new Error('No preview URL given: pass it as argv[2] or set SHIPSITE_BASE_URL');
+    console.log('VERIFY_LIVE '+JSON.stringify({pass:false,error:String(error),results}));process.exitCode=1;}

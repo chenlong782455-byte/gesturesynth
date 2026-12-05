@@ -12,7 +12,7 @@
   ],
   "sections": [
     {
-      "id": "plans",
+      "id": "choose-a-plan",
       "title": "Choose a plan",
       "body": "Studio includes up to 300 seconds per take at 48000 Hz and 16-bit with either billing period.",
       "items": [
@@ -22,7 +22,7 @@
         },
         {
           "title": "Studio",
-          "body": "$0 today with trial · ~~$9/mo~~ · then $9/mo. 7 days free for new customers only. Otherwise, $9 due at checkout. Recommended for short projects."
+          "body": "Planned intro for new customers: the first 7 days free, then $9/mo once billing opens. Recommended for short projects."
         },
         {
           "title": "Studio",
@@ -33,7 +33,7 @@
     {
       "id": "comparison",
       "title": "Export options",
-      "body": "Choose by what you need to export after recording.",
+      "body": "Choose by what you need to export after recording. Studio exports add lossless WAV audio and editable MIDI note events; a Free take downloads as compressed webm audio.",
       "table": {
         "caption": "Free and Studio exports",
         "columns": [
@@ -45,7 +45,7 @@
           {
             "cells": [
               "Lossless audio",
-              "Not included",
+              "—",
               "Included"
             ],
             "recordKey": "lossless-audio",
@@ -54,7 +54,7 @@
           {
             "cells": [
               "Editable MIDI note events",
-              "Not included",
+              "—",
               "Included"
             ],
             "recordKey": "editable-midi-note-events",
@@ -67,13 +67,13 @@
     {
       "id": "checkout",
       "title": "Before you pay",
-      "body": "Review the amount due and the renewal date at checkout."
+      "body": "When billing opens, checkout shows the amount due and the renewal date before you pay."
     }
   ],
   "faq": [
     {
       "question": "When does a subscription renew?",
-      "answer": "Your subscription renews at the end of the selected billing period unless you cancel renewal."
+      "answer": "Once billing opens, a subscription renews at the end of the selected billing period unless you cancel renewal."
     },
     {
       "question": "Where do I cancel?",
@@ -94,7 +94,7 @@
         "name": "When does a subscription renew?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Your subscription renews at the end of the selected billing period unless you cancel renewal."
+          "text": "Once billing opens, a subscription renews at the end of the selected billing period unless you cancel renewal."
         }
       },
       {

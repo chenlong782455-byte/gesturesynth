@@ -67,6 +67,7 @@ export function SiteChrome({
             <li><Link href="/privacy/">Privacy</Link></li>
             <li><Link href="/terms/">Terms</Link></li>
             <li><Link href="/refund/">Refunds</Link></li>
+            <li><Link href="/feedback/">Feedback</Link></li>
           </ul>
         </nav>
       </footer>
