@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { NativePageProps } from "./types";
+import type { NativePageProps } from "./types.ts";
 import { PageShell } from "./PageShell";
 import { Prose, RichText } from "./Copy";
 

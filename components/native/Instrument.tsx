@@ -354,13 +354,15 @@ export function Instrument() {
         await videoRef.current.play();
       }
       const vision = await import("@mediapipe/tasks-vision");
+      // The wasm loader and hand_landmarker model are published on this
+      // site's own origin by scripts/fetch-vision-runtime.mjs (postbuild);
+      // site code loads runtime scripts from its own origin only.
       const files = await vision.FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm",
+        "/runtime/mediapipe-vision-0.10.35/wasm",
       );
       const hands = await vision.HandLandmarker.createFromOptions(files, {
         baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          modelAssetPath: "/runtime/mediapipe-vision-0.10.35/hand_landmarker.task",
           delegate: "GPU",
         },
         runningMode: "VIDEO",
