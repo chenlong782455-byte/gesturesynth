@@ -46,10 +46,9 @@ export function FeedbackPage({ content, config }: NativePageProps) {
     <PageShell config={config} content={content} wide>
       <div className="feedback-layout">
         <section id="send-feedback" className="feedback-form-card" aria-labelledby="feedback-form-title">
-          <p className="feedback-kicker">Your experience, in your words</p>
           <h2 id="feedback-form-title">Send a product note</h2>
-          <p className="feedback-intro">Start with what you were trying to play. You can send this without creating an account.</p>
-          <form className="feedback-form" onSubmit={submit}>
+          <p className="feedback-intro">Your experience, in your own words: start with what you were trying to play, and what happened. You can send this without creating an account.</p>
+          <form className="feedback-form" data-shipsite-contact onSubmit={submit}>
             <div className="feedback-field">
               <label htmlFor="feedback-name">Name <small>Optional</small></label>
               <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" />
@@ -57,7 +56,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
             <div className="feedback-field">
               <label htmlFor="feedback-email">Email <small>Optional</small></label>
               <input id="feedback-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" />
-              <small>Add it only if you would like a reply.</small>
+              <small>Only if you would like a reply — we answer within two business days.</small>
             </div>
             <div className="feedback-field">
               <label htmlFor="feedback-message">What happened?</label>
@@ -72,7 +71,6 @@ export function FeedbackPage({ content, config }: NativePageProps) {
         </section>
         {guide ? (
           <aside id="what-helpful-feedback-includes" className="feedback-guide" aria-labelledby="feedback-guide-title">
-            <div className="feedback-guide-mark" aria-hidden="true">♪</div>
             <h2 id="feedback-guide-title">{guide.title}</h2>
             {guide.body ? <Prose text={guide.body} /> : null}
             <ul>
@@ -85,7 +83,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
       <section id="back-to-instrument" className="feedback-return">
         <h2>Keep the take going</h2>
         <p>Feedback is stored on the site; your recordings stay on your device.</p>
-        <Link className="text-link" href="/#instrument">Return to the instrument</Link>
+        <Link className="btn tonal" href="/#instrument">Return to the instrument</Link>
       </section>
     </PageShell>
   );

@@ -140,6 +140,42 @@ function download(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+/** Load the mp3 encoder in the page so a take can be encoded synchronously
+ * inside the Export click's gesture (engines without MediaRecorder — Playwright
+ * WebKit — have no recorder chunks to snapshot). */
+function ensureLame(): Promise<boolean> {
+  const w = window as unknown as { lamejs?: unknown };
+  if (w.lamejs) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "/audio/lame.min.js";
+    s.onload = () => resolve(Boolean(w.lamejs));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+/** Encode the recorded PCM to mp3 on the calling thread. Runs inside the
+ * Export click's task, so the anchor click that follows keeps the user
+ * gesture (WebKit drops downloads scheduled outside it). */
+function syncEncode(cap: { samples: () => Float32Array[]; rate: number } | null): Blob | null {
+  const lame = (window as unknown as { lamejs?: { Mp3Encoder: new (ch: number, rate: number, kbps: number) => { encodeBuffer(s: Int16Array): ArrayLike<number>; flush(): ArrayLike<number> } } }).lamejs;
+  if (!cap || !lame) return null;
+  const blocks = cap.samples();
+  if (!blocks.length) return null;
+  try {
+    const enc = new lame.Mp3Encoder(1, cap.rate, 128);
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    for (const block of blocks) {
+      const pcm = Int16Array.from(block, x => Math.round(Math.max(-1, Math.min(1, x)) * (x < 0 ? 32768 : 32767)));
+      const out = enc.encodeBuffer(pcm);
+      if (out.length) parts.push(new Uint8Array(out));
+    }
+    parts.push(new Uint8Array(enc.flush()));
+    return new Blob(parts, { type: "audio/mpeg" });
+  } catch { return null; }
+}
+
 type PlayedNote = { voice: Voice; midi: number; on: number; off: number };
 
 const FREE_SECONDS = 120;
@@ -199,7 +235,9 @@ export function Instrument() {
   const [cameraNote, setCameraNote] = useState("");
   const [capture, setCapture] = useState<"idle"|"recording"|"finalizing"|"ready"|"error">("idle");
   const recording = capture === "recording";
-  const take = useRef<{ finish: () => Promise<void>; exportNow: boolean } | null>(null);
+  const take = useRef<(Omit<Awaited<ReturnType<typeof startCapture>>, "finish"> & { finish: () => Promise<void> }) | null>(null);
+  const takeBlobRef = useRef<Blob | null>(null);
+  const lameReady = useRef<Promise<boolean>>(Promise.resolve(false));
   const starting = useRef(false);
   const [wavBlob, setWavBlob] = useState<Blob | null>(null);
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
@@ -426,10 +464,9 @@ export function Instrument() {
     };
   }, [playChord, playMelody, releaseChord, releaseMelody]);
 
-  const stopTake = (save = false) => {
+  const stopTake = () => {
     const session = take.current;
     if (!session || !recordStarted.current) return;
-    session.exportNow = save;
     const end = (performance.now()-recordStarted.current)/1000;
     for (const n of playedRef.current) if (n.off < 0) n.off=end;
     recordStarted.current=0; setElapsed(Math.floor(end));
@@ -439,22 +476,26 @@ export function Instrument() {
     if (take.current) { stopTake(); return; }
     if (starting.current) return;
     starting.current=true;
-    setTakeUrl(null); setTakeBlob(null); setWavBlob(null); setMidiBlob(null); setElapsed(0);
+    setTakeUrl(null); setTakeBlob(null); setWavBlob(null); setMidiBlob(null); setElapsed(0); takeBlobRef.current=null; lameReady.current=ensureLame();
 
     const fail=()=>{if(recordTimer.current)clearInterval(recordTimer.current); take.current=null; recordStarted.current=0; setCapture("error"); setExportState("error"); setExportReadout("Recording unavailable. Try Record again.");};
     try {
       const ctx=await synth.ensure();
-      const finishCapture=await startCapture(ctx,synth.master!,planRef.current.studio);
-      const session={exportNow:false, finish:async()=>{
+      const cap=await startCapture(ctx,synth.master!,planRef.current.studio);
+      const session={finish:async()=>{
         if(recordTimer.current)clearInterval(recordTimer.current);
         try {
-          const {blob,samples}=await finishCapture();
+          const {blob,samples}=await cap.finish();
           if(samples){setWavBlob(encodePcmWav({samples,sampleRate:ctx.sampleRate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
-          setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");setExportReadout("Take ready · "+blob.type);
-          if(session.exportNow||pendingExport.current){pendingExport.current=false;download(blob,fileName(blob));setExportReadout("Download audio · "+blob.type);}
+          takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
+          // The save itself always runs inside the visitor's next Export take
+          // click: a page cannot download from a promise continuation (WebKit
+          // drops it), so finishing only readies the file and says so.
+          setExportReadout(pendingExport.current?"Take ready · "+blob.type+" — press Export take again to save the audio file.":"Take ready · "+blob.type);
+          pendingExport.current=false;
           take.current=null;
         } catch {fail();}
-      }};
+      },snapshot:cap.snapshot,samples:cap.samples,rate:cap.rate};
       take.current=session;
       recordStarted.current=performance.now();playedRef.current=[];
       for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
@@ -543,11 +584,32 @@ export function Instrument() {
   useEffect(()=>()=>{if(takeUrl)URL.revokeObjectURL(takeUrl);},[takeUrl]);
   const fileName=(blob:Blob)=>"gesturesynth-take."+(blob.type.includes("mpeg")?"mp3":blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":"webm");
   const pendingExport = useRef(false);
+  // Every branch reads the live refs, never the render's capture state: two
+  // clicks inside one tick must not leave a press silently doing nothing, and
+  // the save always runs inside this click's user gesture (WebKit drops
+  // downloads scheduled from a promise continuation).
   const exportTake=()=>{
-    if(recording){stopTake(true);return;}
-    if(capture==="finalizing"){pendingExport.current=true;setExportReadout("Finishing take… the audio download starts the moment it is ready.");return;}
-    if(capture!=="ready" || !takeBlob){setExportReadout(capture==="error"?"Recording unavailable. Try Record again.":"No take yet. Record a performance first.");setExportState("idle");return;}
-    download(takeBlob,fileName(takeBlob));setExportState("success");setExportReadout("Download audio · "+takeBlob.type);
+    const blob=takeBlobRef.current;
+    if(blob){download(blob,fileName(blob));setExportState("success");setExportReadout("Download audio · "+blob.type);return;}
+    const session=take.current;
+    if(session){
+      // First press saves. Whatever the capture already holds is the visitor's
+      // take: the recorder's own chunks are a valid, growing audio file, and on
+      // engines with no MediaRecorder the PCM encodes right here — so the
+      // anchor click stays inside this gesture and both engines save now.
+      const snap=session.snapshot()??syncEncode(session);
+      if(snap){
+        const live=Boolean(recordStarted.current);
+        if(live)stopTake();
+        download(snap,fileName(snap));
+        setExportState("success");
+        setExportReadout("Saved "+fileName(snap)+" · "+Math.max(1,Math.round(snap.size/1024))+" KB"+(live?" — replay below once the take finishes.":". Replay below."));
+        return;
+      }
+      if(recordStarted.current){stopTake();pendingExport.current=true;setExportState("working");setExportReadout("Finishing take… press Export take again to save the audio file.");return;}
+      pendingExport.current=true;setExportState("working");setExportReadout("Finishing take… press Export take again the moment the take is ready.");return;
+    }
+    setExportReadout(capture==="error"?"Recording unavailable. Try Record again.":"No take yet. Record a performance first.");setExportState("idle");
   };
   const studioDownload=async(format:"wav"|"midi")=>{
     const blob=format==="wav"?wavBlob:midiBlob;if(!blob||!plan.studio)return;

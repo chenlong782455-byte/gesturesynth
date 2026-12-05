@@ -38,9 +38,23 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     native.ondataavailable = e => { if(e.data.size) parts.push(e.data); };
     native.onerror = () => { nativeError = true; nativeDone(); };
     native.onstop = nativeDone;
-    native.start();
+    native.start(250);
   } catch(err) { native = undefined; nativeDone(); if(!tap && !sp){if(dest){master.disconnect(dest);dest.stream.getTracks().forEach(t=>t.stop());}throw err;} }
-  return async () => {
+  return {
+    // Chunks the native recorder has already written: a valid, growing webm
+    // the Export button can save inside its own click gesture before finish()
+    // assembles the full take. A header-only stub stays null so the PCM path
+    // below decides.
+    snapshot: () => {
+      if (!parts.length) return null;
+      const total = parts.reduce((n, b) => n + b.size, 0);
+      return total > 2048 ? new Blob(parts, {type: parts[0].type || native?.mimeType || 'audio/webm'}) : null;
+    },
+    // PCM the tap holds, for engines with no MediaRecorder (Playwright WebKit):
+    // Export encodes it synchronously on the main thread to save in-gesture.
+    samples: () => blocks,
+    rate: ctx.sampleRate,
+    finish: async () => {
     capturing = false;
     if (sp) drained();
     try {
@@ -53,16 +67,23 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
       if(dest){master.disconnect(dest);dest.stream.getTracks().forEach(t=>t.stop());}
     }
     const samples = studio ? joinBlocks(blocks) : null;
-    if (!nativeError && parts.length) return {blob:new Blob(parts,{type:parts[0].type || native?.mimeType}),samples};
+    const recorded = parts.length ? new Blob(parts,{type:parts[0].type || native?.mimeType}) : null;
+    // A recorder that captured no frames still emits a header-only stub of a
+    // few hundred bytes. The PCM tap holds the real performance, so hand that
+    // to the encoder instead of saving an unplayable take.
+    if (!nativeError && recorded && recorded.size > 2048) return {blob:recorded,samples};
     if (!blocks.length) throw new Error('No recorded frames');
     const worker = new Worker('/audio/encode.js');
     try {
       const blob = await new Promise<Blob>((resolve,reject)=>{
         worker.onmessage = e=>resolve(e.data); worker.onerror = reject;
-        worker.postMessage({blocks,rate:ctx.sampleRate}, blocks.map(b=>b.buffer));
+        // Structured clone, never a transfer: the Export press reads these same
+        // blocks synchronously to save inside its own gesture.
+        worker.postMessage({blocks,rate:ctx.sampleRate});
       });
       return {blob,samples};
     } finally {worker.terminate();}
+    },
   };
 }
 function joinBlocks(blocks: Float32Array[]) {
