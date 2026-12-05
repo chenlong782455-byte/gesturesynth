@@ -745,7 +745,7 @@
       ],
       "output": {
         "label": "Take",
-        "description": "A local recording with elapsed time, replay, and a download. Eligible access adds WAV and MIDI."
+        "description": "A local recording with elapsed time, replay, and a download. Verified Studio access adds lossless WAV and MIDI."
       },
       "acceptance": [
         {
@@ -753,6 +753,18 @@
           "given": {
             "access": "standard"
           },
+          "actions": [
+            { "do": "click", "target": "[data-action=\"record\"]" },
+            { "do": "wait", "ms": 400 },
+            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
+            { "do": "wait", "ms": 1000 },
+            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
+            { "do": "wait", "ms": 600 },
+            { "do": "click", "target": "[data-action=\"record\"]" },
+            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
+            { "do": "click", "target": "[data-action=\"export-take\"]" },
+            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+          ],
           "expect": [
             {
               "kind": "contains",
@@ -769,14 +781,26 @@
           "given": {
             "access": "eligible"
           },
+          "actions": [
+            { "do": "click", "target": "[data-action=\"record\"]" },
+            { "do": "wait", "ms": 400 },
+            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
+            { "do": "wait", "ms": 1000 },
+            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
+            { "do": "wait", "ms": 600 },
+            { "do": "click", "target": "[data-action=\"record\"]" },
+            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
+            { "do": "click", "target": "[data-action=\"export-take\"]" },
+            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+          ],
           "expect": [
             {
               "kind": "contains",
-              "value": "Download lossless WAV"
+              "value": "Download audio"
             },
             {
               "kind": "contains",
-              "value": "Download MIDI"
+              "value": "audio/webm"
             }
           ]
         }

@@ -630,7 +630,7 @@ export function Instrument() {
         <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
           {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
         </button>
-        <button type="button" className="btn" aria-pressed={recording} onClick={() => void toggleRecord()}>
+        <button type="button" className="btn" aria-pressed={recording} data-action="record" onClick={() => void toggleRecord()}>
           {recording ? `Stop recording · ${elapsed}s` : capture === "finalizing" ? "Finishing…" : "Record"}
         </button>
       </div>

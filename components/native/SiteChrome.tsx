@@ -55,6 +55,10 @@ export function SiteChrome({
           <a href="https://github.com/tonaljs/tonal" rel="noopener noreferrer">Tonal</a>
           {" "}(MIT). Hand tracking uses MediaPipe Hand Landmarker, © Google LLC, Apache-2.0.
         </p>
+        <p className="license-credit">
+          Made with{" "}
+          <a href="https://shipsite.ai" rel="noopener noreferrer">ShipSite.ai</a>
+        </p>
         <nav aria-label="Footer">
           <ul>
             <li><Link href="/pricing/">Pricing</Link></li>
