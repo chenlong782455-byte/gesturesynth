@@ -77,7 +77,7 @@
     },
     {
       "question": "Where do I cancel?",
-      "answer": "Manage renewal from your [subscription account](/account/)."
+      "answer": "Subscription management opens when billing launches."
     },
     {
       "question": "How do I ask for a refund?",
@@ -102,7 +102,7 @@
         "name": "Where do I cancel?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Manage renewal from your subscription account."
+          "text": "Subscription management opens when billing launches."
         }
       },
       {

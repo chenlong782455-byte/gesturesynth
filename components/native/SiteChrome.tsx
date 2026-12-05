@@ -58,7 +58,6 @@ export function SiteChrome({
         <nav aria-label="Footer">
           <ul>
             <li><Link href="/pricing/">Pricing</Link></li>
-            <li><Link href="/account/">Account</Link></li>
             <li><Link href="/contact/">Contact</Link></li>
             <li><Link href="/about/">About</Link></li>
             <li><Link href="/privacy/">Privacy</Link></li>

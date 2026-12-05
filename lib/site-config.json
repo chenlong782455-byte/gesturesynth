@@ -61,8 +61,14 @@
       "coverageMode": "native",
       "representativeScreenId": null,
       "designIrHash": null,
-      "requiredStates": ["ready", "submitted"],
-      "requiredActions": ["submit_feedback", "return_to_instrument"],
+      "requiredStates": [
+        "ready",
+        "submitted"
+      ],
+      "requiredActions": [
+        "submit_feedback",
+        "return_to_instrument"
+      ],
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": true,
@@ -149,39 +155,6 @@
         "select_plan_or_contact"
       ],
       "copyContractRef": "copy:ab418dd8f957ee8fca12ffa033ce0ad260533920f621ee4566a5e01671c88b37",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-01"
-    },
-    {
-      "path": "/account/",
-      "contentKey": "account",
-      "title": "Gesturesynth Account",
-      "description": "Manage your subscription and get help if your purchase does not appear.",
-      "index": false,
-      "canonical": "/account/",
-      "navLabel": "Account",
-      "role": "feature",
-      "routeArchetype": "account",
-      "indexPolicy": "noindex",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/account/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "ac1c1e0b7376f73b9bd3e18648da0c0ca0bf6695369147fd3e5189081077e243",
-      "requiredStates": [
-        "unauthenticated_redirect",
-        "loading",
-        "ready",
-        "error",
-        "session_expired"
-      ],
-      "requiredActions": [
-        "load_session_identity",
-        "navigate_account_sections",
-        "logout"
-      ],
-      "copyContractRef": "copy:d4d8865d3f2b2a90f630d59089c014d4b0adfef26504bd25d8ed4eecd9110deb",
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-01"
@@ -279,10 +252,6 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
-    },
-    {
-      "label": "Account",
-      "href": "/account/"
     }
   ],
   "navGroups": [],
@@ -529,31 +498,6 @@
         ]
       }
     },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "source": "subscription"
-          },
-          {
-            "type": "statusStrip",
-            "source": "subscription"
-          },
-          {
-            "type": "prose",
-            "source": "purchase-missing"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
     "/contact/": {
       "root": {
         "type": "shell",
@@ -593,10 +537,6 @@
           {
             "type": "prose",
             "source": "camera"
-          },
-          {
-            "type": "prose",
-            "source": "account-data"
           },
           {
             "type": "footer"
@@ -987,10 +927,6 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
-        },
-        {
-          "label": "Account",
-          "href": "/account/"
         }
       ]
     },
@@ -1029,7 +965,8 @@
     "reason": "no_domain",
     "deferred": [
       "own_domain",
-      "google_sign_in"
+      "google_sign_in",
+      "live_payment_keys"
     ]
   }
 }
