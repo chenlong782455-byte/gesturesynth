@@ -137,10 +137,22 @@ async function ensureContactTable(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS shipsite_contact_messages (id TEXT PRIMARY KEY, path TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL)").run();
 }
 
+async function ensureEventsTable(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL, environment TEXT, created_at TEXT NOT NULL)").run();
+  const cols = await db.prepare("PRAGMA table_info(shipsite_events)").all();
+  const names = new Set((cols.results || []).map((row) => String(row.name)));
+  if (!names.has("environment")) await db.prepare("ALTER TABLE shipsite_events ADD COLUMN environment TEXT").run();
+}
+
 async function recordEvent(env, name, path, props) {
   if (!env.DB) return;
-  await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,created_at) VALUES (?,?,?,?,?)")
-    .bind(`evs_${token(8)}`, name, path, JSON.stringify(props || {}), new Date().toISOString()).run().catch(() => {});
+  const stamped = { ...(props || {}), environment: String(env.SHIPSITE_ENVIRONMENT || "production") };
+  const run = async () => {
+    await ensureEventsTable(env.DB);
+    await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,created_at) VALUES (?,?,?,?,?,?)")
+      .bind(`evs_${token(8)}`, name, path, JSON.stringify(stamped), stamped.environment, new Date().toISOString()).run();
+  };
+  await run().catch(() => {});
 }
 
 async function waffo(env, path, body) {
@@ -230,7 +242,16 @@ export async function handleApi(request, env) {
     const name = String(body.name || "");
     if (["purchase", "refund", "checkout_started", "checkout_completed"].includes(name)) return json({ error: "reserved_event" }, 400);
     if (!/^[a-z0-9_]{1,64}$/.test(name)) return json({ error: "invalid_event" }, 400);
-    await recordEvent(env, name, String(body.path || url.pathname), body.props || {});
+    const environment = String(env.SHIPSITE_ENVIRONMENT || body.environment || "production");
+    const props = body.props && typeof body.props === "object" ? body.props : {};
+    props.environment = environment;
+    try {
+      await ensureEventsTable(env.DB);
+      await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,created_at) VALUES (?,?,?,?,?,?)")
+        .bind(`evs_${token(8)}`, name, String(body.path || url.pathname), JSON.stringify(props), environment, new Date().toISOString()).run();
+    } catch (err) {
+      return json({ error: "event_store_failed", detail: String(err && err.message ? err.message : err).slice(0, 300) }, 500);
+    }
     return json({ ok: true });
   }
 

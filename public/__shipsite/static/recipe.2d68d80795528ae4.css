@@ -115,13 +115,13 @@ textarea{min-height:140px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
 
-/* Feedback: an unboxed form that starts on the page's shared left edge
-   beside one quiet green panel, both columns ending on one shared line.
-   Items separate with space, not rules; both columns keep a 45–75 character
-   measure; the close is one quiet band in the site's card language. */
+/* Feedback: two matching cards on one shared line — the form and its quiet
+   green guide panel — closed by one quiet band in the same card language.
+   Guide items sit as tidy rows separated by one hairline rule; every column
+   keeps a 45–75 character measure. */
 .feedback-page .page-head{max-width:1080px;margin-inline:auto}
 .feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:stretch;max-width:1080px;margin:0 auto}
-.feedback-form-card{padding:0;background:transparent}
+.feedback-form-card{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);border-radius:18px}
 form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-form-card h2{margin:0;font-size:1.5rem;color:var(--text)}
 .feedback-form-card .feedback-intro{margin:8px 0 20px;color:var(--muted);max-width:60ch}
@@ -131,8 +131,7 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-field>small{font-size:.85em;color:var(--muted);line-height:1.5}
 .feedback-field :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #d7eadb;border-radius:6px;padding:12px 14px;min-height:48px;color:#17271f;font:inherit;line-height:1.45}
 .feedback-field textarea{resize:vertical;min-height:150px}
-.feedback-field input[name=name]{background:#f1f6ec;border-inline-start:5px solid #3b6249}
-.feedback-field input::placeholder,.feedback-field textarea::placeholder{color:#597061}
+.feedback-field :is(input,textarea)::placeholder{color:#597061}
 .feedback-field :is(input,textarea):focus-visible{outline:3px solid #356246;outline-offset:2px}
 .feedback-submit{justify-self:start;min-height:48px;padding:12px 26px}
 .feedback-submit:disabled{cursor:wait;opacity:.65}
@@ -142,18 +141,19 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-guide{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:18px}
 .feedback-guide h2{margin:0;font-size:1.35rem;color:var(--text)}
 .feedback-guide p{margin:14px 0 0;color:var(--muted);max-width:60ch}
-.feedback-guide ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:18px;flex:1;align-content:space-evenly}
-.feedback-guide li{line-height:1.55;color:var(--muted)}
+.feedback-guide ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:0;flex:0 0 auto}
+.feedback-guide li{line-height:1.55;color:var(--muted);padding:13px 0}
+.feedback-guide li+li{border-top:1px solid var(--line)}
 .feedback-guide li strong{display:block;color:var(--text);margin-bottom:2px}
 .feedback-guide li span{display:block;max-width:60ch}
-.feedback-other-route{margin:24px 0 0;color:var(--muted)}
+.feedback-other-route{margin:auto 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
 .feedback-return{max-width:1080px;margin:44px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:24px 28px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-sizing:border-box}
 .feedback-return-copy{display:grid;gap:6px}
 .feedback-return h2{margin:0;font-size:1.3rem;color:var(--text)}
 .feedback-return p{margin:0;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px 18px}}
-@media(max-width:390px){.feedback-form-card{padding:0}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
+@media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
 .steps-list li+li{margin-top:14px}
 @media (max-width:640px){
   .table-wrap{overflow-x:visible}

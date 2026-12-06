@@ -27,7 +27,7 @@ export function SiteEvents() {
     const record = (name: string, props: Record<string, unknown> = {}) => {
       const event = { name, props, at: Date.now() };
       events.push(event);
-      const body = JSON.stringify({ name, props, path: location.pathname, site: location.origin });
+      const body = JSON.stringify({ name, props, environment: "production", path: location.pathname, site: location.origin });
       if (navigator.sendBeacon) {
         navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
       } else {
