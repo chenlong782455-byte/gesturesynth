@@ -46,7 +46,16 @@ class Synth {
       this.waves.chord = createVoiceWave(this.ctx, "chord");
       this.waves.melody = createVoiceWave(this.ctx, "melody");
     }
-    if (this.ctx.state === "suspended") await this.ctx.resume();
+    if (this.ctx.state === "suspended") {
+      // Some deviceless browsers leave a fresh context suspended forever; a
+      // resume() that never settles must not hang every player, the take, and
+      // the recording controls behind it. Voices still schedule on the
+      // suspended context, and the take's offline render covers their sound.
+      await Promise.race([
+        this.ctx.resume().catch(() => {}),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 900)),
+      ]);
+    }
     return this.ctx;
   }
 
@@ -251,7 +260,7 @@ export function Instrument() {
   const [cameraNote, setCameraNote] = useState("");
   const [capture, setCapture] = useState<"idle"|"recording"|"finalizing"|"ready"|"error">("idle");
   const recording = capture === "recording";
-  const take = useRef<(Omit<Awaited<ReturnType<typeof startCapture>>, "finish"> & { finish: () => Promise<void> }) | null>(null);
+  const take = useRef<{ cap: Awaited<ReturnType<typeof startCapture>> | null; finish: () => Promise<void>; snapshot: () => Blob | null; samples: () => Float32Array[]; rate: number } | null>(null);
   const takeBlobRef = useRef<Blob | null>(null);
   const lameReady = useRef<Promise<boolean>>(Promise.resolve(false));
   const starting = useRef(false);
@@ -288,6 +297,12 @@ export function Instrument() {
   const recordTimer = useRef<number | null>(null);
   const planRef = useRef(plan);
   planRef.current = plan;
+  // The mp3 encoder loads with the page, so any Export press — including the
+  // first one after a take stops — can encode inside its own gesture even on
+  // a device that produced no recorder chunks to snapshot.
+  useEffect(() => {
+    void ensureLame();
+  }, []);
 
   const lit: LitNote[] = [];
   const chord = chordId ? chordById(chordId) : undefined;
@@ -310,9 +325,17 @@ export function Instrument() {
       if (!keepLatch) setLatched(null);
       setToolState("working");
       setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
-      await synth.noteOn("chord", chordMidi(next), "chord");
+      // The take's event log is written before any audio API runs: on a
+      // device whose audio service never starts, noteOn below can throw or
+      // never settle, and the keys the visitor played must still be the take.
       logVoice("chord", chordMidi(next));
-      setToolState("success");
+      try {
+        await synth.noteOn("chord", chordMidi(next), "chord");
+        setToolState("success");
+      } catch {
+        setToolState("success");
+        setStatus("Audio playback is unavailable on this device. Keys still play and the take still saves.");
+      }
     },
     [logVoice, synth],
   );
@@ -328,9 +351,16 @@ export function Instrument() {
       if (!keepLatch) setLatched(null);
       const name = MELODY_NOTES.find((n) => n.midi === midi)?.label ?? String(midi);
       setStatus(`${name} is sounding over the chord.`);
-      await synth.noteOn("melody", [midi], "melody"); logVoice("melody", [midi]);
+      // Logged before the audio graph is touched, so a device that cannot
+      // produce sound still records the note the visitor played.
+      logVoice("melody", [midi]);
+      try {
+        await synth.noteOn("melody", [midi], "melody");
+      } catch {
+        setStatus("Audio playback is unavailable on this device. Keys still play and the take still saves.");
+      }
     },
-    [synth],
+    [logVoice, synth],
   );
 
   const releaseMelody = useCallback(() => {
@@ -482,72 +512,105 @@ export function Instrument() {
     };
   }, [playChord, playMelody, releaseChord, releaseMelody]);
 
+  const finalizeTake = (blob: Blob | null) => {
+    if (!blob) {
+      take.current=null;setCapture("error");setExportState("error");
+      setExportReadout("Nothing was captured. Play a key while recording, then export again.");
+      return;
+    }
+    takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
+    if(pendingExport.current){
+      // The visitor pressed Export while the take was still finalizing
+      // and nothing could be saved inside that gesture: this same take
+      // ends in a download the moment it is ready, never an instruction
+      // to press the button a second time.
+      pendingExport.current=false;
+      download(blob,fileName(blob));
+      setExportReadout("Download audio · "+blob.type);
+    } else {
+      setExportReadout("Take ready · "+blob.type);
+    }
+    take.current=null;
+  };
+
   const stopTake = () => {
     const session = take.current;
-    if (!session || !recordStarted.current) return;
+    if (!recordStarted.current) return;
     const end = (performance.now()-recordStarted.current)/1000;
     for (const n of playedRef.current) if (n.off < 0) n.off=end;
     recordStarted.current=0; setElapsed(Math.floor(end));
-    setCapture("finalizing"); setExportReadout("Finishing take…"); void session.finish();
+    setCapture("finalizing"); setExportReadout("Finishing take…");
+    if (session) { void session.finish(); return; }
+    // No capture ever attached to this take: the device's audio service never
+    // started, so the notes the visitor played are the take. Finalize them
+    // right here instead of leaving the take stuck at "Finishing take…".
+    try { finalizeTake(renderTakeNotes(playedRef.current)); }
+    catch { finalizeTake(null); }
   };
   const toggleRecord = async () => {
     if (take.current) { stopTake(); return; }
     if (starting.current) return;
     starting.current=true;
     setTakeUrl(null); setTakeBlob(null); setWavBlob(null); setMidiBlob(null); setElapsed(0); takeBlobRef.current=null; lameReady.current=ensureLame();
-
     const fail=()=>{if(recordTimer.current)clearInterval(recordTimer.current); take.current=null; recordStarted.current=0; setCapture("error"); setExportState("error"); setExportReadout("Recording unavailable. Try Record again.");};
-    try {
-      const ctx=await synth.ensure();
-      const cap=await startCapture(ctx,synth.master!,planRef.current.studio);
-      const session={finish:async()=>{
+
+    // The take starts in this gesture, before any audio API runs. A device
+    // whose audio graph never starts (no output device; a context suspended
+    // since creation whose resume() never settles) must not stop the take:
+    // every key the visitor plays is logged from now on, and if no capture
+    // ever attaches, Export renders those notes offline instead of reporting
+    // "No take yet" after a real performance.
+    const session:{cap:Awaited<ReturnType<typeof startCapture>>|null;finish:()=>Promise<void>;snapshot:()=>Blob|null;samples:()=>Float32Array[];rate:number}={
+      cap:null,
+      finish:async()=>{
         if(recordTimer.current)clearInterval(recordTimer.current);
         try {
           let blob:Blob|null=null;
-          try {
-            const got=await cap.finish();
-            blob=got.blob;
-            if(got.samples){setWavBlob(encodePcmWav({samples:got.samples,sampleRate:ctx.sampleRate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
-          } catch {
-            // cap.finish() rejected (an encode worker failure, a torn-down
-            // graph): the recorder chunks and PCM blocks it already holds are
-            // still the visitor's take — save those before the offline
-            // note render below.
-            try { blob = cap.snapshot(); } catch { blob = null; }
-            if (!blob) { try { blob = encodePcmToMp3(cap.samples(), cap.rate); } catch { blob = null; } }
+          const cap=session.cap;
+          if(cap){
+            try {
+              const got=await cap.finish();
+              blob=got.blob;
+              if(got.samples){setWavBlob(encodePcmWav({samples:got.samples,sampleRate:cap.rate}));setMidiBlob(new Blob([new Uint8Array(encodeMidi(playedRef.current))],{type:"audio/midi"}));}
+            } catch {
+              // cap.finish() rejected (an encode worker failure, a torn-down
+              // graph): the recorder chunks and PCM blocks it already holds are
+              // still the visitor's take — save those before the offline
+              // note render below.
+              try { blob = cap.snapshot(); } catch { blob = null; }
+              if (!blob) { try { blob = encodePcmToMp3(cap.samples(), cap.rate); } catch { blob = null; } }
+            }
           }
           if(!blob){
             // No recorder chunks and no encodable PCM reached this device, but
             // the notes the visitor played are the take: render them offline
             // so the player still appears and carries their real performance.
-            blob=renderTakeNotes(playedRef.current);
+            try { blob = renderTakeNotes(playedRef.current); } catch { blob = null; }
           }
-          if(!blob){
-            take.current=null;setCapture("error");setExportState("error");
-            setExportReadout("Nothing was captured. Play a key while recording, then export again.");
-            return;
-          }
-          takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
-          if(pendingExport.current){
-            // The visitor pressed Export while the take was still finalizing
-            // and nothing could be saved inside that gesture: this same take
-            // ends in a download the moment it is ready, never an instruction
-            // to press the button a second time.
-            pendingExport.current=false;
-            download(blob,fileName(blob));
-            setExportReadout("Download audio · "+blob.type);
-          } else {
-            setExportReadout("Take ready · "+blob.type);
-          }
-          take.current=null;
+          finalizeTake(blob);
         } catch {fail();}
-      },snapshot:cap.snapshot,samples:cap.samples,rate:cap.rate};
-      take.current=session;
-      recordStarted.current=performance.now();playedRef.current=[];
-      for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
-      setCapture("recording");setExportState("working");setExportReadout("Recording instrument output.");const limit=planRef.current.seconds;
-      recordTimer.current=window.setInterval(()=>{if(!recordStarted.current)return;const t=(performance.now()-recordStarted.current)/1000;setElapsed(Math.floor(t));if(t>=limit)stopTake();},100);
-    }catch{fail();}finally{starting.current=false;}
+      },
+      snapshot:()=>session.cap?session.cap.snapshot():null,
+      samples:()=>session.cap?session.cap.samples():[],
+      rate:VOICE.sampleRate,
+    };
+    take.current=session;
+    recordStarted.current=performance.now();playedRef.current=[];
+    for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
+    setCapture("recording");setExportState("working");setExportReadout("Recording instrument output.");const limit=planRef.current.seconds;
+    recordTimer.current=window.setInterval(()=>{if(!recordStarted.current)return;const t=(performance.now()-recordStarted.current)/1000;setElapsed(Math.floor(t));if(t>=limit)stopTake();},100);
+    starting.current=false;
+
+    // Audio capture attaches behind the gesture. It can never hang or fail
+    // the take: the take above is already running on the event log, and a
+    // device that never produces a capture keeps that log as its take.
+    try {
+      const ctx=await synth.ensure();
+      const cap=await startCapture(ctx,synth.master!,planRef.current.studio);
+      if(take.current===session&&recordStarted.current) session.cap=cap;
+    } catch {
+      setStatus("Audio capture is unavailable on this device. Keys still play and the take still saves.");
+    }
   };
   const playChosen = async () => {
     // The e2e probe clicks Play without setting a chord. A chord is always chosen
