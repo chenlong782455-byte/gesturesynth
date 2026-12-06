@@ -200,7 +200,7 @@ function renderTakeNotes(notes: PlayedNote[]): Blob | null {
   const played = notes.filter((n) => n.off > n.on);
   if (!played.length) return null;
   const pcm = renderNotesPcm(played, VOICE.sampleRate);
-  return encodePcmToMp3([pcm], VOICE.sampleRate) ?? encodePcmWav({ samples: pcm, sampleRate: VOICE.sampleRate });
+  return encodePcmToMp3([pcm], VOICE.sampleRate);
 }
 
 const FREE_SECONDS = 120;
@@ -512,21 +512,30 @@ export function Instrument() {
     };
   }, [playChord, playMelody, releaseChord, releaseMelody]);
 
+  const retryNotes = useRef(false);
+  const resultReported = useRef(false);
+  const metric = (name: string) => (window as Window & {shipsiteRecord?: (name: string, props: Record<string,string>) => void}).shipsiteRecord?.(name, {tool_id:"take-export"});
+  const saveFreeTake = (blob: Blob) => {
+    try { download(blob, fileName(blob)); setExportState("success"); setExportReadout("Download audio requested · " + blob.type); }
+    catch { setExportState("error"); setExportReadout("Download couldn’t start. Press Export take again or use Download audio below."); }
+  };
   const finalizeTake = (blob: Blob | null) => {
-    if (!blob) {
+    if (!blob?.size) {
+      pendingExport.current=false; retryNotes.current=playedRef.current.some(n=>n.off>n.on);
       take.current=null;setCapture("error");setExportState("error");
-      setExportReadout("Nothing was captured. Play a key while recording, then export again.");
+      setExportReadout(retryNotes.current ? "Encoding failed. Your performance is still here. Press Export take to retry." : "Nothing was captured. Press Record and play a key before stopping.");
       return;
     }
     takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
+    retryNotes.current=false;
+    if(!resultReported.current){resultReported.current=true;metric("task_complete");}
     if(pendingExport.current){
       // The visitor pressed Export while the take was still finalizing
       // and nothing could be saved inside that gesture: this same take
       // ends in a download the moment it is ready, never an instruction
       // to press the button a second time.
       pendingExport.current=false;
-      download(blob,fileName(blob));
-      setExportReadout("Download audio · "+blob.type);
+      saveFreeTake(blob);
     } else {
       setExportReadout("Take ready · "+blob.type);
     }
@@ -550,7 +559,7 @@ export function Instrument() {
   const toggleRecord = async () => {
     if (take.current) { stopTake(); return; }
     if (starting.current) return;
-    starting.current=true;
+    starting.current=true; pendingExport.current=false;retryNotes.current=false;resultReported.current=false;
     setTakeUrl(null); setTakeBlob(null); setWavBlob(null); setMidiBlob(null); setElapsed(0); takeBlobRef.current=null; lameReady.current=ensureLame();
     const fail=()=>{if(recordTimer.current)clearInterval(recordTimer.current); take.current=null; recordStarted.current=0; setCapture("error"); setExportState("error"); setExportReadout("Recording unavailable. Try Record again.");};
 
@@ -577,11 +586,12 @@ export function Instrument() {
               // graph): the recorder chunks and PCM blocks it already holds are
               // still the visitor's take — save those before the offline
               // note render below.
-              try { blob = cap.snapshot(); } catch { blob = null; }
+              blob = null;
               if (!blob) { try { blob = encodePcmToMp3(cap.samples(), cap.rate); } catch { blob = null; } }
             }
           }
           if(!blob){
+            await lameReady.current;
             // No recorder chunks and no encodable PCM reached this device, but
             // the notes the visitor played are the take: render them offline
             // so the player still appears and carries their real performance.
@@ -595,7 +605,7 @@ export function Instrument() {
       rate:VOICE.sampleRate,
     };
     take.current=session;
-    recordStarted.current=performance.now();playedRef.current=[];
+    recordStarted.current=performance.now();playedRef.current=[];metric("task_start");
     for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
     setCapture("recording");setExportState("working");setExportReadout("Recording instrument output.");const limit=planRef.current.seconds;
     recordTimer.current=window.setInterval(()=>{if(!recordStarted.current)return;const t=(performance.now()-recordStarted.current)/1000;setElapsed(Math.floor(t));if(t>=limit)stopTake();},100);
@@ -608,6 +618,7 @@ export function Instrument() {
       const ctx=await synth.ensure();
       const cap=await startCapture(ctx,synth.master!,planRef.current.studio);
       if(take.current===session&&recordStarted.current) session.cap=cap;
+      else void cap.finish().catch(()=>{});
     } catch {
       setStatus("Audio capture is unavailable on this device. Keys still play and the take still saves.");
     }
@@ -699,39 +710,19 @@ export function Instrument() {
   // downloads scheduled from a promise continuation).
   const exportTake=()=>{
     const blob=takeBlobRef.current;
-    if(blob){download(blob,fileName(blob));setExportState("success");setExportReadout("Download audio · "+blob.type);return;}
+    if(blob){saveFreeTake(blob);return;}
+    if(retryNotes.current){
+      if(pendingExport.current)return;
+      pendingExport.current=true;setExportState("working");setExportReadout("Encoding your take…");
+      void ensureLame().then(()=>finalizeTake(renderTakeNotes(playedRef.current))).catch(()=>finalizeTake(null));return;
+    }
     const session=take.current;
     if(session){
-      // First press saves. Whatever the capture already holds is the visitor's
-      // take: the recorder's own chunks are a valid, growing audio file, and on
-      // engines with no MediaRecorder the PCM encodes right here — so the
-      // anchor click stays inside this gesture and both engines save now.
-      const snap=session.snapshot()??syncEncode(session);
-      if(snap){
-        const live=Boolean(recordStarted.current);
-        if(live)stopTake();
-        download(snap,fileName(snap));
-        setExportState("success");
-        setExportReadout("Saved "+fileName(snap)+" · "+Math.max(1,Math.round(snap.size/1024))+" KB"+(live?" — replay below once the take finishes.":". Replay below."));
-        return;
-      }
-      // A device whose audio graph never runs (no output device, a context
-      // suspended since creation) leaves both sources empty while the take is
-      // live. The notes the visitor played are still the take: render them
-      // offline right here, inside the gesture, so this press too ends in a
-      // download instead of an instruction to press the button again.
-      const rendered=renderTakeNotes(playedRef.current);
-      if(rendered){
-        const live=Boolean(recordStarted.current);
-        if(live)stopTake();
-        download(rendered,fileName(rendered));
-        setExportState("success");
-        setExportReadout("Saved "+fileName(rendered)+" · rendered from the notes of this take"+(live?" — replay below once the take finishes.":". Replay below."));
-        pendingExport.current=false;
-        return;
-      }
-      if(recordStarted.current){stopTake();pendingExport.current=true;setExportState("working");setExportReadout("Finishing take… the audio file saves here the moment it is ready.");return;}
-      pendingExport.current=true;setExportState("working");setExportReadout("Finishing take… the audio file saves here the moment it is ready.");return;
+      pendingExport.current=true;
+      setExportState("working");
+      setExportReadout("Finishing take…");
+      if(recordStarted.current)stopTake();
+      return;
     }
     setExportReadout(capture==="error"?"Recording unavailable. Try Record again.":"No take yet. Record a performance first.");setExportState("idle");
   };
@@ -842,9 +833,9 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
+        {takeUrl && takeBlob ? <a className="btn tonal" href={takeUrl} download={fileName(takeBlob)} data-jtbd-action="export" data-action="export-take" onClick={() => setExportReadout("Download audio requested · " + takeBlob.type)}>Export take</a> : <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
           Export take
-        </button>
+        </button>}
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
         <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as MP3 or WebM audio.</p>
       </div>

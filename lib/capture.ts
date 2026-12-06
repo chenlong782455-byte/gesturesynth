@@ -29,15 +29,16 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
   const parts: Blob[] = [];
   let dest: MediaStreamAudioDestinationNode | undefined;
   let native: MediaRecorder | undefined;
-  let nativeDone!: () => void, nativeError = false;
+  let nativeDone!: () => void, nativeError = false, stopped = false;
   const closed = new Promise<void>(resolve => { nativeDone = resolve; });
   try {
     dest = ctx.createMediaStreamDestination(); master.connect(dest);
-    const mimeType = typeof MediaRecorder === 'undefined' ? undefined : ['audio/webm;codecs=opus','audio/mp4;codecs=mp4a.40.2','audio/mp4'].find(t => MediaRecorder.isTypeSupported(t));
-    native = new MediaRecorder(dest.stream, mimeType ? {mimeType} : undefined);
+    const mimeType = ['audio/webm;codecs=opus','audio/webm'].find(t => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t));
+    if (!mimeType) throw new Error('Use the PCM to MP3 encoder on this browser');
+    native = new MediaRecorder(dest.stream, {mimeType});
     native.ondataavailable = e => { if(e.data.size) parts.push(e.data); };
     native.onerror = () => { nativeError = true; nativeDone(); };
-    native.onstop = nativeDone;
+    native.onstop = () => { stopped = true; nativeDone(); };
     native.start(250);
   } catch(err) { native = undefined; nativeDone(); if(!tap && !sp){if(dest){master.disconnect(dest);dest.stream.getTracks().forEach(t=>t.stop());}throw err;} }
   return {
@@ -68,7 +69,7 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     try {
       if (tap) try { tap.port.postMessage('finish'); } catch {}
       if (native && native.state !== 'inactive') native.stop();
-      await Promise.all([closed, tap || sp ? Promise.race([flushed, bound]) : Promise.resolve()]);
+      await Promise.all([Promise.race([closed, bound]), tap || sp ? Promise.race([flushed, bound]) : Promise.resolve()]);
     } finally {
       if(tap){master.disconnect(tap);tap.disconnect();tap.port.close();}
       if(sp){master.disconnect(sp);sp.disconnect();sp.onaudioprocess=null;}
@@ -79,7 +80,7 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     // A recorder that captured no frames still emits a header-only stub of a
     // few hundred bytes. The PCM tap holds the real performance, so hand that
     // to the encoder instead of saving an unplayable take.
-    if (!nativeError && recorded && recorded.size > 2048) return {blob:recorded as Blob,samples};
+    if (stopped && !nativeError && recorded && recorded.size > 2048) return {blob:recorded as Blob,samples};
     if (blocks.length) {
       const worker = new Worker('/audio/encode.js');
       try {
