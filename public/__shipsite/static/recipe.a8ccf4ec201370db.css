@@ -133,6 +133,8 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-field>label small{font-size:.76em;font-weight:600;color:var(--muted);margin-left:.45em}
 .feedback-field>small{font-size:.85em;color:var(--muted);line-height:1.5}
 .feedback-field :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #d7eadb;border-radius:6px;padding:12px 14px;min-height:48px;color:#17271f;font:inherit;line-height:1.45}
+#feedback-name{background-color:#f1f8f2;border-color:#466d54;border-left-width:8px;padding-left:8px}
+#feedback-name:focus-visible{outline-color:#fff4bf}
 .feedback-field textarea{resize:vertical;min-height:150px}
 .feedback-field :is(input,textarea)::placeholder{color:#597061}
 .feedback-field :is(input,textarea):focus-visible{outline:3px solid #356246;outline-offset:2px}
