@@ -36,7 +36,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .lede{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
 .prose-action{margin:8px 0 16px}
 .prose-action a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
-section{margin:28px 0}
+section{margin:0}
 h2{font-size:1.45rem;margin:0 0 8px}
 .play-stage{display:grid;gap:16px}
 .play-copy p{color:var(--muted)}
@@ -115,11 +115,12 @@ textarea{min-height:140px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
 
-/* Feedback: one paper form beside one quiet green panel. Surfaces are defined
-   by fill, not outlines; items separate with space, not rules; both columns
-   keep a 45–75 character measure. */
+/* Feedback: one paper form beside one quiet green panel, both columns ending
+   on one shared line. Surfaces are defined by fill, not outlines; items
+   separate with space, not rules; both columns keep a 45–75 character
+   measure; the close is one quiet band in the site's card language. */
 .feedback-page .page-head{max-width:1080px;margin-inline:auto}
-.feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:start;max-width:1080px;margin:0 auto}
+.feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:stretch;max-width:1080px;margin:0 auto}
 .feedback-form-card{padding:clamp(22px,3vw,40px);background:#fffdf5;color:var(--ink);border-radius:18px}
 form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-form-card h2{margin:0;font-size:1.5rem;color:var(--ink)}
@@ -138,19 +139,20 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .form-status{margin:0;color:#41584e;line-height:1.5;max-width:44ch}
 .form-status.is-sent{color:#274f40;font-weight:650}
-.feedback-guide{padding:clamp(22px,3vw,36px);background:var(--surface);color:var(--muted);border-radius:18px}
+.feedback-guide{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:18px}
 .feedback-guide h2{margin:0;font-size:1.35rem;color:var(--text)}
 .feedback-guide p{margin:14px 0 0;color:var(--muted);max-width:60ch}
-.feedback-guide ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:18px}
+.feedback-guide ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:18px;flex:1;align-content:space-evenly}
 .feedback-guide li{line-height:1.55;color:var(--muted)}
 .feedback-guide li strong{display:block;color:var(--text);margin-bottom:2px}
 .feedback-guide li span{display:block;max-width:60ch}
 .feedback-other-route{margin:24px 0 0;color:var(--muted)}
-.feedback-return{max-width:1080px;margin:40px auto 0;display:grid;gap:12px;justify-items:start}
+.feedback-return{max-width:1080px;margin:44px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:24px 28px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-sizing:border-box}
+.feedback-return-copy{display:grid;gap:6px}
 .feedback-return h2{margin:0;font-size:1.3rem;color:var(--text)}
 .feedback-return p{margin:0;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
-@media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px}}
+@media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px 18px}}
 @media(max-width:390px){.feedback-form-card,.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
 .steps-list li+li{margin-top:14px}
 @media (max-width:640px){

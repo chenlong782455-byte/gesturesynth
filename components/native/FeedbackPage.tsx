@@ -81,8 +81,10 @@ export function FeedbackPage({ content, config }: NativePageProps) {
         ) : null}
       </div>
       <section id="back-to-instrument" className="feedback-return">
-        <h2>Keep the take going</h2>
-        <p>Feedback is stored on the site; your recordings stay on your device.</p>
+        <div className="feedback-return-copy">
+          <h2>Keep the take going</h2>
+          <p>Feedback is stored on the site; your recordings stay on your device.</p>
+        </div>
         <Link className="btn tonal" href="/#instrument">Return to the instrument</Link>
       </section>
     </PageShell>
