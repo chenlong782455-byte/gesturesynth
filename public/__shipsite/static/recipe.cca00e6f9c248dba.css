@@ -119,7 +119,9 @@ textarea{min-height:140px}
    green guide panel — closed by one quiet band in the same card language.
    Guide items sit as tidy rows separated by one hairline rule; every column
    keeps a 45–75 character measure. The page-head and the return band share
-   the cards' text inset, so every block on the page reads from one edge. */
+   the cards' text inset, so every block on the page reads from one edge; at
+   desktop widths the painted band's border-box itself sits on that shared
+   edge, so its box and every block's text start on one line. */
 .feedback-page .page-head{max-width:1080px;margin-inline:auto;padding-inline:calc(clamp(22px,3vw,36px) + 1px)}
 .feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:stretch;max-width:1080px;margin:0 auto}
 .feedback-form-card{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);border-radius:18px}
@@ -153,6 +155,10 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-return h2{margin:0;font-size:1.3rem;color:var(--text)}
 .feedback-return p{margin:0;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
+/* A painted block is read at its border-box, so inset the band's box onto the
+   shared text edge at desktop widths (the same inset the cards' text keeps).
+   On phones the band stays on the page edge and its text keeps the inset. */
+@media(min-width:761px){.feedback-page .feedback-return{margin-inline:calc(clamp(22px,3vw,36px) + 1px)}}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px clamp(22px,3vw,36px)}}
 @media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
 .steps-list li+li{margin-top:14px}
