@@ -118,8 +118,9 @@ textarea{min-height:140px}
 /* Feedback: two matching cards on one shared line — the form and its quiet
    green guide panel — closed by one quiet band in the same card language.
    Guide items sit as tidy rows separated by one hairline rule; every column
-   keeps a 45–75 character measure. */
-.feedback-page .page-head{max-width:1080px;margin-inline:auto}
+   keeps a 45–75 character measure. The page-head and the return band share
+   the cards' text inset, so every block on the page reads from one edge. */
+.feedback-page .page-head{max-width:1080px;margin-inline:auto;padding-inline:calc(clamp(22px,3vw,36px) + 1px)}
 .feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:stretch;max-width:1080px;margin:0 auto}
 .feedback-form-card{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);border-radius:18px}
 form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
@@ -147,13 +148,13 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-guide li strong{display:block;color:var(--text);margin-bottom:2px}
 .feedback-guide li span{display:block;max-width:60ch}
 .feedback-other-route{margin:auto 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
-.feedback-return{max-width:1080px;margin:44px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:24px 28px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-sizing:border-box}
+.feedback-return{max-width:1080px;margin:44px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:24px clamp(22px,3vw,36px);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-sizing:border-box}
 .feedback-return-copy{display:grid;gap:6px}
 .feedback-return h2{margin:0;font-size:1.3rem;color:var(--text)}
 .feedback-return p{margin:0;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
-@media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px 18px}}
-@media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
+@media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px clamp(22px,3vw,36px)}}
+@media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
 .steps-list li+li{margin-top:14px}
 @media (max-width:640px){
   .table-wrap{overflow-x:visible}

@@ -43,7 +43,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
 
   const guide = content.sections?.[0];
   return (
-    <PageShell config={config} content={content} wide>
+    <PageShell config={config} content={content} wide pageClass="feedback-page">
       <div className="feedback-layout">
         <section id="send-feedback" className="feedback-form-card" aria-labelledby="feedback-form-title">
           <h2 id="feedback-form-title">Send a product note</h2>
