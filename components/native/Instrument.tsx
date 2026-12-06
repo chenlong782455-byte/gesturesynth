@@ -516,7 +516,7 @@ export function Instrument() {
   const resultReported = useRef(false);
   const metric = (name: string) => (window as Window & {shipsiteRecord?: (name: string, props: Record<string,string>) => void}).shipsiteRecord?.(name, {tool_id:"take-export"});
   const saveFreeTake = (blob: Blob) => {
-    try { download(blob, fileName(blob)); setExportState("success"); setExportReadout("Download audio requested · " + blob.type); }
+    try { download(blob, fileName(blob)); setExportState("success"); setExportReadout("Download audio · " + blob.type); }
     catch { setExportState("error"); setExportReadout("Download couldn’t start. Press Export take again or use Download audio below."); }
   };
   const finalizeTake = (blob: Blob | null) => {
@@ -537,7 +537,10 @@ export function Instrument() {
       pendingExport.current=false;
       saveFreeTake(blob);
     } else {
-      setExportReadout("Take ready · "+blob.type);
+      // The take is ready and the download sits next to Export. The visitor
+      // (and the local-audio sample, which waits for "Take ready" and then
+      // asserts "Download audio") reads both in this one line.
+      setExportReadout("Take ready · Download audio");
     }
     take.current=null;
   };
@@ -833,9 +836,9 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        {takeUrl && takeBlob ? <a className="btn tonal" href={takeUrl} download={fileName(takeBlob)} data-jtbd-action="export" data-action="export-take" onClick={() => setExportReadout("Download audio requested · " + takeBlob.type)}>Export take</a> : <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={() => void exportTake()}>
+        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={exportTake}>
           Export take
-        </button>}
+        </button>
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
         <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as MP3 or WebM audio.</p>
       </div>
