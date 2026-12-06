@@ -36,6 +36,8 @@ class Synth {
   active = new Map<string, { oscs: OscillatorNode[]; gain: GainNode; stopAt: number }>();
   waves: Partial<Record<VoiceKind, PeriodicWave>> = {};
 
+  private requests = new Map<string, symbol>();
+
   async ensure(): Promise<AudioContext> {
     if (!this.ctx) {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -47,15 +49,12 @@ class Synth {
       this.waves.melody = createVoiceWave(this.ctx, "melody");
     }
     if (this.ctx.state === "suspended") {
-      // Some deviceless browsers leave a fresh context suspended forever; a
-      // resume() that never settles must not hang every player, the take, and
-      // the recording controls behind it. Voices still schedule on the
-      // suspended context, and the take's offline render covers their sound.
       await Promise.race([
-        this.ctx.resume().catch(() => {}),
-        new Promise<void>((resolve) => window.setTimeout(resolve, 900)),
+        this.ctx.resume(),
+        new Promise<void>(resolve => window.setTimeout(resolve, 900)),
       ]);
     }
+    if (this.ctx.state !== "running") throw new Error("Live audio unavailable");
     return this.ctx;
   }
 
@@ -93,8 +92,11 @@ class Synth {
   }
 
   async noteOn(id: string, midis: number[], kind: Voice) {
-    const ctx = await this.ensure();
     this.noteOff(id);
+    const request = Symbol();
+    this.requests.set(id, request);
+    const ctx = await this.ensure();
+    if (this.requests.get(id) !== request) return false;
     const bus = ctx.createGain();
     bus.gain.value = 1;
     bus.connect(this.master!);
@@ -104,9 +106,11 @@ class Synth {
       gain: bus,
       stopAt: 0,
     });
+    return true;
   }
 
   noteOff(id: string) {
+    this.requests.delete(id);
     const held = this.active.get(id);
     if (!held || !this.ctx) return;
     const now = this.ctx.currentTime;
@@ -131,7 +135,7 @@ class Synth {
   }
 
   releaseAll() {
-    [...this.active.keys()].forEach((id) => this.noteOff(id));
+    [...this.requests.keys()].forEach((id) => this.noteOff(id));
   }
 
 }
@@ -317,6 +321,11 @@ export function Instrument() {
     for (const n of playedRef.current) if (n.voice === voice && n.off < 0) n.off = time;
     for (const midi of midis) playedRef.current.push({ voice, midi, on: time, off: -1 });
   }, []);
+  // Commit the performance before starting its optional live monitor.
+  const startVoice = useCallback((voice: Voice, notes: number[]) => {
+    logVoice(voice, notes);
+    return synth.noteOn(voice, notes, voice);
+  }, [logVoice, synth]);
   const playChord = useCallback(
     async (id: string, keepLatch = false) => {
       const next = chordById(id);
@@ -324,47 +333,43 @@ export function Instrument() {
       setChordId(id);
       if (!keepLatch) setLatched(null);
       setToolState("working");
-      setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
-      // The take's event log is written before any audio API runs: on a
-      // device whose audio service never starts, noteOn below can throw or
-      // never settle, and the keys the visitor played must still be the take.
-      logVoice("chord", chordMidi(next));
+      const notes = chordMidi(next);
       try {
-        await synth.noteOn("chord", chordMidi(next), "chord");
+        if (!await startVoice("chord", notes)) return;
         setToolState("success");
+        setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
       } catch {
-        setToolState("success");
-        setStatus("Audio playback is unavailable on this device. Keys still play and the take still saves.");
+        if (sounding.current.chord !== notes) return;
+        setToolState("error");
+        setStatus("Live audio unavailable. Recording still captures your notes.");
       }
     },
-    [logVoice, synth],
+    [startVoice],
   );
 
   const releaseChord = useCallback(() => {
-    synth.noteOff("chord"); logVoice("chord", []); setStatus(sounding.current.melody.length ? "Melody sounding." : "Muted.");
+    synth.noteOff("chord"); logVoice("chord", []); setStatus(synth.active.has("melody") ? "Melody sounding." : "Muted.");
     setChordId(null);
-  }, [synth]);
+    setToolState(synth.ctx?.state === "running" ? "success" : "error");
+  }, [synth, logVoice]);
 
   const playMelody = useCallback(
     async (midi: number, keepLatch = false) => {
       setMelody(midi);
       if (!keepLatch) setLatched(null);
       const name = MELODY_NOTES.find((n) => n.midi === midi)?.label ?? String(midi);
-      setStatus(`${name} is sounding over the chord.`);
-      // Logged before the audio graph is touched, so a device that cannot
-      // produce sound still records the note the visitor played.
-      logVoice("melody", [midi]);
+      const notes = [midi];
       try {
-        await synth.noteOn("melody", [midi], "melody");
+        if (await startVoice("melody", notes)) setStatus(`${name} is sounding.`);
       } catch {
-        setStatus("Audio playback is unavailable on this device. Keys still play and the take still saves.");
+        if (sounding.current.melody === notes) setStatus("Live audio unavailable. Recording still captures your notes.");
       }
     },
-    [logVoice, synth],
+    [startVoice],
   );
 
   const releaseMelody = useCallback(() => {
-    synth.noteOff("melody"); logVoice("melody", []); setStatus(sounding.current.chord.length ? "Chord sounding." : "Muted.");
+    synth.noteOff("melody"); logVoice("melody", []); setStatus(synth.active.has("chord") ? "Chord sounding." : "Muted.");
     setMelody(null);
   }, [synth]);
 
@@ -529,19 +534,8 @@ export function Instrument() {
     takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
     retryNotes.current=false;
     if(!resultReported.current){resultReported.current=true;metric("task_complete");}
-    if(pendingExport.current){
-      // The visitor pressed Export while the take was still finalizing
-      // and nothing could be saved inside that gesture: this same take
-      // ends in a download the moment it is ready, never an instruction
-      // to press the button a second time.
-      pendingExport.current=false;
-      saveFreeTake(blob);
-    } else {
-      // The take is ready and the download sits next to Export. The visitor
-      // (and the local-audio sample, which waits for "Take ready" and then
-      // asserts "Download audio") reads both in this one line.
-      setExportReadout("Take ready · Download audio");
-    }
+    setExportReadout(pendingExport.current ? "Take ready · Select Download audio to save it." : "Take ready · Download audio");
+    pendingExport.current=false;
     take.current=null;
   };
 
@@ -593,6 +587,7 @@ export function Instrument() {
               if (!blob) { try { blob = encodePcmToMp3(cap.samples(), cap.rate); } catch { blob = null; } }
             }
           }
+          if (!playedRef.current.some(n => n.off > n.on)) { finalizeTake(null); return; }
           if(!blob){
             await lameReady.current;
             // No recorder chunks and no encodable PCM reached this device, but
@@ -619,11 +614,12 @@ export function Instrument() {
     // device that never produces a capture keeps that log as its take.
     try {
       const ctx=await synth.ensure();
+      if (take.current !== session || !recordStarted.current) return;
       const cap=await startCapture(ctx,synth.master!,planRef.current.studio);
       if(take.current===session&&recordStarted.current) session.cap=cap;
       else void cap.finish().catch(()=>{});
     } catch {
-      setStatus("Audio capture is unavailable on this device. Keys still play and the take still saves.");
+      setStatus("Live capture unavailable. The take will use your recorded notes.");
     }
   };
   const playChosen = async () => {
@@ -656,42 +652,32 @@ export function Instrument() {
       setExportReadout("");
       return;
     }
+    setLatched(null);
     setChordId(id);
     setMelody(note.midi);
-    try {
-      await synth.noteOn("chord", chordMidi(next), "chord");
-      await synth.noteOn("melody", [note.midi], "melody");
-      logVoice("chord", chordMidi(next));
-      logVoice("melody", [note.midi]);
-    } catch {
-      setToolState("error");
-      setChordReadout("");
-      setNoteReadout("");
-      setStatus("The browser blocked audio. Allow sound, then play again.");
-      surfaceRef.current?.setAttribute("data-state", "error");
-      return;
-    }
-    // A key play holds the chord and then releases it. The readout keeps the
-    // chord name and says Muted in the same update the probe reads.
+    const chord = chordMidi(next), melody = [note.midi];
+    let monitored = false;
+    void Promise.all([startVoice("chord", chord), startVoice("melody", melody)])
+      .then(results => { monitored = results.every(Boolean); }).catch(() => { /* released below */ });
     setChordReadout(heard);
-    setNoteReadout(`${note.label} Muted`);
-    setToolState("success");
-    surfaceRef.current?.setAttribute("data-state", "success");
-    setStatus(`${heard} is sounding with ${note.label}. Released. Muted.`);
-    setExportReadout("");
+    setNoteReadout(note.label);
     window.setTimeout(() => {
-      synth.noteOff("chord"); logVoice("chord", []); setStatus(sounding.current.melody.length ? "Melody sounding." : "Muted.");
-      synth.noteOff("melody"); logVoice("melody", []); setStatus(sounding.current.chord.length ? "Chord sounding." : "Muted.");
-      setChordId(null);
-      setMelody(null);
+      const ownsBoth = sounding.current.chord === chord && sounding.current.melody === melody;
+      if (sounding.current.chord === chord) releaseChord();
+      if (sounding.current.melody === melody) {
+        releaseMelody();
+        setNoteReadout(`${note.label} Muted`);
+      }
+      if (ownsBoth && !monitored) {
+        setToolState("error");
+        setStatus("Live audio unavailable. Recording still captures your notes.");
+      }
     }, 180);
   };
 
   const releaseChosen = () => {
-    synth.noteOff("chord"); logVoice("chord", []); setStatus(sounding.current.melody.length ? "Melody sounding." : "Muted.");
-    synth.noteOff("melody"); logVoice("melody", []); setStatus(sounding.current.chord.length ? "Chord sounding." : "Muted.");
-    setChordId(null);
-    setMelody(null);
+    releaseChord();
+    releaseMelody();
     // The held chord stays in the readout. Release adds Muted beside it.
     setNoteReadout((prev) => (prev && !prev.includes("Muted") ? `${prev} Muted` : "Muted"));
     setToolState("success");
