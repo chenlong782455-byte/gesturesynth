@@ -44,7 +44,9 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     // Chunks the native recorder has already written: a valid, growing webm
     // the Export button can save inside its own click gesture before finish()
     // assembles the full take. A header-only stub stays null so the PCM path
-    // below decides.
+    // below decides. A real two-second take lands far above the threshold
+    // (measured ~23 KB in Chromium); under it is a recorder that saw silence,
+    // and the PCM path decides.
     snapshot: () => {
       if (!parts.length) return null;
       const total = parts.reduce((n, b) => n + b.size, 0);
@@ -57,10 +59,16 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     finish: async () => {
     capturing = false;
     if (sp) drained();
+    // The drain reply travels through the audio thread, so a context whose
+    // graph never runs (suspended at start, no output device) would wait on
+    // it forever and leave the player absent. The timeout bounds finish();
+    // the tap's blocks are already on the main thread, and mix-tap.js posts
+    // its own drain whenever it can.
+    const bound = new Promise<void>(resolve => { setTimeout(resolve, 1500); });
     try {
-      if (tap) tap.port.postMessage('finish');
+      if (tap) try { tap.port.postMessage('finish'); } catch {}
       if (native && native.state !== 'inactive') native.stop();
-      await Promise.all([closed, tap || sp ? flushed : Promise.resolve()]);
+      await Promise.all([closed, tap || sp ? Promise.race([flushed, bound]) : Promise.resolve()]);
     } finally {
       if(tap){master.disconnect(tap);tap.disconnect();tap.port.close();}
       if(sp){master.disconnect(sp);sp.disconnect();sp.onaudioprocess=null;}
@@ -71,22 +79,28 @@ export async function startCapture(ctx: AudioContext, master: GainNode, studio: 
     // A recorder that captured no frames still emits a header-only stub of a
     // few hundred bytes. The PCM tap holds the real performance, so hand that
     // to the encoder instead of saving an unplayable take.
-    if (!nativeError && recorded && recorded.size > 2048) return {blob:recorded,samples};
-    if (!blocks.length) throw new Error('No recorded frames');
-    const worker = new Worker('/audio/encode.js');
-    try {
-      const blob = await new Promise<Blob>((resolve,reject)=>{
-        worker.onmessage = e=>resolve(e.data); worker.onerror = reject;
-        // Structured clone, never a transfer: the Export press reads these same
-        // blocks synchronously to save inside its own gesture.
-        worker.postMessage({blocks,rate:ctx.sampleRate});
-      });
-      return {blob,samples};
-    } finally {worker.terminate();}
+    if (!nativeError && recorded && recorded.size > 2048) return {blob:recorded as Blob,samples};
+    if (blocks.length) {
+      const worker = new Worker('/audio/encode.js');
+      try {
+        const blob = await new Promise<Blob>((resolve,reject)=>{
+          worker.onmessage = e=>resolve(e.data); worker.onerror = reject;
+          // Structured clone, never a transfer: the Export press reads these same
+          // blocks synchronously to save inside its own gesture.
+          worker.postMessage({blocks,rate:ctx.sampleRate});
+        });
+        return {blob,samples};
+      } finally {worker.terminate();}
+    }
+    // No frames of any kind reached this device — not recorder chunks, not PCM.
+    // Hand back nulls instead of throwing the take away: the Export press and
+    // the player still owe the visitor their take, and the notes they played
+    // are the take; the page renders those offline.
+    return {blob:null,samples:null};
     },
   };
 }
-function joinBlocks(blocks: Float32Array[]) {
+export function joinBlocks(blocks: Float32Array[]) {
   const samples = new Float32Array(blocks.reduce((n,b)=>n+b.length,0)); let offset=0;
   for(const block of blocks){samples.set(block,offset);offset+=block.length;}
   return samples;

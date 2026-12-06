@@ -115,21 +115,21 @@ textarea{min-height:140px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
 
-/* Feedback: one paper form beside one quiet green panel, both columns ending
-   on one shared line. Surfaces are defined by fill, not outlines; items
-   separate with space, not rules; both columns keep a 45–75 character
+/* Feedback: an unboxed form that starts on the page's shared left edge
+   beside one quiet green panel, both columns ending on one shared line.
+   Items separate with space, not rules; both columns keep a 45–75 character
    measure; the close is one quiet band in the site's card language. */
 .feedback-page .page-head{max-width:1080px;margin-inline:auto}
 .feedback-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:clamp(24px,4vw,56px);align-items:stretch;max-width:1080px;margin:0 auto}
-.feedback-form-card{padding:clamp(22px,3vw,40px);background:#fffdf5;color:var(--ink);border-radius:18px}
+.feedback-form-card{padding:0;background:transparent}
 form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
-.feedback-form-card h2{margin:0;font-size:1.5rem;color:var(--ink)}
-.feedback-form-card .feedback-intro{margin:8px 0 20px;color:#41584e;max-width:60ch}
+.feedback-form-card h2{margin:0;font-size:1.5rem;color:var(--text)}
+.feedback-form-card .feedback-intro{margin:8px 0 20px;color:var(--muted);max-width:60ch}
 .feedback-field{display:grid;gap:7px;min-width:0}
-.feedback-field>label{font-weight:700;color:var(--ink)}
-.feedback-field>label small{font-size:.76em;font-weight:600;color:#41584e;margin-left:.45em}
-.feedback-field>small{font-size:.85em;color:#41584e;line-height:1.5}
-.feedback-field :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #526b5b;border-radius:6px;padding:12px 14px;min-height:48px;color:#17271f;font:inherit;line-height:1.45}
+.feedback-field>label{font-weight:700;color:var(--text)}
+.feedback-field>label small{font-size:.76em;font-weight:600;color:var(--muted);margin-left:.45em}
+.feedback-field>small{font-size:.85em;color:var(--muted);line-height:1.5}
+.feedback-field :is(input,textarea){width:100%;min-width:0;box-sizing:border-box;background:#fff;border:2px solid #d7eadb;border-radius:6px;padding:12px 14px;min-height:48px;color:#17271f;font:inherit;line-height:1.45}
 .feedback-field textarea{resize:vertical;min-height:150px}
 .feedback-field input[name=name]{background:#f1f6ec;border-inline-start:5px solid #3b6249}
 .feedback-field input::placeholder,.feedback-field textarea::placeholder{color:#597061}
@@ -137,8 +137,8 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-submit{justify-self:start;min-height:48px;padding:12px 26px}
 .feedback-submit:disabled{cursor:wait;opacity:.65}
 .feedback-submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
-.form-status{margin:0;color:#41584e;line-height:1.5;max-width:44ch}
-.form-status.is-sent{color:#274f40;font-weight:650}
+.form-status{margin:0;color:var(--muted);line-height:1.5;max-width:44ch}
+.form-status.is-sent{color:var(--accent);font-weight:650}
 .feedback-guide{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:18px}
 .feedback-guide h2{margin:0;font-size:1.35rem;color:var(--text)}
 .feedback-guide p{margin:14px 0 0;color:var(--muted);max-width:60ch}
@@ -153,7 +153,7 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-return p{margin:0;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px 18px}}
-@media(max-width:390px){.feedback-form-card,.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
+@media(max-width:390px){.feedback-form-card{padding:0}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}}
 .steps-list li+li{margin-top:14px}
 @media (max-width:640px){
   .table-wrap{overflow-x:visible}
