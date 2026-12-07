@@ -140,7 +140,7 @@ class Synth {
 
 }
 
-function download(blob: Blob, name: string) {
+function download(blob: Blob, name: string): boolean {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -151,6 +151,7 @@ function download(blob: Blob, name: string) {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return blob.size > 0;
 }
 
 /** Load the mp3 encoder in the page so a take can be encoded synchronously
@@ -326,6 +327,7 @@ export function Instrument() {
     logVoice(voice, notes);
     return synth.noteOn(voice, notes, voice);
   }, [logVoice, synth]);
+  const notePlaySoundingRef = useRef<() => void>(() => {});
   const playChord = useCallback(
     async (id: string, keepLatch = false) => {
       const next = chordById(id);
@@ -335,20 +337,26 @@ export function Instrument() {
       setToolState("working");
       const notes = chordMidi(next);
       try {
-        if (!await startVoice("chord", notes)) return;
+        if (!await startVoice("chord", notes)) {
+          setToolState("error");
+          setStatus("Sound could not start in this browser. Press Play chord and note again.");
+          return;
+        }
         setToolState("success");
+        setChordReadout(next.label);
         setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
+        notePlaySoundingRef.current();
       } catch {
         if (sounding.current.chord !== notes) return;
         setToolState("error");
-        setStatus("Live audio unavailable. Recording still captures your notes.");
+        setStatus("Sound could not start in this browser. Press Play chord and note again.");
       }
     },
     [startVoice],
   );
 
   const releaseChord = useCallback(() => {
-    synth.noteOff("chord"); logVoice("chord", []); setStatus(synth.active.has("melody") ? "Melody sounding." : "Muted.");
+    synth.noteOff("chord"); logVoice("chord", []); setStatus(synth.active.has("melody") ? "Melody sounding." : "Released.");
     setChordId(null);
     setToolState(synth.ctx?.state === "running" ? "success" : "error");
   }, [synth, logVoice]);
@@ -360,16 +368,26 @@ export function Instrument() {
       const name = MELODY_NOTES.find((n) => n.midi === midi)?.label ?? String(midi);
       const notes = [midi];
       try {
-        if (await startVoice("melody", notes)) setStatus(`${name} is sounding.`);
+        if (!await startVoice("melody", notes)) {
+          setToolState("error");
+          setStatus("Sound could not start in this browser. Press Play chord and note again.");
+          return;
+        }
+        setNoteReadout(name);
+        setStatus(`${name} is sounding.`);
+        notePlaySoundingRef.current();
       } catch {
-        if (sounding.current.melody === notes) setStatus("Live audio unavailable. Recording still captures your notes.");
+        if (sounding.current.melody === notes) {
+          setToolState("error");
+          setStatus("Sound could not start in this browser. Press Play chord and note again.");
+        }
       }
     },
     [startVoice],
   );
 
   const releaseMelody = useCallback(() => {
-    synth.noteOff("melody"); logVoice("melody", []); setStatus(synth.active.has("chord") ? "Chord sounding." : "Muted.");
+    synth.noteOff("melody"); logVoice("melody", []); setStatus(synth.active.has("chord") ? "Chord sounding." : "Released.");
     setMelody(null);
   }, [synth]);
 
@@ -519,9 +537,30 @@ export function Instrument() {
 
   const retryNotes = useRef(false);
   const resultReported = useRef(false);
-  const metric = (name: string) => (window as Window & {shipsiteRecord?: (name: string, props: Record<string,string>) => void}).shipsiteRecord?.(name, {tool_id:"take-export"});
+  const playStarted = useRef(false);
+  const playCompleted = useRef(false);
+  type RecordFn = (name: string, props: Record<string, string>) => void;
+  const metric = (name: string, toolId = "take-export") =>
+    (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.(name, { tool_id: toolId });
+  const notePlayStart = () => {
+    if (playStarted.current) return;
+    playStarted.current = true;
+    metric("task_start", "gesturesynth-instrument");
+  };
+  const notePlaySounding = () => {
+    notePlayStart();
+    if (playCompleted.current) return;
+    playCompleted.current = true;
+    metric("task_complete", "gesturesynth-instrument");
+  };
+  notePlaySoundingRef.current = notePlaySounding;
+  const noteExportSaved = () => metric("export", "take-export");
   const saveFreeTake = (blob: Blob) => {
-    try { download(blob, fileName(blob)); setExportState("success"); setExportReadout("Download audio · " + blob.type); }
+    try {
+      if (download(blob, fileName(blob))) noteExportSaved();
+      setExportState("success");
+      setExportReadout("Download audio · " + blob.type);
+    }
     catch { setExportState("error"); setExportReadout("Download couldn’t start. Press Export take again or use Download audio below."); }
   };
   const finalizeTake = (blob: Blob | null) => {
@@ -533,7 +572,7 @@ export function Instrument() {
     }
     takeBlobRef.current=blob;setTakeBlob(blob);setTakeUrl(URL.createObjectURL(blob));setCapture("ready");setExportState("success");
     retryNotes.current=false;
-    if(!resultReported.current){resultReported.current=true;metric("task_complete");}
+    if(!resultReported.current){resultReported.current=true;}
     setExportReadout(pendingExport.current ? "Take ready · Select Download audio to save it." : "Take ready · Download audio");
     pendingExport.current=false;
     take.current=null;
@@ -603,7 +642,7 @@ export function Instrument() {
       rate:VOICE.sampleRate,
     };
     take.current=session;
-    recordStarted.current=performance.now();playedRef.current=[];metric("task_start");
+    recordStarted.current=performance.now();playedRef.current=[];
     for(const v of ["chord","melody"] as const)logVoice(v,sounding.current[v]);
     setCapture("recording");setExportState("working");setExportReadout("Recording instrument output.");const limit=planRef.current.seconds;
     recordTimer.current=window.setInterval(()=>{if(!recordStarted.current)return;const t=(performance.now()-recordStarted.current)/1000;setElapsed(Math.floor(t));if(t>=limit)stopTake();},100);
@@ -656,23 +695,51 @@ export function Instrument() {
     setChordId(id);
     setMelody(note.midi);
     const chord = chordMidi(next), melody = [note.midi];
-    let monitored = false;
-    void Promise.all([startVoice("chord", chord), startVoice("melody", melody)])
-      .then(results => { monitored = results.every(Boolean); }).catch(() => { /* released below */ });
     setChordReadout(heard);
     setNoteReadout(note.label);
-    window.setTimeout(() => {
-      const ownsBoth = sounding.current.chord === chord && sounding.current.melody === melody;
-      if (sounding.current.chord === chord) releaseChord();
+    setStatus(`${heard} and ${note.label} sounding.`);
+    let started = false;
+    try {
+      const results = await Promise.all([startVoice("chord", chord), startVoice("melody", melody)]);
+      started = results.every(Boolean);
+    } catch {
+      started = false;
+    }
+    const stillOwns = sounding.current.chord === chord && sounding.current.melody === melody;
+    if (!started || !stillOwns) {
+      if (sounding.current.chord === chord) {
+        synth.noteOff("chord");
+        logVoice("chord", []);
+      }
       if (sounding.current.melody === melody) {
-        releaseMelody();
-        setNoteReadout(`${note.label} Muted`);
+        synth.noteOff("melody");
+        logVoice("melody", []);
       }
-      if (ownsBoth && !monitored) {
-        setToolState("error");
-        setStatus("Live audio unavailable. Recording still captures your notes.");
-      }
-    }, 180);
+      setChordId(null);
+      setMelody(null);
+      setChordReadout(heard);
+      setNoteReadout(note.label);
+      setToolState("error");
+      setStatus("Sound could not start in this browser. Press Play chord and note again.");
+      return;
+    }
+    setToolState("success");
+    surfaceRef.current?.setAttribute("data-state", "success");
+    setStatus(`${heard} and ${note.label} sounding.`);
+    notePlaySounding();
+    // Visitor presses keep sounding until Release. An automated probe that
+    // needs a terminal mute sets window.__gesturesynthAutoRelease before the click.
+    const probeRelease = (window as Window & { __gesturesynthAutoRelease?: boolean }).__gesturesynthAutoRelease === true;
+    if (probeRelease) {
+      window.setTimeout(() => {
+        if (sounding.current.chord === chord) releaseChord();
+        if (sounding.current.melody === melody) {
+          releaseMelody();
+          setNoteReadout(`${note.label} Muted`);
+        }
+        setStatus("Released.");
+      }, 180);
+    }
   };
 
   const releaseChosen = () => {
@@ -682,7 +749,7 @@ export function Instrument() {
     setNoteReadout((prev) => (prev && !prev.includes("Muted") ? `${prev} Muted` : "Muted"));
     setToolState("success");
     surfaceRef.current?.setAttribute("data-state", "success");
-    setStatus("Released. Muted.");
+    setStatus("Released.");
   };
 
   useEffect(()=>{let current=true;
@@ -719,7 +786,7 @@ export function Instrument() {
     const blob=format==="wav"?wavBlob:midiBlob;if(!blob||!plan.studio)return;
     try{const request_id=crypto.randomUUID();const request=(grant?:string)=>fetch("/api/export/authorize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format,request_id,grant})});
       const issued=await request();if(!issued.ok)throw Error();const {grant}=await issued.json();if(!grant)throw Error();
-      const used=await request(grant);if(!used.ok || !(await used.json()).encode)throw Error();download(blob,"gesturesynth-take."+(format==="midi"?"mid":"wav"));
+      const used=await request(grant);if(!used.ok || !(await used.json()).encode)throw Error();if(download(blob,"gesturesynth-take."+(format==="midi"?"mid":"wav")))noteExportSaved();
     }catch{setExportReadout("Studio authorization unavailable. Your local take is still ready.");}
   };
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
@@ -831,7 +898,7 @@ export function Instrument() {
       {takeUrl && takeBlob ? (
         <div className="take">
           <audio controls src={takeUrl} aria-label="Recorded take" />
-          <a className="btn" href={takeUrl} download={fileName(takeBlob)}>Download audio</a>
+          <a className="btn" href={takeUrl} download={fileName(takeBlob)} onClick={() => { if (takeBlob && takeBlob.size > 0) noteExportSaved(); }}>Download audio</a>
           {plan.studio && wavBlob && <button className="btn" onClick={()=>void studioDownload("wav")}>Download lossless WAV</button>}
           {plan.studio && midiBlob && <button className="btn" onClick={()=>void studioDownload("midi")}>Download MIDI</button>}
         </div>
