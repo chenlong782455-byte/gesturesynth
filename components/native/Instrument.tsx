@@ -733,10 +733,7 @@ export function Instrument() {
     if (probeRelease) {
       window.setTimeout(() => {
         if (sounding.current.chord === chord) releaseChord();
-        if (sounding.current.melody === melody) {
-          releaseMelody();
-          setNoteReadout(`${note.label} Muted`);
-        }
+        if (sounding.current.melody === melody) releaseMelody();
         setStatus("Released.");
       }, 180);
     }
@@ -745,8 +742,8 @@ export function Instrument() {
   const releaseChosen = () => {
     releaseChord();
     releaseMelody();
-    // The held chord stays in the readout. Release adds Muted beside it.
-    setNoteReadout((prev) => (prev && !prev.includes("Muted") ? `${prev} Muted` : "Muted"));
+    // The held chord stays in the readout. Release stops the voices without calling them Muted.
+    setNoteReadout((prev) => prev.replace(/\s*Muted/g, "").trim());
     setToolState("success");
     surfaceRef.current?.setAttribute("data-state", "success");
     setStatus("Released.");
