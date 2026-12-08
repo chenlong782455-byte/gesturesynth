@@ -22,6 +22,23 @@ import { handleApi } from "./backend/routes.mjs";
 // script-src is sent for that response, with a console note so the gap is
 // observable.
 const cspManifestCache = new WeakMap();
+const siteConfigCache = new WeakMap();
+
+function loadSiteConfig(env, requestUrl) {
+  if (!env?.ASSETS) return Promise.resolve(null);
+  let cached = siteConfigCache.get(env.ASSETS);
+  if (!cached) {
+    cached = env.ASSETS.fetch(new URL("/__shipsite/site-config.json", requestUrl))
+      .then(async (response) => {
+        if (!response.ok) return null;
+        const config = await response.json();
+        return config && typeof config === "object" ? config : null;
+      })
+      .catch(() => null);
+    siteConfigCache.set(env.ASSETS, cached);
+  }
+  return cached;
+}
 
 function loadCspManifest(env, requestUrl) {
   let cached = cspManifestCache.get(env.ASSETS);
@@ -128,18 +145,26 @@ const ANALYTICS_SCRIPT_HOSTS = [
   "https://cloudflareinsights.com",
 ];
 
-export function contentSecurityPolicy(preview) {
-  const scriptSrc = preview
-    ? "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:"
-    : `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: ${ANALYTICS_SCRIPT_HOSTS.join(" ")}`;
-  const connectSrc = preview
-    ? "connect-src 'self' blob: data:"
-    : `connect-src 'self' blob: data: ${ANALYTICS_SCRIPT_HOSTS.join(" ")}`;
+export function analyticsScriptHosts(siteConfig) {
+  const hosts = [...ANALYTICS_SCRIPT_HOSTS];
+  const src = siteConfig?.analyticsTags?.plausible?.src;
+  if (typeof src === "string" && src) {
+    try {
+      const origin = new URL(src).origin;
+      if (origin.startsWith("https://") && !hosts.includes(origin)) hosts.push(origin);
+    } catch { /* an unparseable address contributes no host */ }
+  }
+  return hosts;
+}
+
+export function contentSecurityPolicy(preview, siteConfig) {
+  const analytics = preview ? [] : analyticsScriptHosts(siteConfig);
+  const extra = analytics.length ? ` ${analytics.join(" ")}` : "";
   return [
     "base-uri 'self'",
     "object-src 'none'",
-    scriptSrc,
-    connectSrc,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${extra}`,
+    `connect-src 'self' blob: data:${extra}`,
     "worker-src 'self' blob:",
     "media-src 'self' blob: data:",
     "img-src 'self' data: blob: https:",
@@ -151,13 +176,14 @@ export function contentSecurityPolicy(preview) {
   ].join("; ");
 }
 
-export function withTransport(request, response, env) {
+export async function withTransport(request, response, env) {
   const source = response instanceof Response ? response : new Response(response == null ? null : String(response));
   const headers = new Headers(source.headers);
   const preview = env?.SHIPSITE_ENVIRONMENT === "preview";
   if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
   if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
-  headers.set("Content-Security-Policy", contentSecurityPolicy(preview));
+  const siteConfig = env?.SITE_CONFIG ?? await loadSiteConfig(env, request?.url ?? "https://localhost/");
+  headers.set("Content-Security-Policy", contentSecurityPolicy(preview, siteConfig));
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   headers.set("X-Content-Type-Options", "nosniff");
   if (!preview) headers.set("X-Frame-Options", "DENY");
@@ -199,7 +225,8 @@ export default {
     if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
     if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
-    headers.set("Content-Security-Policy", contentSecurityPolicy(preview));
+    const siteConfig = env.SITE_CONFIG ?? await loadSiteConfig(env, request.url);
+    headers.set("Content-Security-Policy", contentSecurityPolicy(preview, siteConfig));
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");
@@ -215,9 +242,13 @@ export default {
       const routeKey = response.status === 404 ? "/404" : cspRouteKey(new URL(request.url).pathname);
       const hashes = manifest?.routes?.[routeKey];
       if (Array.isArray(hashes)) {
+        // One script-src only: a second directive is ignored, and the first
+        // one (set above) already names the analytics hosts on production.
         const hosts = Array.isArray(manifest.hosts) ? manifest.hosts : [];
-        const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...hosts, ...hashes.map((hash) => `'${hash}'`)].join(" ");
-        headers.set("Content-Security-Policy", `${headers.get("Content-Security-Policy")}; ${scriptSrc}; worker-src 'self' blob:`);
+        const analytics = preview ? [] : analyticsScriptHosts(siteConfig);
+        const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...analytics, ...hosts, ...hashes.map((hash) => `'${hash}'`)].join(" ");
+        const policy = headers.get("Content-Security-Policy").replace(/script-src [^;]*/, scriptSrc);
+        headers.set("Content-Security-Policy", policy);
       } else if (manifest) {
         console.warn(`csp-route-unmapped:${routeKey} — withholding script-src (fail-open)`);
       }

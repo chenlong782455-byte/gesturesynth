@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { siteConfig } from "../../lib/site-config";
+import buildEnv from "../../lib/generated/build-env.json";
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -28,7 +29,11 @@ function appendScript(src: string, attributes?: Record<string, string>): void {
 /** Loads the owner's analytics tags from site-config on the production build only. Renders nothing. */
 export function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
+    // The flag is a JSON import written by prebuild, not a NEXT_PUBLIC_ read:
+    // Next inlines those as literals and constant-folds the branch, which
+    // either drops this loader from a preview bundle or drops the guard from
+    // a production one.
+    if (!buildEnv.production) return;
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
     const view = window as AnalyticsWindow;

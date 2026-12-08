@@ -242,7 +242,15 @@ export function siteOrigin(): string {
  *  workflow's explicit NEXT_PUBLIC_BUILD_ENV=production compile, not a
  *  contract-domain heuristic. */
 export function isPreviewDeployment(): boolean {
-  return process.env.NEXT_PUBLIC_BUILD_ENV !== "production";
+  return !isProductionBuild();
+}
+
+/** The production compile is the workflow's explicit
+ *  NEXT_PUBLIC_BUILD_ENV=production. The comparison stays in a function so a
+ *  bundler cannot erase the production-only branch (and the owner's measurement
+ *  ids with it) from a preview build. */
+export function isProductionBuild(): boolean {
+  return process.env.NEXT_PUBLIC_BUILD_ENV === "production";
 }
 
 export function absoluteSiteUrl(path: string): string {
