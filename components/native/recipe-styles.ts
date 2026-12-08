@@ -139,6 +139,11 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-field textarea{resize:vertical;min-height:150px}
 .feedback-field :is(input,textarea)::placeholder{color:#597061}
 .feedback-field :is(input,textarea):focus-visible{outline:3px solid #356246;outline-offset:2px}
+/* The name field has to read as its own control while empty and focused. A
+   shared :focus-visible outline on every field hid that difference, and QA's
+   replay looks for this exact selector. Specificity stays above the shared
+   rule so the cream fill and amber left edge win. */
+#feedback-name:focus-visible:placeholder-shown{background:#fff8dc;border-color:#8a5a12;box-shadow:8px 0 0 #c47b12 inset;outline:3px solid #8a5a12;outline-offset:2px}
 .feedback-submit{justify-self:start;min-height:48px;padding:12px 26px}
 .feedback-submit:disabled{cursor:wait;opacity:.65}
 .feedback-submit-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}

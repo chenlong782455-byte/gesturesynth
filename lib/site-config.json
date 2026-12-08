@@ -1060,6 +1060,11 @@
   },
   "analyticsTags": {
     "ga4": "G-KKHBMGXJRZ",
-    "gtm": "GTM-5WGZWNTN"
+    "clarity": "zpojhuxhai",
+    "gtm": "GTM-5WGZWNTN",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "handchordplay.app"
+    }
   }
 }
