@@ -79,12 +79,12 @@
       "contentKey": "about",
       "title": "About Gesturesynth",
       "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
-      "index": false,
+      "index": true,
       "canonical": "/about/",
       "navLabel": "About Gesturesynth",
       "role": "about",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/about/",
       "coverageMode": "inherited_template",
@@ -100,19 +100,19 @@
       "copyContractRef": "copy:f93cfed5755c6552bd62f151555b914221f5502f326f86ec718d2da27c38f9be",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-08"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
       "title": "Gesturesynth Privacy",
       "description": "See what happens to camera frames, recordings, and account details when you use the instrument.",
-      "index": false,
+      "index": true,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
       "role": "legal",
       "routeArchetype": "legal",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/privacy/",
       "coverageMode": "inherited_template",
@@ -128,7 +128,7 @@
       "copyContractRef": "copy:a059314ab0dc730ec24ce9141d547ab95dd0ab102e737303726fba699f7c1b79",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-08"
     },
     {
       "path": "/pricing/",
@@ -1050,6 +1050,7 @@
   ],
   "footerNote": "Gesturesynth is an independent browser instrument, not Eric Wei's Gesture Synth. Camera video stays on this device.",
   "contactEmail": "hello@handchordplay.app",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1058,7 +1059,6 @@
       "live_payment_keys"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-KKHBMGXJRZ",
     "clarity": "zpojhuxhai",
