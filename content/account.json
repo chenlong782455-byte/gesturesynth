@@ -1,0 +1,24 @@
+{
+  "title": "Gesturesynth Account",
+  "description": "Manage your subscription and get help if your purchase does not appear.",
+  "h1": "Account",
+  "heroText": "Sign in with the account you used at checkout to manage your subscription.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "subscription",
+      "title": "Your subscription",
+      "body": "Review your current plan before making a change. Compare the available billing periods.\n\n[Pricing page](/pricing/)"
+    },
+    {
+      "id": "purchase-missing",
+      "title": "Missing a purchase?",
+      "body": "If your subscription is missing after sign-in, send your purchase reference and the email used at checkout.\n\n[Contact form](/contact/)"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Account"
+  }
+}
