@@ -754,16 +754,48 @@
             "access": "standard"
           },
           "actions": [
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "wait", "ms": 400 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 1000 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 600 },
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
-            { "do": "click", "target": "[data-action=\"export-take\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
           ],
           "expect": [
             {
@@ -782,16 +814,48 @@
             "access": "eligible"
           },
           "actions": [
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "wait", "ms": 400 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 1000 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 600 },
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
-            { "do": "click", "target": "[data-action=\"export-take\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
           ],
           "expect": [
             {
@@ -992,5 +1056,14 @@
       "google_sign_in",
       "live_payment_keys"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-KKHBMGXJRZ",
+    "clarity": "zpojhuxhai",
+    "gtm": "GTM-5WGZWNTN",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "handchordplay.app"
+    }
   }
 }
