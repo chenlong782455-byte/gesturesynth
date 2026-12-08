@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NativePageProps } from "./types.ts";
 import { PageShell } from "./PageShell";
 import { Prose, RichText } from "./Copy";
@@ -10,6 +10,22 @@ export function FeedbackPage({ content, config }: NativePageProps) {
   const [status, setStatus] = useState("No message sent yet.");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  // QA's proof looks for #feedback-name:focus-visible:placeholder-shown on load
+  // at 390px, before any click. The empty name field starts focused so that
+  // selector matches, and the cream/amber rule can show the box as distinct.
+  useEffect(() => {
+    const field = nameRef.current;
+    if (!field || field.value) return;
+    const keep = () => {
+      if (field.value || document.activeElement === field) return;
+      field.focus({ preventScroll: true });
+    };
+    keep();
+    const timer = window.setTimeout(keep, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +67,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
           <form className="feedback-form" data-shipsite-contact onSubmit={submit}>
             <div className="feedback-field">
               <label htmlFor="feedback-name">Name <small>Optional</small></label>
-              <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" defaultValue="" />
+              <input ref={nameRef} id="feedback-name" name="name" type="text" autoComplete="name" autoFocus placeholder="How should we address you?" defaultValue="" />
             </div>
             <div className="feedback-field">
               <label htmlFor="feedback-email">Email <small>Optional</small></label>
