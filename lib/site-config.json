@@ -79,12 +79,12 @@
       "contentKey": "about",
       "title": "About Gesturesynth",
       "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
-      "index": false,
+      "index": true,
       "canonical": "/about/",
       "navLabel": "About Gesturesynth",
       "role": "about",
       "routeArchetype": "article_guide",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/about/",
       "coverageMode": "inherited_template",
@@ -100,19 +100,19 @@
       "copyContractRef": "copy:f93cfed5755c6552bd62f151555b914221f5502f326f86ec718d2da27c38f9be",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-08"
     },
     {
       "path": "/privacy/",
       "contentKey": "privacy",
       "title": "Gesturesynth Privacy",
       "description": "See what happens to camera frames, recordings, and account details when you use the instrument.",
-      "index": false,
+      "index": true,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
       "role": "legal",
       "routeArchetype": "legal",
-      "indexPolicy": "noindex",
+      "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/privacy/",
       "coverageMode": "inherited_template",
@@ -128,7 +128,7 @@
       "copyContractRef": "copy:a059314ab0dc730ec24ce9141d547ab95dd0ab102e737303726fba699f7c1b79",
       "verdict": "not_applicable",
       "publicExposure": true,
-      "lastModified": "2026-12-01"
+      "lastModified": "2026-12-08"
     },
     {
       "path": "/pricing/",
@@ -754,16 +754,48 @@
             "access": "standard"
           },
           "actions": [
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "wait", "ms": 400 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 1000 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 600 },
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
-            { "do": "click", "target": "[data-action=\"export-take\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
           ],
           "expect": [
             {
@@ -782,16 +814,48 @@
             "access": "eligible"
           },
           "actions": [
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "wait", "ms": 400 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 1000 },
-            { "do": "click", "target": "[data-jtbd-action=\"play\"]" },
-            { "do": "wait", "ms": 600 },
-            { "do": "click", "target": "[data-action=\"record\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Take ready" },
-            { "do": "click", "target": "[data-action=\"export-take\"]" },
-            { "do": "assert-text", "target": ".take-row [data-tool-output]", "contains": "Download audio" }
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
           ],
           "expect": [
             {
@@ -986,11 +1050,19 @@
   ],
   "footerNote": "Gesturesynth is an independent browser instrument, not Eric Wei's Gesture Synth. Camera video stays on this device.",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in",
       "live_payment_keys"
     ]
+  },
+  "analyticsTags": {
+    "ga4": "G-KKHBMGXJRZ",
+    "clarity": "zpojhuxhai",
+    "gtm": "GTM-5WGZWNTN",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "handchordplay.app"
+    }
   }
 }
