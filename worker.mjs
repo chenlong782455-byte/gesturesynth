@@ -116,13 +116,48 @@ export function cacheControlFor(pathname, status) {
 // sets, without rewriting status (permanentRedirectStatus stays off /api) or
 // replacing a Content-Type the handler already chose. A missing header map
 // must not throw.
+// Additive hosts for the owner's analytics tags. Preview pages load none of
+// them, so these stay off the preview policy. A CSP may carry only one
+// script-src (the first wins), so production merges these into the same
+// directive as 'self' rather than appending a second script-src.
+const ANALYTICS_SCRIPT_HOSTS = [
+  "https://www.googletagmanager.com",
+  "https://*.google-analytics.com",
+  "https://*.clarity.ms",
+  "https://static.cloudflareinsights.com",
+  "https://cloudflareinsights.com",
+];
+
+export function contentSecurityPolicy(preview) {
+  const scriptSrc = preview
+    ? "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:"
+    : `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: ${ANALYTICS_SCRIPT_HOSTS.join(" ")}`;
+  const connectSrc = preview
+    ? "connect-src 'self' blob: data:"
+    : `connect-src 'self' blob: data: ${ANALYTICS_SCRIPT_HOSTS.join(" ")}`;
+  return [
+    "base-uri 'self'",
+    "object-src 'none'",
+    scriptSrc,
+    connectSrc,
+    "worker-src 'self' blob:",
+    "media-src 'self' blob: data:",
+    "img-src 'self' data: blob: https:",
+    "frame-src 'self' https://www.youtube-nocookie.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    `frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}`,
+    "form-action 'self' https://accounts.google.com https://checkout.waffo.com",
+  ].join("; ");
+}
+
 export function withTransport(request, response, env) {
   const source = response instanceof Response ? response : new Response(response == null ? null : String(response));
   const headers = new Headers(source.headers);
   const preview = env?.SHIPSITE_ENVIRONMENT === "preview";
   if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
   if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
-  headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://checkout.waffo.com`);
+  headers.set("Content-Security-Policy", contentSecurityPolicy(preview));
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
   headers.set("X-Content-Type-Options", "nosniff");
   if (!preview) headers.set("X-Frame-Options", "DENY");
@@ -164,7 +199,7 @@ export default {
     if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
     if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://checkout.waffo.com`);
+    headers.set("Content-Security-Policy", contentSecurityPolicy(preview));
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");

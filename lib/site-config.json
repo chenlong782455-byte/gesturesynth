@@ -1049,6 +1049,7 @@
     }
   ],
   "footerNote": "Gesturesynth is an independent browser instrument, not Eric Wei's Gesture Synth. Camera video stays on this device.",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1057,5 +1058,8 @@
       "live_payment_keys"
     ]
   },
-  "attribution": false
+  "analyticsTags": {
+    "ga4": "G-KKHBMGXJRZ",
+    "gtm": "GTM-5WGZWNTN"
+  }
 }

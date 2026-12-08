@@ -3,6 +3,7 @@ import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, lo
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { SiteEvents } from "./native/SiteEvents";
+import { AnalyticsTags } from "./native/AnalyticsTags";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
 import { shareCard } from "../lib/share-card";
@@ -419,6 +420,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             notice, sign-in, checkout, analytics and ads are the site's own
             code (owner 2026-11-20); QA measures each outcome. */}
         <SiteEvents />
+        <AnalyticsTags />
         {NativeInterior ? <NativeInterior route={route.path} content={content} config={pageConfig(renderConfig)} /> : null}
       </body>
     </html>
