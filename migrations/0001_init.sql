@@ -1,0 +1,1 @@
+-- Initial schema is split across 0001_accounts.sql, 0002_site.sql and 0003_sessions.sql.

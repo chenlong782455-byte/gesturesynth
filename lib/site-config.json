@@ -1,0 +1,1061 @@
+{
+  "title": "Gesturesynth | Play Chords and Melodies in Your Browser",
+  "description": "Play chords and melodies with your keyboard, touch, or hand gestures. Try the instrument without a camera and record your playing locally.",
+  "brandName": "Gesturesynth",
+  "domain": "gesturesynth.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Gesturesynth: play chords and melodies free",
+      "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Gesturesynth",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "e30fd55e2e95ff326c84c396e59fc7f8211d4beece1054d68038552f46f8f5d4",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:d8c49b12f874d67e8271a76b2b7efcc2ebdff4fb9380619905230da2d648b441",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-07"
+    },
+    {
+      "path": "/feedback/",
+      "contentKey": "feedback",
+      "title": "GestureSynth feedback",
+      "description": "Tell GestureSynth what feels right, what sounds wrong, and what would make playing, recording, or exporting your take better.",
+      "h1": "Tell GestureSynth what would make playing better",
+      "index": true,
+      "canonical": "/feedback/",
+      "navLabel": "Feedback",
+      "role": "contact",
+      "routeArchetype": "contact",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/feedback/",
+      "coverageMode": "native",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready",
+        "submitted"
+      ],
+      "requiredActions": [
+        "submit_feedback",
+        "return_to_instrument"
+      ],
+      "copyContractRef": null,
+      "verdict": "native",
+      "publicExposure": true,
+      "lastModified": "2026-12-02"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About Gesturesynth",
+      "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
+      "index": true,
+      "canonical": "/about/",
+      "navLabel": "About Gesturesynth",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "c27b7de3b1fe79e801f03f2edf4991e4bafa8f1ae4a46432a88e98a4c80ca2ec",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:f93cfed5755c6552bd62f151555b914221f5502f326f86ec718d2da27c38f9be",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Gesturesynth Privacy",
+      "description": "See what happens to camera frames, recordings, and account details when you use the instrument.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "5d0f107c1039c15b5435ae8ceb93db549e63676e76f7b34085ed2b1178870637",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a059314ab0dc730ec24ce9141d547ab95dd0ab102e737303726fba699f7c1b79",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Gesturesynth Pricing",
+      "description": "Gesturesynth pricing for casual players and musicians who want to take their performances into an editor.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "b960db6046240109b0253031c51139c9714212be83259bfaa6fbdfb7265cced1",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:ab418dd8f957ee8fca12ffa033ce0ad260533920f621ee4566a5e01671c88b37",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Gesturesynth Terms",
+      "description": "Read the rules for using the instrument and taking out a subscription.",
+      "index": false,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "1e16aa8bcf0923a888f501d4142af7a5e34537759e373dfd1c2f93c826265995",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:28fa9ad6e669c95684b6cd049b6e665642dfe5e4b29a82635520cbacfa50679c",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Gesturesynth Refunds and Cancellations",
+      "description": "Find out how to stop renewal or ask for a refund of a subscription charge.",
+      "index": false,
+      "canonical": "/refund/",
+      "navLabel": "Refunds",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "b54bb57511889a10e72f887307932f998cb0546b8d928c6574d4025bbdc119c9",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:c6a6a66def88a3bffe7270eab9f67f4b66b55eaeb4b5c8d94626be89c0b7e9bd",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Gesturesynth Contact",
+      "description": "Write to the owner about playback, recording, billing, or privacy.",
+      "index": false,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "02e585a3e14be3fd6f3ff0df930e257611eabc02ae76e9758cecac77c5604ca7",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:f2ec4b152aedd410a4e8c335c2f1a5a25653789ef55a651222c2c3d33fe26fea",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-01"
+    }
+  ],
+  "nav": [
+    {
+      "label": "Gesturesynth",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    }
+  ],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+    "background": "#12352c",
+    "surface": "#1c463c",
+    "text": "#f4f1e6",
+    "accent": "#e6f15a",
+    "font": "Figtree, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "instrument",
+      "keys",
+      "hands",
+      "camera",
+      "return"
+    ],
+    "density": "compact",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      ""
+    ],
+    "typeScale": 1.25,
+    "headingWeight": 650,
+    "headingCase": "none",
+    "contentMeasure": 68,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#12352c",
+      "surface": "#1c463c",
+      "text": "#f4f1e6",
+      "accent": "#e6f15a",
+      "secondary": "#c6e2d4",
+      "gradient": {
+        "angle": 195,
+        "from": "#2b4c32",
+        "to": "#526d3a"
+      },
+      "font": "Figtree, sans-serif",
+      "headingFont": "Syne, sans-serif"
+    },
+    "variantDefaults": {
+      "tool": "",
+      "hero": "",
+      "button": "",
+      "quiet": ""
+    },
+    "aestheticDirection": "two-voice keybed",
+    "customDialect": {
+      "space": {
+        "related": 0.85,
+        "group": 1.1,
+        "section": 1.35
+      },
+      "displayFloorBoost": 1.15,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.45,
+        "distance": 0.6,
+        "ease": "cubic-bezier(0.2, 0.7, 0.2, 1)"
+      }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "A chord before the camera asks.",
+      "lede": "Press a wide key for a chord, then a narrow key for the note, before any camera prompt."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
+  },
+  "composition": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "hero",
+              "variant": "one line above the keybed",
+              "source": "first-chords",
+              "emphasis": "lead"
+            },
+            {
+              "type": "row",
+              "children": [
+                {
+                  "type": "tool",
+                  "label": "Play a chord now",
+                  "span": 8,
+                  "capability": "live-chords"
+                },
+                {
+                  "type": "tool",
+                  "label": "Record",
+                  "span": 4,
+                  "collapse": "stack",
+                  "capability": "take-export"
+                }
+              ]
+            },
+            {
+              "type": "prose",
+              "source": "first-chords"
+            },
+            {
+              "type": "cards",
+              "source": "gesture-controls"
+            },
+            {
+              "type": "prose",
+              "source": "camera-and-sound"
+            },
+            {
+              "type": "actions",
+              "source": "play-again",
+              "label": "Play a chord now"
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "routeCompositions": {
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "first-chords",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "label": "Play a chord now",
+            "capability": "live-chords"
+          },
+          {
+            "type": "tool",
+            "label": "Record",
+            "capability": "take-export"
+          },
+          {
+            "type": "prose",
+            "source": "first-chords"
+          },
+          {
+            "type": "cards",
+            "source": "gesture-controls"
+          },
+          {
+            "type": "prose",
+            "source": "camera-and-sound"
+          },
+          {
+            "type": "actions",
+            "source": "play-again",
+            "label": "Play a chord now"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "how-a-result-is-made"
+          },
+          {
+            "type": "prose",
+            "source": "how-a-result-is-made"
+          },
+          {
+            "type": "prose",
+            "source": "left-out-on-purpose"
+          },
+          {
+            "type": "prose",
+            "source": "who-runs-it"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "plans"
+          },
+          {
+            "type": "cards",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "prose",
+            "source": "checkout"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "source": "instrument-help"
+          },
+          {
+            "type": "prose",
+            "source": "instrument-help"
+          },
+          {
+            "type": "prose",
+            "source": "billing-and-privacy"
+          },
+          {
+            "type": "prose",
+            "source": "scope"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "camera"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "use"
+          },
+          {
+            "type": "prose",
+            "source": "paid-access"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "prose",
+            "source": "cancel"
+          },
+          {
+            "type": "prose",
+            "source": "refund-request"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
+  "capabilities": [],
+  "toolSpecs": [
+    {
+      "id": "live-chords",
+      "title": "Gesturesynth",
+      "jtbd": "Turn live keyboard presses, screen touches, or two hands in a webcam feed into audible chords and melody notes, with one camera hand selecting chords and the other playing notes.",
+      "inputs": [
+        {
+          "id": "input-path",
+          "kind": "select",
+          "label": "Play with",
+          "required": true,
+          "options": [
+            {
+              "value": "keys",
+              "label": "Keys"
+            },
+            {
+              "value": "touch",
+              "label": "Touch"
+            },
+            {
+              "value": "hands",
+              "label": "Two hands"
+            }
+          ]
+        },
+        {
+          "id": "chord",
+          "kind": "select",
+          "label": "Chord key",
+          "required": true,
+          "options": [
+            {
+              "value": "C",
+              "label": "C major"
+            },
+            {
+              "value": "F",
+              "label": "F major"
+            },
+            {
+              "value": "G",
+              "label": "G major"
+            }
+          ]
+        },
+        {
+          "id": "note",
+          "kind": "select",
+          "label": "Melody key",
+          "required": true,
+          "options": [
+            {
+              "value": "E4",
+              "label": "E4"
+            },
+            {
+              "value": "G4",
+              "label": "G4"
+            },
+            {
+              "value": "B4",
+              "label": "B4"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "Now sounding",
+        "description": "The held chord name, the melody note, and Muted when released. Camera failure does not clear the keys."
+      },
+      "acceptance": [
+        {
+          "id": "chord-and-note",
+          "given": {
+            "input-path": "keys",
+            "chord": "C",
+            "note": "E4"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "C major"
+            },
+            {
+              "kind": "contains",
+              "value": "E4"
+            }
+          ]
+        },
+        {
+          "id": "release-mutes",
+          "given": {
+            "input-path": "touch",
+            "chord": "F",
+            "note": "G4"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "F major"
+            },
+            {
+              "kind": "contains",
+              "value": "Muted"
+            }
+          ],
+          "expectedState": "success"
+        },
+        {
+          "id": "camera-denied",
+          "given": {
+            "input-path": "hands",
+            "chord": "G",
+            "note": "B4"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "G major"
+            },
+            {
+              "kind": "contains",
+              "value": "Keys still play"
+            }
+          ],
+          "expectedState": "error"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "Audio is synthesized in the browser. Camera frames stay in memory only after the visitor chooses camera play and are not uploaded."
+    },
+    {
+      "id": "take-export",
+      "title": "Record this take",
+      "jtbd": "Record and replay the instrument audio from a live performance and download it as a local audio file, with eligible subscribers able to export lossless audio and editable MIDI note events.",
+      "inputs": [
+        {
+          "id": "access",
+          "kind": "select",
+          "label": "Access",
+          "required": true,
+          "options": [
+            {
+              "value": "standard",
+              "label": "Standard"
+            },
+            {
+              "value": "eligible",
+              "label": "Eligible subscriber (test)"
+            }
+          ]
+        }
+      ],
+      "output": {
+        "label": "Take",
+        "description": "A local recording with elapsed time, replay, and a download. Verified Studio access adds lossless WAV and MIDI."
+      },
+      "acceptance": [
+        {
+          "id": "local-audio",
+          "given": {
+            "access": "standard"
+          },
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
+          ],
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Download audio"
+            },
+            {
+              "kind": "contains",
+              "value": "audio/webm"
+            }
+          ]
+        },
+        {
+          "id": "studio-files",
+          "given": {
+            "access": "eligible"
+          },
+          "actions": [
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 400
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 1000
+            },
+            {
+              "do": "click",
+              "target": "[data-jtbd-action=\"play\"]"
+            },
+            {
+              "do": "wait",
+              "ms": 600
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"record\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Take ready"
+            },
+            {
+              "do": "click",
+              "target": "[data-action=\"export-take\"]"
+            },
+            {
+              "do": "assert-text",
+              "target": ".take-row [data-tool-output]",
+              "contains": "Download audio"
+            }
+          ],
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Download audio"
+            },
+            {
+              "kind": "contains",
+              "value": "audio/webm"
+            }
+          ]
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The take is instrument audio only, kept on this device until download or exit."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Turn live keyboard presses, screen touches, or two hands in a webcam feed into audible chords and melody notes, with one camera hand selecting chords and the other playing notes.",
+      "Record and replay the instrument audio from a live performance and download it as a local audio file, with eligible subscribers able to export lossless audio and editable MIDI note events."
+    ],
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
+  "publicSalesAllowed": false,
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
+  "demandSelectionHash": "71ed2e6af2ade2434c8c218019aac12aedaade79c7572808d544484570b8a99e",
+  "assetPlan": [
+    {
+      "path": "/images/phone-thumb-chord.png",
+      "subject": "A thumb holding a chord on a phone during a commute.",
+      "purpose": "",
+      "alt": "A thumb presses a wide on-screen key on a phone in daylight.",
+      "source": "ai-image-generated",
+      "sourcePage": null,
+      "license": "ai-image-generated",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "first-chords",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Inset beside the keys-and-touch steps, cropped to the hand and phone.",
+      "caption": "Touch can hold a chord before any camera prompt."
+    },
+    {
+      "path": "/images/two-hands-jobs.png",
+      "subject": "Two hands over a laptop camera, one open and one pinching.",
+      "purpose": "",
+      "alt": "One open hand and one pinching hand above a laptop.",
+      "source": "ai-image-generated",
+      "sourcePage": null,
+      "license": "ai-image-generated",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "gesture-controls",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Large figure under the two-hands section, full content width.",
+      "caption": "One hand chooses the chord while the other plays the note."
+    },
+    {
+      "path": "/images/pricing-listenback.png",
+      "subject": "A musician listening back to a take in a bedroom studio at dusk.",
+      "purpose": "",
+      "alt": "A person in headphones listens at a small bedroom desk at dusk.",
+      "source": "ai-image-generated",
+      "sourcePage": null,
+      "license": "ai-image-generated",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/pricing/",
+      "sectionId": "checkout",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "Small figure under checkout, never between the prices."
+    },
+    {
+      "path": "/images/entities/lossless-audio.svg",
+      "subject": "Lossless audio",
+      "purpose": "",
+      "alt": "Lossless audio",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "lossless-audio",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/editable-midi-note-events.svg",
+      "subject": "Editable MIDI note events",
+      "purpose": "",
+      "alt": "Editable MIDI note events",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "editable-midi-note-events",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
+  "recipeCss": ":root{--background:#12352C;--surface:#1C463C;--text:#F4F1E6;--accent:#E6F15A;--secondary:#F4F1E6;--heading-font:Syne,sans-serif;--font:Figtree,sans-serif;--space:8px}html,body{background:var(--background);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.55}h1,h2,h3{font-family:var(--heading-font);font-weight:650;text-wrap:balance}button,input,select{min-height:44px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+    "executableCapabilityIds": [
+      "live-chords",
+      "take-export"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Syne:wght@400;700&display=swap"
+  ],
+  "ogImage": "/images/phone-thumb-chord.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+    {
+      "title": "Play",
+      "links": [
+        {
+          "label": "Gesturesynth",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Feedback",
+          "href": "/feedback/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Refunds",
+          "href": "/refund/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Gesturesynth is an independent browser instrument, not Eric Wei's Gesture Synth. Camera video stays on this device.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in",
+      "live_payment_keys"
+    ]
+  },
+  "attribution": false
+}

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-01T16:43:39.677Z",
+  "assets": {
+    "/images/phone-thumb-chord.png": {
+      "path": "/images/phone-thumb-chord.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#060b0c",
+        "#171613",
+        "#17130c",
+        "#796a5a",
+        "#2b2925"
+      ],
+      "contentDescription": "Hands hold a smartphone beside a window in dim light; a thumb presses a grid of pale on-screen keys.",
+      "subjectTags": [
+        "phone",
+        "hands",
+        "thumb",
+        "screen",
+        "window"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 84,
+      "suitableRoles": [
+        "atmospheric-background",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T16:41:54.885Z",
+      "sourceEtag": "3bbd0d85ee861de679d6509b6ddc448a"
+    },
+    "/images/pricing-listenback.png": {
+      "path": "/images/pricing-listenback.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#141717",
+        "#070d0d",
+        "#0d1315",
+        "#142229",
+        "#131e23"
+      ],
+      "contentDescription": "A person wearing headphones sits at a wooden desk at dusk, hands on a small synthesizer beside a glowing laptop, with a window and dark walls behind.",
+      "subjectTags": [
+        "musician",
+        "headphones",
+        "synthesizer",
+        "laptop",
+        "dusk",
+        "desk"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "atmospheric-background",
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-01T16:43:39.677Z",
+      "sourceEtag": "addcec765168bae9bc5b176401ca1b38"
+    },
+    "/images/two-hands-jobs.png": {
+      "path": "/images/two-hands-jobs.png",
+      "width": 1184,
+      "height": 864,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#181713",
+        "#090e0e",
+        "#0d1111",
+        "#29221a",
+        "#241b14"
+      ],
+      "contentDescription": "",
+      "subjectTags": [],
+      "composition": null,
+      "textDensity": null,
+      "qualityScore": null,
+      "suitableRoles": [],
+      "usage": "page",
+      "annotator": "deterministic-only",
+      "annotatedAt": "2026-12-01T16:43:39.677Z",
+      "sourceEtag": "56a3542e7d652bcf8cc641dfeeafc722"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-01T16:43:39.677Z"
+  }
+}

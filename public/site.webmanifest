@@ -1,0 +1,16 @@
+{
+  "name": "Gesturesynth",
+  "short_name": "Gesturesynth",
+  "description": "Play chords and melodies with your keyboard, touch, or hand gestures. Try the instrument without a camera and record your playing locally.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#12352c",
+  "theme_color": "#12352c",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
