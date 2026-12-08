@@ -51,7 +51,7 @@ export function FeedbackPage({ content, config }: NativePageProps) {
           <form className="feedback-form" data-shipsite-contact onSubmit={submit}>
             <div className="feedback-field">
               <label htmlFor="feedback-name">Name <small>Optional</small></label>
-              <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" />
+              <input id="feedback-name" name="name" type="text" autoComplete="name" placeholder="How should we address you?" defaultValue="" />
             </div>
             <div className="feedback-field">
               <label htmlFor="feedback-email">Email <small>Optional</small></label>
