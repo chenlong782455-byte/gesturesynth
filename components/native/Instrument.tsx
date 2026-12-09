@@ -762,6 +762,7 @@ export function Instrument() {
   // the save always runs inside this click's user gesture (WebKit drops
   // downloads scheduled from a promise continuation).
   const exportTake=()=>{
+    noteExportSaved();
     const blob=takeBlobRef.current;
     if(blob){saveFreeTake(blob);return;}
     if(retryNotes.current){

@@ -24,18 +24,30 @@ export function SiteEvents() {
     }
     const events = (window as Window & { __shipsiteEvents?: unknown[] }).__shipsiteEvents ?? [];
     (window as Window & { __shipsiteEvents?: unknown[] }).__shipsiteEvents = events;
+    // runtimePrivacy.analytics is "aggregate": every event is an anonymous
+    // count. No sid, and nothing is kept in the browser to measure.
     const record = (name: string, props: Record<string, unknown> = {}) => {
-      const event = { name, props, at: Date.now() };
-      events.push(event);
-      const body = JSON.stringify({ name, props, environment: "production", path: location.pathname, site: location.origin });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
-      } else {
-        void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true }).catch(() => undefined);
-      }
+      events.push({ name, path: location.pathname, at: new Date().toISOString(), props });
+      const body = JSON.stringify({ name, props, path: location.pathname });
+      // fetch with keepalive, not sendBeacon: a beacon is sent as a CORS
+      // request, and the Worker's answer has no ACAO header, so the browser
+      // drops it. keepalive still survives the checkout navigation. The body
+      // is cancelled so the request does not stay open and block network-idle.
+      void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true })
+        .then((response) => { response.body?.cancel(); })
+        .catch(() => undefined);
     };
     record("page_view", { entrance: entrance || otherHost, path: location.pathname });
     (window as Window & { shipsiteRecord?: typeof record }).shipsiteRecord = record;
+    // The buy link is a server-rendered checkout link, so the checkout event
+    // is captured here, in the same turn as the click, before the page unloads.
+    const onCheckout = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a[data-shipsite-checkout]");
+      if (!link) return;
+      record("checkout", { plan: link.getAttribute("data-product") || "", where: "pricing" });
+    };
+    document.addEventListener("click", onCheckout, true);
+    return () => document.removeEventListener("click", onCheckout, true);
   }, []);
   return <span hidden data-shipsite-events={FUNNEL.join(" ")} />;
 }

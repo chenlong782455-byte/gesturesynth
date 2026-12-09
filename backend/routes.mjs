@@ -157,21 +157,24 @@ async function ensureContactTable(db) {
 }
 
 async function ensureEventsTable(db) {
-  await db.prepare("CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL, environment TEXT, created_at TEXT NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL, environment TEXT, occurred_at TEXT NOT NULL, sid TEXT, created_at TEXT NOT NULL)").run();
   const cols = await db.prepare("PRAGMA table_info(shipsite_events)").all();
   const names = new Set((cols.results || []).map((row) => String(row.name)));
   if (!names.has("environment")) await db.prepare("ALTER TABLE shipsite_events ADD COLUMN environment TEXT").run();
+  if (!names.has("occurred_at")) await db.prepare("ALTER TABLE shipsite_events ADD COLUMN occurred_at TEXT").run();
+  if (!names.has("sid")) await db.prepare("ALTER TABLE shipsite_events ADD COLUMN sid TEXT").run();
 }
 
 async function recordEvent(env, name, path, props) {
   if (!env.DB) return;
   const stamped = { ...(props || {}), environment: String(env.SHIPSITE_ENVIRONMENT || "production") };
-  const run = async () => {
+  delete stamped.sid;
+  const when = new Date().toISOString();
+  try {
     await ensureEventsTable(env.DB);
-    await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,created_at) VALUES (?,?,?,?,?,?)")
-      .bind(`evs_${token(8)}`, name, path, JSON.stringify(stamped), stamped.environment, new Date().toISOString()).run();
-  };
-  await run().catch(() => {});
+    await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,occurred_at,sid,created_at) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(`evs_${token(8)}`, name, path, JSON.stringify(stamped), stamped.environment, when, "", when).run();
+  } catch { /* analytics must never fail the page */ }
 }
 
 function formBody(fields) {
@@ -321,10 +324,13 @@ export async function handleApi(request, env) {
     const environment = String(env.SHIPSITE_ENVIRONMENT || body.environment || "production");
     const props = body.props && typeof body.props === "object" ? body.props : {};
     props.environment = environment;
+    // Aggregate mode stores no visit id. A session-mode sid would be 16 hex.
+    const sid = "";
+    const nowIso = new Date().toISOString();
     try {
       await ensureEventsTable(env.DB);
-      await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,created_at) VALUES (?,?,?,?,?,?)")
-        .bind(`evs_${token(8)}`, name, String(body.path || url.pathname), JSON.stringify(props), environment, new Date().toISOString()).run();
+      await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,occurred_at,sid,created_at) VALUES (?,?,?,?,?,?,?,?)")
+        .bind(`evt_${token(8)}`, name, String(body.path || url.pathname), JSON.stringify(props), environment, nowIso, sid, nowIso).run();
     } catch (err) {
       return json({ error: "event_store_failed", detail: String(err && err.message ? err.message : err).slice(0, 300) }, 500);
     }
@@ -453,6 +459,9 @@ export async function handleApi(request, env) {
     const plan = method === "GET" ? searchParams.get("plan") : String((await request.json().catch(() => ({}))).plan || "");
     if (!TIERS[plan]) return json({ error: "invalid_plan" }, 400);
     const next = `/api/pay/checkout?plan=${encodeURIComponent(plan)}`;
+    // Record the buy click before the account gate: a visitor who is not
+    // signed in is redirected, and the event still has to land.
+    try { await recordEvent(env, "checkout", "/pricing/", { plan, where: "pricing" }); } catch { /* the redirect still happens */ }
     const gate = await requireAccount(request, env, next);
     if (gate.response) return gate.response;
     if (!paymentReady(env)) return wantsHtml(request) ? redirect(`${originOf(request)}/pricing/?checkout=not_connected`) : json({ error: "api_key_missing", message: "Checkout is not connected yet." }, 503);
