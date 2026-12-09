@@ -2,6 +2,12 @@
 
 import { useEffect } from "react";
 
+declare global {
+  interface Window {
+    clarity?: (method: string, ...args: unknown[]) => void;
+  }
+}
+
 const FUNNEL = ["page_view", "tool_open", "task_start", "tool_job", "task_error"] as const;
 
 /** First-party analytics helper. Ids stay in lib/site-config.json; this only posts events. */
@@ -36,6 +42,9 @@ export function SiteEvents() {
       void fetch("/api/_site/events", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true })
         .then((response) => { response.body?.cancel(); })
         .catch(() => undefined);
+      // Tag the recording so Studio can open Clarity filtered on this step.
+      window.clarity?.("event", name);
+      window.clarity?.("set", "funnel_step", name);
     };
     record("page_view", { entrance: entrance || otherHost, path: location.pathname });
     (window as Window & { shipsiteRecord?: typeof record }).shipsiteRecord = record;
