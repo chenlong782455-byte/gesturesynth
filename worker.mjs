@@ -164,7 +164,15 @@ export default {
     if (!headers.has("Content-Type")) headers.set("Content-Type", "text/plain; charset=utf-8");
     const preview = env.SHIPSITE_ENVIRONMENT === "preview";
     if (preview) headers.set("X-Robots-Tag", "noindex, nofollow");
-    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://checkout.waffo.com`);
+    // Production loads the owner's analytics tags (GA4, Clarity, GTM, Cloudflare
+    // Web Analytics, Plausible). Their hosts are allowed only then, on script-src
+    // and connect-src (the tags fetch scripts and then beacon), never on style-src.
+    // Preview pages load none of them.
+    const analyticsHosts = "https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms https://static.cloudflareinsights.com https://cloudflareinsights.com https://plausible.shipsolo.io";
+    const analyticsCsp = preview
+      ? ""
+      : `; script-src 'self' 'wasm-unsafe-eval' blob: ${analyticsHosts}; connect-src 'self' ${analyticsHosts}`;
+    headers.set("Content-Security-Policy", `base-uri 'self'; object-src 'none'; frame-src 'self' https://www.youtube-nocookie.com; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; frame-ancestors ${preview ? "https://shipsite.ai https://www.shipsite.ai" : "'none'"}; form-action 'self' https://accounts.google.com https://checkout.waffo.com${analyticsCsp}`);
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
     headers.set("X-Content-Type-Options", "nosniff");
     if (!preview) headers.set("X-Frame-Options", "DENY");
@@ -182,7 +190,10 @@ export default {
       if (Array.isArray(hashes)) {
         const hosts = Array.isArray(manifest.hosts) ? manifest.hosts : [];
         const scriptSrc = ["script-src 'self' 'wasm-unsafe-eval' blob:", ...hosts, ...hashes.map((hash) => `'${hash}'`)].join(" ");
-        headers.set("Content-Security-Policy", `${headers.get("Content-Security-Policy")}; ${scriptSrc}; worker-src 'self' blob:`);
+        // Replace the base script-src rather than appending a second one: a later
+        // directive does not add hosts, and the analytics hosts must survive.
+        const base = (headers.get("Content-Security-Policy") ?? "").replace(/;\s*script-src[^;]*/g, "");
+        headers.set("Content-Security-Policy", `${base}; ${scriptSrc}; worker-src 'self' blob:`);
       } else if (manifest) {
         console.warn(`csp-route-unmapped:${routeKey} — withholding script-src (fail-open)`);
       }
