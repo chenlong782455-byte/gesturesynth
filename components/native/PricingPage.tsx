@@ -13,7 +13,7 @@ const PLANS: ReadonlyArray<{
   recommended?: boolean;
 }> = [
   { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making.", cta: "Get Studio" },
-  { id: "studio-annual", name: "Studio Annual", price: "$90", period: "/ year", note: "Two months free compared with paying monthly.", cta: "Get Studio annual", recommended: true },
+  { id: "studio-annual", name: "Studio Annual", price: "$7.50", period: "/mo", note: "Save 17% · billed $90 yearly", cta: "Get Studio annual", recommended: true },
 ];
 
 export function PricingPage({ content, config }: NativePageProps) {
