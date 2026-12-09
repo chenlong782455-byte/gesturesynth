@@ -45,6 +45,9 @@ export function SiteChrome({
             })}
           </ul>
         </nav>
+        <a className="header-sign-in" href="/api/auth/google/start?next=/account/" data-shipsite-google-login>
+          Sign in with Google
+        </a>
       </header>
       <div id="main">{children}</div>
       <footer className="site-footer">

@@ -64,11 +64,30 @@ async function sha256(value) {
 function googleReady(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
+const STRIPE_API = "https://api.stripe.com/v1";
+function stripeKey(env) {
+  return env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY;
+}
+function checkoutAttribution(searchParams) {
+  const plain = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
+  const out = {};
+  const ref = searchParams.get("sfr") || "";
+  const offer = searchParams.get("offer") || "";
+  const variant = searchParams.get("variant") || "";
+  const moment = searchParams.get("moment") || "";
+  if (/^[a-f0-9]{16}$/i.test(ref)) out.shipsite_ref = ref;
+  if (plain.test(offer)) out.shipsite_offer = offer;
+  if (plain.test(variant)) out.shipsite_variant = variant;
+  if (["wait", "export", "limit", "result"].includes(moment)) out.shipsite_moment = moment;
+  return out;
+}
 function paymentReady(env) {
-  return Boolean((env.PAYMENT_TEST_MERCHANT_ID || env.PAYMENT_MERCHANT_ID) && (env.PAYMENT_TEST_PRIVATE_KEY || env.PAYMENT_PRIVATE_KEY));
+  const key = stripeKey(env);
+  return Boolean(key && (env.SHIPSITE_ENVIRONMENT === "production" ? key.startsWith("sk_live_") || key.startsWith("rk_live_") : key.startsWith("sk_test_") || key.startsWith("rk_test_")));
 }
 function liveMode(env) {
-  return env.SHIPSITE_ENVIRONMENT === "production" && Boolean(env.PAYMENT_MERCHANT_ID && env.PAYMENT_PRIVATE_KEY);
+  const key = stripeKey(env) || "";
+  return key.startsWith("sk_live_") || key.startsWith("rk_live_");
 }
 function originOf(request) {
   return new URL(request.url).origin;
@@ -155,41 +174,98 @@ async function recordEvent(env, name, path, props) {
   await run().catch(() => {});
 }
 
-async function waffo(env, path, body) {
-  const merchantId = liveMode(env) ? env.PAYMENT_MERCHANT_ID : (env.PAYMENT_TEST_MERCHANT_ID || env.PAYMENT_MERCHANT_ID);
-  const pem = liveMode(env) ? env.PAYMENT_PRIVATE_KEY : (env.PAYMENT_TEST_PRIVATE_KEY || env.PAYMENT_PRIVATE_KEY);
-  if (!merchantId || !pem) throw Object.assign(new Error("api_key_missing"), { status: 503 });
-  const nonce = token(16);
-  const timestamp = String(Math.floor(Date.now() / 1000));
-  const payload = JSON.stringify(body);
-  const signing = `body-sha256=${b64url(await crypto.subtle.digest("SHA-256", encoder.encode(payload)))}\nmerchant-id=${merchantId}\nnonce=${nonce}\ntimestamp=${timestamp}`;
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    b64(pem.replace(/\\n/g, "\n").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s+/g, "")),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = b64url(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, encoder.encode(signing)));
-  const response = await fetch(`${liveMode(env) ? "https://api.waffo.com" : "https://api-sandbox.waffo.com"}${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "merchant-id": merchantId, timestamp, nonce, signature },
-    body: payload,
+function formBody(fields) {
+  const body = new URLSearchParams();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined || value === null) continue;
+    body.set(key, String(value));
+  }
+  return body;
+}
+async function stripe(env, path, fields, method = "POST") {
+  const key = stripeKey(env);
+  if (!key) throw Object.assign(new Error("api_key_missing"), { status: 503 });
+  const response = await fetch(`${STRIPE_API}${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${key}`,
+      ...(method === "GET" ? {} : { "content-type": "application/x-www-form-urlencoded" }),
+    },
+    body: method === "GET" ? undefined : formBody(fields || {}),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result?.error?.message || result?.message || "payment_provider_error");
-  return result?.data || result;
+  if (!response.ok) throw new Error(result?.error?.message || "payment_provider_error");
+  return result;
+}
+async function stripeGet(env, path) {
+  return stripe(env, path, null, "GET");
+}
+async function ensureStripeCustomer(env, email) {
+  const listed = await stripeGet(env, `/customers?email=${encodeURIComponent(email)}&limit=1`);
+  if (listed.data?.[0]?.id) return listed.data[0].id;
+  const created = await stripe(env, "/customers", { email, "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "" });
+  return created.id;
+}
+async function firstTimeBuyer(env, email) {
+  const customer = await ensureStripeCustomer(env, email);
+  const subs = await stripeGet(env, `/subscriptions?customer=${encodeURIComponent(customer)}&status=all&limit=1`);
+  if (subs.data?.length) return false;
+  const invoices = await stripeGet(env, `/invoices?customer=${encodeURIComponent(customer)}&limit=1`);
+  return !(invoices.data || []).some((invoice) => invoice.paid || invoice.amount_paid > 0);
+}
+async function ensureStripePrice(env, plan) {
+  const tier = TIERS[plan];
+  const project = env.SHIPSITE_PROJECT_ID;
+  const query = new URLSearchParams({
+    active: "true",
+    limit: "100",
+    "metadata[shipsite_project_id]": project,
+    "metadata[shipsite_tier_id]": plan,
+  });
+  const listed = await stripeGet(env, `/prices?${query}`);
+  const existing = (listed.data || []).find((price) => Number(price.unit_amount) === tier.cents && price.recurring?.interval === tier.interval && price.currency === "usd");
+  if (existing) return existing.id;
+  const productQuery = new URLSearchParams({ active: "true", limit: "100" });
+  const products = await stripeGet(env, `/products?${productQuery}`);
+  let product = (products.data || []).find((item) => item.metadata?.shipsite_project_id === project && item.metadata?.shipsite_tier_id === plan);
+  if (!product) {
+    product = await stripe(env, "/products", {
+      name: `Gesturesynth ${tier.name}`,
+      "metadata[shipsite_project_id]": project,
+      "metadata[shipsite_tier_id]": plan,
+    });
+  }
+  const price = await stripe(env, "/prices", {
+    product: product.id,
+    unit_amount: tier.cents,
+    currency: "usd",
+    "recurring[interval]": tier.interval,
+    "metadata[shipsite_project_id]": project,
+    "metadata[shipsite_tier_id]": plan,
+  });
+  return price.id;
 }
 
-const WAFFO_PUBLIC_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqNk2K2yKsg5PYWCDghH5AT+Q8G2pr74fJ6zzxebTdVR4uGYmOBCNkkwh9Kkbndz/r63AFPh4jzdIL4cxWcdTmravcUPndOsAXwOsTWUXEIf8hMaRbT0hzASXvIM2PhUks3Pgf6RdtBOQSXJtaOk/0x/tq9DWYqbC/PdZ/z0OXFurWrNj3kYzuVzexqHpz7gRfUwf5S9mDYaepkFehuw4V2SLnM8JKYGeqd6Tsd5B3y7iZXpQ/b3wfrjTu4Qs8tG6vjEu2qbTc6bKCVPydJtggvPhYcbwE0J5wmd6cCbrV1d85p1nHQ0lY8R93xXJmrBf0ND9frNmV2KakF/RKXycgI6fjJB0tXQIDAQAB";
-async function verifyWebhook(raw, request) {
-  const header = request.headers.get("x-waffo-signature") || "";
+
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i += 1) out[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+async function verifyWebhook(raw, request, env) {
+  const header = request.headers.get("stripe-signature") || "";
   const timestamp = header.match(/t=([^,]+)/)?.[1];
-  const signature = header.match(/v1=([^,]+)/)?.[1];
-  if (!timestamp || !signature) return null;
-  const key = await crypto.subtle.importKey("spki", b64(WAFFO_PUBLIC_KEY), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64(signature), encoder.encode(`${timestamp}.${raw}`)).catch(() => false);
-  if (!valid) return null;
+  const signatures = [...header.matchAll(/v1=([^,]+)/g)].map((match) => match[1]);
+  const secret = env.PAYMENT_WEBHOOK_SECRET;
+  if (!timestamp || !signatures.length || !secret) return null;
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signed = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${raw}`)));
+  const expected = [...signed].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const match = signatures.some((signature) => {
+    try { return crypto.subtle.timingSafeEqual(hexToBytes(expected), hexToBytes(signature)); }
+    catch { return false; }
+  });
+  if (!match || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return null;
   const event = JSON.parse(raw);
   return event?.id && event?.type ? event : null;
 }
@@ -201,8 +277,8 @@ export async function handleApi(request, env) {
   if (method === "OPTIONS") return new Response(null, { status: 204, headers: { allow: "GET, POST, OPTIONS" } });
   if (!env.DB && path !== "/api/auth/config" && path !== "/api/_site/integrations/payments" && path !== "/api/auth/google/start") return json({ error: "database_unavailable" }, 503);
 
-  if (path === "/api/auth/config" && method === "GET") return json({ sign_in_ready: false });
-  if (path === "/api/_site/integrations/payments" && method === "GET") return json({ configured: paymentReady(env), provider: "waffo", mode: liveMode(env) ? "live" : "test" });
+  if (path === "/api/auth/config" && method === "GET") return json({ sign_in_ready: googleReady(env), provider: "google" });
+  if (path === "/api/_site/integrations/payments" && method === "GET") return json({ configured: paymentReady(env), provider: "stripe", mode: liveMode(env) ? "live" : "test" });
   if (path === "/api/_site/integrations/auth" && method === "GET") return json({ provider: "google", configured: googleReady(env), client_id: env.GOOGLE_CLIENT_ID || null });
 
   if ((path === "/api/_site/contact" || path === "/api/contact") && method === "POST") {
@@ -315,6 +391,24 @@ export async function handleApi(request, env) {
     return json(account ? { signed_in: true, user: { email: account.email }, ...planView(order, env) } : { signed_in: false, user: null, ...planView(null, env) });
   }
 
+  if (path === "/api/pay/status" && method === "GET") {
+    const key = stripeKey(env) || "";
+    const products = {};
+    if (paymentReady(env)) {
+      for (const id of Object.keys(TIERS)) {
+        products[id] = await ensureStripePrice(env, id).catch(() => null);
+      }
+    } else {
+      for (const id of Object.keys(TIERS)) products[id] = null;
+    }
+    return json({
+      keysBound: paymentReady(env),
+      mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+      project: env.SHIPSITE_PROJECT_ID || null,
+      products,
+    });
+  }
+
   if (path === "/api/pay/plan" && method === "GET") {
     if (searchParams.get("session_id")) {
       const order = await env.DB.prepare("SELECT tier,state FROM orders WHERE provider_order_id=?").bind(searchParams.get("session_id")).first();
@@ -327,7 +421,7 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/export/authorize" && method === "POST") {
-    if (!paymentReady(env)) return json({ error: "waffo_not_connected", message: "Waffo checkout is not connected yet." }, 503);
+    if (!paymentReady(env)) return json({ error: "api_key_missing", message: "Checkout is not connected yet." }, 503);
     if (!googleReady(env)) return json({ error: "sign_in_required", message: "Google sign-in is not connected yet." }, 401);
     const gate = await requireAccount(request, env, "/");
     if (gate.response) return gate.response;
@@ -364,42 +458,88 @@ export async function handleApi(request, env) {
     if (!paymentReady(env)) return wantsHtml(request) ? redirect(`${originOf(request)}/pricing/?checkout=not_connected`) : json({ error: "api_key_missing", message: "Checkout is not connected yet." }, 503);
     const account = gate.account;
     await recordEvent(env, "checkout_started", "/pricing/", { plan });
-    const created = await waffo(env, "/v1/checkout/sessions", {
-      amount: TIERS[plan].cents,
-      currency: "USD",
-      interval: TIERS[plan].interval,
+    const priceId = await ensureStripePrice(env, plan).catch((error) => error);
+    if (priceId instanceof Error) return json({ error: "checkout_failed", message: priceId.message || "Checkout failed" }, 502);
+    const session = {
+      mode: "subscription",
       customer_email: account.email,
       client_reference_id: (await accountFor(env, account.email))?.id || account.email,
-      success_url: `${originOf(request)}/account/?checkout=success`,
+      customer: await ensureStripeCustomer(env, account.email),
+      success_url: `${originOf(request)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request)}/pricing/?checkout=cancelled`,
-      metadata: { shipsite_project_id: env.SHIPSITE_PROJECT_ID || "", shipsite_tier_id: plan },
-    }).catch((error) => error);
-    if (created instanceof Error || !created.checkout_url && !created.url) return json({ error: "checkout_failed", message: created.message || "Checkout failed" }, 502);
-    const checkoutUrl = created.checkout_url || created.url;
+      "line_items[0][price]": priceId,
+      "line_items[0][quantity]": "1",
+      "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+      "metadata[shipsite_tier_id]": plan,
+      "metadata[shipsite_plan]": plan,
+      "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+      "subscription_data[metadata][shipsite_tier_id]": plan,
+      "subscription_data[metadata][shipsite_plan]": plan,
+    };
+    if (plan === "studio" && await firstTimeBuyer(env, account.email)) {
+      session["subscription_data[trial_period_days]"] = "7";
+    }
+    for (const [key, value] of Object.entries(checkoutAttribution(searchParams))) {
+      session[`metadata[${key}]`] = value;
+      session[`subscription_data[metadata][${key}]`] = value;
+    }
+    const created = await stripe(env, "/checkout/sessions", session).catch((error) => error);
+    if (created instanceof Error || !created.url) return json({ error: "checkout_failed", message: created.message || "Checkout failed" }, 502);
+    const checkoutUrl = created.url;
     return wantsHtml(request) ? redirect(checkoutUrl) : json({ checkout_url: checkoutUrl });
+  }
+
+  if (path === "/api/pay/return" && method === "GET") {
+    const sessionId = searchParams.get("session_id") || "";
+    if (!paymentReady(env) || !sessionId.startsWith("cs_")) return redirect(`${originOf(request)}/account/?checkout=success`);
+    const session = await stripeGet(env, `/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=subscription`).catch(() => null);
+    const email = String(session?.customer_details?.email || session?.customer_email || "").toLowerCase();
+    const tier = session?.metadata?.shipsite_tier_id || session?.metadata?.shipsite_plan || "";
+    if (session && email && TIERS[tier] && (session.status === "complete" || session.payment_status === "paid" || session.payment_status === "no_payment_required")) {
+      const now = Math.floor(Date.now() / 1000);
+      let account = await accountFor(env, email);
+      if (!account) {
+        const id = token(16);
+        await env.DB.prepare("INSERT INTO accounts (id,email,created_at,updated_at) VALUES (?,?,?,?)").bind(id, email, now, now).run();
+        account = { id };
+      }
+      const customer = typeof session.customer === "string" ? session.customer : session.customer?.id || null;
+      const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id || null;
+      const periodEnd = Number(session.subscription?.current_period_end || 0);
+      const amountCents = Number(session.amount_total ?? TIERS[tier].cents);
+      await env.DB.prepare("INSERT OR IGNORE INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(token(16), account.id, email, tier, "active", "stripe", customer || subscription || session.id, session.id, amountCents, now, now, periodEnd || null, 0).run();
+      await recordEvent(env, "purchase", "/account/", { tier, plan: tier, amount_usd: amountCents / 100 });
+    }
+    return redirect(`${originOf(request)}/account/?checkout=success`);
   }
 
   if (path === "/api/pay/portal" && method === "GET") {
     const gate = await requireAccount(request, env, "/api/pay/portal");
     if (gate.response) return gate.response;
-    const order = await currentOrder(env, gate.account.email);
-    if (!order?.provider_order_id || !paymentReady(env)) return wantsHtml(request) ? redirect(`${originOf(request)}/account/?portal=unavailable`) : json({ error: "no_subscription" }, 404);
-    const issued = await waffo(env, "/v1/customer-portal/sessions", { order_id: order.provider_order_id, return_url: `${originOf(request)}/account/` }).catch((error) => error);
+    if (!paymentReady(env)) return wantsHtml(request) ? redirect(`${originOf(request)}/account/?portal=unavailable`) : json({ error: "no_subscription" }, 404);
+    const customer = await ensureStripeCustomer(env, gate.account.email);
+    const issued = await stripe(env, "/billing_portal/sessions", { customer, return_url: `${originOf(request)}/account/` }).catch((error) => error);
     if (issued instanceof Error || !issued.url) return json({ error: "portal_unavailable" }, 502);
     return wantsHtml(request) ? redirect(issued.url) : json({ url: issued.url });
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {
     const raw = await request.text();
-    const event = await verifyWebhook(raw, request).catch(() => null);
+    const event = await verifyWebhook(raw, request, env).catch(() => null);
     if (!event) return json({ error: "invalid_signature" }, 400);
     const inserted = await env.DB.prepare("INSERT OR IGNORE INTO events (id,provider,event_type,created_at) VALUES (?,?,?,?)")
-      .bind(event.id, "waffo", event.type, Math.floor(Date.now() / 1000)).run();
+      .bind(event.id, "stripe", event.type, Math.floor(Date.now() / 1000)).run();
     if (!inserted.meta?.changes) return json({ ok: true, duplicate: true });
-    const data = event.data || {};
-    const email = String(data.customer?.email || data.customer_email || "").toLowerCase();
-    const tier = data.metadata?.shipsite_tier_id || "studio";
-    if (email && TIERS[tier]) {
+    const object = event.data?.object || {};
+    const email = String(object.customer_details?.email || object.customer_email || object.receipt_email || "").toLowerCase();
+    const meta = object.metadata || object.subscription_details?.metadata || object.lines?.data?.[0]?.metadata || {};
+    const tier = meta.shipsite_tier_id || meta.shipsite_plan || "studio";
+    const paidTypes = new Set(["checkout.session.completed", "invoice.paid", "customer.subscription.created", "customer.subscription.updated"]);
+    const refunded = event.type === "charge.refunded";
+    const cancelled = event.type === "customer.subscription.deleted";
+    const active = paidTypes.has(event.type) && !refunded && !cancelled && object.status !== "canceled";
+    if (email && TIERS[tier] && (active || refunded || cancelled)) {
       let account = await accountFor(env, email);
       const now = Math.floor(Date.now() / 1000);
       if (!account) {
@@ -407,14 +547,14 @@ export async function handleApi(request, env) {
         await env.DB.prepare("INSERT INTO accounts (id,email,created_at,updated_at) VALUES (?,?,?,?)").bind(id, email, now, now).run();
         account = { id };
       }
-      const refunded = /refund|expire/i.test(event.type);
-      const cancelled = /cancel/i.test(event.type);
-      const active = /paid|complete|active|renew/i.test(event.type) && !refunded && !cancelled;
-      const period = tier === "studio-annual" ? 365 * 86400 : 30 * 86400;
+      const customer = typeof object.customer === "string" ? object.customer : object.customer?.id || null;
+      const orderRef = customer && String(customer).startsWith("cus_") ? customer : object.subscription || customer || object.id;
+      const periodEnd = Number(object.current_period_end || object.lines?.data?.[0]?.period?.end || 0);
+      const amountCents = Number(object.amount_total ?? object.amount_paid ?? object.amount_refunded ?? TIERS[tier].cents);
       await env.DB.prepare("INSERT INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(token(16), account.id, email, tier, refunded ? "refunded" : cancelled ? "cancelled" : active ? "active" : "pending", "waffo", data.id || data.uuid || null, event.id, TIERS[tier].cents, now, now, active ? now + period : null, cancelled ? 1 : 0).run();
-      if (active) await recordEvent(env, "purchase", "/account/", { plan: tier, amount_usd: TIERS[tier].cents / 100 });
-      if (refunded) await recordEvent(env, "refund", "/account/", { plan: tier, amount_usd: TIERS[tier].cents / 100 });
+        .bind(token(16), account.id, email, tier, refunded ? "refunded" : cancelled ? "cancelled" : "active", "stripe", orderRef, event.id, amountCents, now, now, periodEnd || null, object.cancel_at_period_end ? 1 : 0).run();
+      if (active) await recordEvent(env, "purchase", "/account/", { tier, plan: tier, amount_usd: amountCents / 100 });
+      if (refunded) await recordEvent(env, "refund", "/account/", { tier, plan: tier, amount_usd: amountCents / 100 });
     }
     return json({ ok: true });
   }

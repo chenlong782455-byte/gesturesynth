@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-fb1d13a7-a15-gesturesynth.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_fb1d13a7-a15"
 
 [env.preview]
 name = "shipsite-site-prj-fb1d13a7-a15-gesturesynth-preview"
@@ -41,6 +42,7 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-fb1d13a7-a15-gesturesynth.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_fb1d13a7-a15"
 
 [[env.preview.d1_databases]]
 binding = "DB"
@@ -64,8 +66,9 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-fb1d13a7-a15-gesturesynth.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://handchordplay.app"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_fb1d13a7-a15"
 
 [[env.production.d1_databases]]
 binding = "DB"

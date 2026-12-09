@@ -9,10 +9,11 @@ const PLANS: ReadonlyArray<{
   price: string;
   period: string;
   note: string;
+  cta: string;
   recommended?: boolean;
 }> = [
-  { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making." },
-  { id: "studio-annual", name: "Studio Annual", price: "$90", period: "/ year", note: "Two months free compared with paying monthly.", recommended: true },
+  { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making.", cta: "Get Studio" },
+  { id: "studio-annual", name: "Studio Annual", price: "$90", period: "/ year", note: "Two months free compared with paying monthly.", cta: "Get Studio annual", recommended: true },
 ];
 
 export function PricingPage({ content, config }: NativePageProps) {
@@ -27,11 +28,20 @@ export function PricingPage({ content, config }: NativePageProps) {
               <h3>{plan.name}</h3>
               <p className="price"><span>{plan.price}</span> {plan.period}</p>
               <p>{plan.note}</p>
-              <p className="plan-soon">Coming soon</p>
+              <p>
+                <a
+                  className="primary"
+                  href={`/api/pay/checkout?plan=${plan.id}`}
+                  data-shipsite-checkout
+                  data-product={plan.id}
+                >
+                  {plan.cta}
+                </a>
+              </p>
             </article>
           ))}
         </div>
-        <p>Paid plans are not on sale yet. Play free now, with no account.</p>
+        <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
       </section>
       {(content.sections ?? []).map((section) => (
         <section id={section.id} key={section.id}>

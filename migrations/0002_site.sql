@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS shipsite_contact_messages (
 );
 CREATE TABLE IF NOT EXISTS events (
   id TEXT PRIMARY KEY,
-  provider TEXT NOT NULL DEFAULT 'waffo',
+  provider TEXT NOT NULL DEFAULT 'stripe',
   event_type TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );

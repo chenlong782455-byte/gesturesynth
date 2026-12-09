@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS orders (
   user_email TEXT NOT NULL,
   tier TEXT NOT NULL CHECK (tier IN ('studio', 'studio-annual')),
   state TEXT NOT NULL CHECK (state IN ('pending', 'active', 'cancelled', 'refunded', 'expired')),
-  provider TEXT NOT NULL DEFAULT 'waffo',
+  provider TEXT NOT NULL DEFAULT 'stripe',
   provider_order_id TEXT,
   provider_event_id TEXT,
   amount_usd INTEGER NOT NULL DEFAULT 0,

@@ -882,9 +882,9 @@
       "Record and replay the instrument audio from a live performance and download it as a local audio file, with eligible subscribers able to export lossless audio and editable MIDI note events."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1051,17 +1051,10 @@
   "footerNote": "Gesturesynth is an independent browser instrument, not Eric Wei's Gesture Synth. Camera video stays on this device.",
   "contactEmail": "hello@handchordplay.app",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in",
-      "live_payment_keys"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-KKHBMGXJRZ",
     "clarity": "zpojhuxhai",
+    "cloudflare": "e52e2771c5e44ae19a963692a893f37c",
     "gtm": "GTM-5WGZWNTN",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",

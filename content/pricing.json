@@ -22,7 +22,7 @@
         },
         {
           "title": "Studio",
-          "body": "Planned intro for new customers: the first 7 days free, then $9/mo once billing opens. Recommended for short projects."
+          "body": "First 7 days free for new customers, then $9/mo. Recommended for short projects."
         },
         {
           "title": "Studio",
@@ -67,17 +67,17 @@
     {
       "id": "checkout",
       "title": "Before you pay",
-      "body": "When billing opens, checkout shows the amount due and the renewal date before you pay."
+      "body": "Checkout shows the amount due and the renewal date before you pay. Cancel anytime before the renewal date."
     }
   ],
   "faq": [
     {
       "question": "When does a subscription renew?",
-      "answer": "Once billing opens, a subscription renews at the end of the selected billing period unless you cancel renewal."
+      "answer": "A subscription renews at the end of the selected billing period unless you cancel renewal."
     },
     {
       "question": "Where do I cancel?",
-      "answer": "Subscription management opens when billing launches."
+      "answer": "Cancel anytime from the account page before the renewal date. Stripe manages the subscription."
     },
     {
       "question": "How do I ask for a refund?",
@@ -94,7 +94,7 @@
         "name": "When does a subscription renew?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Once billing opens, a subscription renews at the end of the selected billing period unless you cancel renewal."
+          "text": "A subscription renews at the end of the selected billing period unless you cancel renewal."
         }
       },
       {
@@ -102,7 +102,7 @@
         "name": "Where do I cancel?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Subscription management opens when billing launches."
+          "text": "Cancel anytime from the account page before the renewal date. Stripe manages the subscription."
         }
       },
       {
