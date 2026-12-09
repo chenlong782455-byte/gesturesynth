@@ -1,0 +1,29 @@
+{
+  "title": "Gesturesynth Contact",
+  "description": "Write to the owner about playback, recording, billing, or privacy.",
+  "h1": "Contact",
+  "heroText": "Use the form below to write to the owner. Include a reply email so the owner can follow up.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "instrument-help",
+      "title": "Instrument help",
+      "body": "For a problem with keyboard play or browser audio, include your device, browser, what you played, and what you expected to hear. For a feature request, describe what you want to make."
+    },
+    {
+      "id": "billing-and-privacy",
+      "title": "Billing and privacy",
+      "body": "For a charge, include your purchase reference but not your card details. For a deletion request, say what you want removed after reading the policy.\n\n[Privacy policy](/privacy/)"
+    },
+    {
+      "id": "scope",
+      "title": "What this form covers",
+      "body": "Use this form for this instrument, not for help with other music apps.\n\n[Browser instrument](/)"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact"
+  }
+}

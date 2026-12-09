@@ -1,0 +1,207 @@
+{
+  "title": "Gesturesynth: play chords and melodies free",
+  "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+  "h1": "Gesturesynth: play chords and melodies",
+  "heroText": "Gesturesynth is a free browser instrument for people who want a short tune on a break. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. This is an independent site, not Eric Wei's Gesture Synth.",
+  "ctas": [
+    {
+      "label": "Play a chord now",
+      "href": "/#instrument",
+      "primary": true
+    },
+    {
+      "label": "How the instrument works",
+      "href": "/about/",
+      "primary": false
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does Gesturesynth need a microphone?",
+      "answer": "No. The page never asks for a microphone. Sound comes from the instrument in the browser. Recording captures that instrument output, not your room."
+    },
+    {
+      "question": "Can I play on a phone?",
+      "answer": "Touch works on a phone screen, and a phone camera can be used once you allow video. How steady hand tracking feels on a given phone is something you hear in the session, not a spec this page guarantees."
+    },
+    {
+      "question": "Where do I cancel or manage a subscription?",
+      "answer": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund on the refund page. For a wrong note, use the contact form and include the note or chord you expected."
+    },
+    {
+      "question": "What if a key press makes no sound?",
+      "answer": "Raise the device volume and, on a phone, turn silent mode off. The instrument makes its sound in the browser, so a muted device stays quiet even when the page is working."
+    }
+  ],
+  "sections": [
+    {
+      "id": "first-chords",
+      "title": "Keys and touch",
+      "body": "The first sound does not wait on a camera. Keys and touch already place chords and notes, so a denied or missing camera still leaves a playable instrument.",
+      "steps": [
+        {
+          "title": "Wake the sound",
+          "body": "A key press or a screen touch starts the instrument in this browser. The first chord is yours before any permission dialog."
+        },
+        {
+          "title": "Hold a chord",
+          "body": "Stay with the chord that is sounding. Choose another key or touch and a new chord takes its place."
+        },
+        {
+          "title": "Add notes",
+          "body": "Play single notes over the chord you are holding. The note sounds only while that key or touch is held."
+        },
+        {
+          "title": "Save the take",
+          "body": "Record the instrument, then download that take as an audio file on this device."
+        }
+      ]
+    },
+    {
+      "id": "gesture-controls",
+      "title": "Two hands, two jobs",
+      "body": "Hand gestures give the chord to one hand and the notes to the other. Switching among keys, touch, and hands does not reset the music.",
+      "items": [
+        {
+          "title": "Chord hand",
+          "body": "That hand chooses which chord is sounding while the other hand plays."
+        },
+        {
+          "title": "Note hand",
+          "body": "Notes follow the second hand and end when that hand drops the gesture."
+        },
+        {
+          "title": "Lost hand",
+          "body": "Cover a hand, or step out of frame, and that hand's sound stops. It does not keep ringing on a guess."
+        },
+        {
+          "title": "One hand first",
+          "body": "The chord can sound from one hand before the note hand plays."
+        }
+      ]
+    },
+    {
+      "id": "camera-and-sound",
+      "title": "Camera stays on device",
+      "body": "Camera video is optional, and it never leaves this browser. Hand tracking reads landmarks in memory for the current gesture, then the track closes when you leave camera mode.",
+      "items": [
+        {
+          "title": "You choose the camera",
+          "body": "Video is requested only after you pick camera play. Browsers ask only on a [secure page](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). What the site keeps is on the [privacy page](/privacy/)."
+        },
+        {
+          "title": "Low light and cover",
+          "body": "[Hand landmark tracking](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) is less accurate in low light, blur, or when a hand covers the other. Wait for a clearer view before you trust the chord."
+        },
+        {
+          "title": "Two-minute take",
+          "body": "Each free recording runs up to 2 minutes of instrument audio. A take you do not download is discarded when you exit."
+        },
+        {
+          "title": "Studio export",
+          "body": "A free take downloads as compressed browser audio. Studio export adds lossless audio and editable MIDI note events for a workstation. Prices and the new-customer trial are on [Pricing](/pricing/)."
+        }
+      ]
+    },
+    {
+      "id": "play-again",
+      "title": "Play it now",
+      "body": "The instrument is on this page. Start with a chord.",
+      "steps": [
+        {
+          "title": "Start",
+          "body": "Play a chord now"
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://site.example/#webpage",
+        "url": "https://site.example/",
+        "name": "Gesturesynth: play chords and melodies free",
+        "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+        "isPartOf": {
+          "@id": "https://site.example/#website"
+        },
+        "about": {
+          "@id": "https://site.example/#app"
+        },
+        "publisher": {
+          "@id": "https://site.example/#org"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://site.example/#website",
+        "name": "Gesturesynth",
+        "url": "https://site.example/",
+        "publisher": {
+          "@id": "https://site.example/#org"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#org",
+        "name": "Gesturesynth",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/#app",
+        "name": "Gesturesynth",
+        "applicationCategory": "MusicApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "A browser instrument that turns keyboard presses, screen touches, or two hands on a webcam into chords and melody notes, and records the instrument audio locally.",
+        "publisher": {
+          "@id": "https://site.example/#org"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Gesturesynth need a microphone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The page never asks for a microphone. Sound comes from the instrument in the browser. Recording captures that instrument output, not your room."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Touch works on a phone screen, and a phone camera can be used once you allow video. How steady hand tracking feels on a given phone is something you hear in the session, not a spec this page guarantees."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do I cancel or manage a subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund on the refund page. For a wrong note, use the contact form and include the note or chord you expected."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if a key press makes no sound?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Raise the device volume and, on a phone, turn silent mode off. The instrument makes its sound in the browser, so a muted device stays quiet even when the page is working."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

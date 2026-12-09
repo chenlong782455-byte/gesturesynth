@@ -1,0 +1,118 @@
+{
+  "title": "Gesturesynth Pricing",
+  "description": "Gesturesynth pricing for casual players and musicians who want to take their performances into an editor.",
+  "h1": "Gesturesynth pricing",
+  "heroText": "Gesturesynth pricing is for players trying out the instrument and musicians preparing takes for an edit.",
+  "ctas": [
+    {
+      "label": "Play free",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "choose-a-plan",
+      "title": "Choose a plan",
+      "body": "Studio includes up to 300 seconds per take at 48000 Hz and 16-bit with either billing period.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. Play chords and melodies, replay a take, and download a local audio file."
+        },
+        {
+          "title": "Studio",
+          "body": "First 7 days free for new customers, then $9/mo. Recommended for short projects."
+        },
+        {
+          "title": "Studio",
+          "body": "$7.50/mo equivalent · save 17% · billed $90 yearly. For regular recording throughout the year."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Export options",
+      "body": "Choose by what you need to export after recording. Studio exports add lossless WAV audio and editable MIDI note events; a Free take downloads as compressed webm audio.",
+      "table": {
+        "caption": "Free and Studio exports",
+        "columns": [
+          "Export",
+          "Free",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Lossless audio",
+              "—",
+              "Included"
+            ],
+            "recordKey": "lossless-audio",
+            "observedAt": "2026-12-01T12:33:16.634Z"
+          },
+          {
+            "cells": [
+              "Editable MIDI note events",
+              "—",
+              "Included"
+            ],
+            "recordKey": "editable-midi-note-events",
+            "observedAt": "2026-12-01T12:33:16.634Z"
+          }
+        ],
+        "lastCheckedAt": "2026-12-01T12:33:16.634Z"
+      }
+    },
+    {
+      "id": "checkout",
+      "title": "Before you pay",
+      "body": "Checkout shows the amount due and the renewal date before you pay. Cancel or change the card on this page with Manage or cancel subscription, or use Manage subscription in the footer. Both open the billing portal. The plan stays active until the end of the period already paid."
+    }
+  ],
+  "faq": [
+    {
+      "question": "When does a subscription renew?",
+      "answer": "A subscription renews at the end of the selected billing period unless you cancel renewal."
+    },
+    {
+      "question": "Where do I cancel?",
+      "answer": "On this pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. Both open the billing portal. The plan stays active until the end of the period already paid."
+    },
+    {
+      "question": "How do I ask for a refund?",
+      "answer": "Follow the steps on the [refunds page](/refund/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "name": "Gesturesynth pricing",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When does a subscription renew?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A subscription renews at the end of the selected billing period unless you cancel renewal."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where do I cancel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. Both open the billing portal. The plan stays active until the end of the period already paid."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I ask for a refund?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Follow the steps on the refunds page."
+        }
+      }
+    ]
+  }
+}
