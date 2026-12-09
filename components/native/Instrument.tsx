@@ -151,6 +151,13 @@ function download(blob: Blob, name: string): boolean {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  if (blob.size > 0) {
+    const format = name.endsWith(".mid") ? "midi" : name.endsWith(".webm") ? "webm" : "audio";
+    (window as Window & { shipsiteRecord?: (name: string, props?: Record<string, string>) => void }).shipsiteRecord?.(
+      "export",
+      { tool_id: "take-export", format, where: "instrument" },
+    );
+  }
   return blob.size > 0;
 }
 
@@ -554,10 +561,16 @@ export function Instrument() {
     metric("task_complete", "gesturesynth-instrument");
   };
   notePlaySoundingRef.current = notePlaySounding;
-  const noteExportSaved = () => metric("export", "take-export");
+  const exportNoted = useRef(false);
+  const noteExportSaved = () => {
+    if (exportNoted.current) return;
+    exportNoted.current = true;
+    metric("export", "take-export");
+  };
   const saveFreeTake = (blob: Blob) => {
     try {
-      if (download(blob, fileName(blob))) noteExportSaved();
+      download(blob, fileName(blob));
+      if (blob.size > 0) noteExportSaved();
       setExportState("success");
       setExportReadout("Download audio · " + blob.type);
     }
@@ -762,7 +775,6 @@ export function Instrument() {
   // the save always runs inside this click's user gesture (WebKit drops
   // downloads scheduled from a promise continuation).
   const exportTake=()=>{
-    noteExportSaved();
     const blob=takeBlobRef.current;
     if(blob){saveFreeTake(blob);return;}
     if(retryNotes.current){
@@ -784,7 +796,8 @@ export function Instrument() {
     const blob=format==="wav"?wavBlob:midiBlob;if(!blob||!plan.studio)return;
     try{const request_id=crypto.randomUUID();const request=(grant?:string)=>fetch("/api/export/authorize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format,request_id,grant})});
       const issued=await request();if(!issued.ok)throw Error();const {grant}=await issued.json();if(!grant)throw Error();
-      const used=await request(grant);if(!used.ok || !(await used.json()).encode)throw Error();if(download(blob,"gesturesynth-take."+(format==="midi"?"mid":"wav")))noteExportSaved();
+      const used=await request(grant);if(!used.ok || !(await used.json()).encode)throw Error();download(blob,"gesturesynth-take."+(format==="midi"?"mid":"wav"));
+      if (blob.size > 0) noteExportSaved();
     }catch{setExportReadout("Studio authorization unavailable. Your local take is still ready.");}
   };
   const majors = WIDE_CHORDS.filter((c) => c.quality === "maj");
@@ -896,9 +909,9 @@ export function Instrument() {
       {takeUrl && takeBlob ? (
         <div className="take">
           <audio controls src={takeUrl} aria-label="Recorded take" />
-          <a className="btn" href={takeUrl} download={fileName(takeBlob)} onClick={() => { if (takeBlob && takeBlob.size > 0) noteExportSaved(); }}>Download audio</a>
-          {plan.studio && wavBlob && <button className="btn" onClick={()=>void studioDownload("wav")}>Download lossless WAV</button>}
-          {plan.studio && midiBlob && <button className="btn" onClick={()=>void studioDownload("midi")}>Download MIDI</button>}
+          <a className="btn" href={takeUrl} download={fileName(takeBlob)} onClick={() => noteExportSaved()}>Download audio</a>
+          {plan.studio && wavBlob && <button type="button" className="btn" data-action="download-wav" data-export-format="wav" onClick={()=>void studioDownload("wav")}>Download lossless WAV</button>}
+          {plan.studio && midiBlob && <button type="button" className="btn" data-action="download-midi" data-export-format="midi" onClick={()=>void studioDownload("midi")}>Download MIDI</button>}
         </div>
       ) : null}
       <p className="sr-only" aria-live="polite">

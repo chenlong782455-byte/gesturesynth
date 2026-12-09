@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-const FUNNEL = ["page_view", "tool_open", "task_start", "tool_job", "task_error"] as const;
+const FUNNEL = ["page_view", "tool_open", "task_start", "tool_job", "task_error", "export"] as const;
 
 /** First-party analytics helper. Ids stay in lib/site-config.json; this only posts events. */
 export function SiteEvents() {
@@ -30,8 +30,8 @@ export function SiteEvents() {
     }
     const events = (window as Window & { __shipsiteEvents?: unknown[] }).__shipsiteEvents ?? [];
     (window as Window & { __shipsiteEvents?: unknown[] }).__shipsiteEvents = events;
-    // runtimePrivacy.analytics is "aggregate": every event is an anonymous
-    // count. No sid, and nothing is kept in the browser to measure.
+    // analytics is "aggregate": counts only. Send no sid, and keep no visit id
+    // in sessionStorage, localStorage or a cookie.
     const record = (name: string, props: Record<string, unknown> = {}) => {
       events.push({ name, path: location.pathname, at: new Date().toISOString(), props });
       const body = JSON.stringify({ name, props, path: location.pathname });
@@ -55,8 +55,23 @@ export function SiteEvents() {
       if (!link) return;
       record("checkout", { plan: link.getAttribute("data-product") || "", where: "pricing" });
     };
+    // Capture phase, same as checkout: a download unloads or navigates before a
+    // button handler can post, so the export event has to leave with the click.
+    const onExport = (event: MouseEvent) => {
+      const node = event.target as Element | null;
+      const control = node?.closest?.(
+        "button[data-action='export-take'], a[download], button[data-action='download-wav'], button[data-action='download-midi']",
+      );
+      if (!control) return;
+      const format = control.getAttribute("data-export-format") || (control.hasAttribute("download") ? "audio" : "take");
+      record("export", { tool_id: "take-export", format, where: "instrument" });
+    };
     document.addEventListener("click", onCheckout, true);
-    return () => document.removeEventListener("click", onCheckout, true);
+    document.addEventListener("click", onExport, true);
+    return () => {
+      document.removeEventListener("click", onCheckout, true);
+      document.removeEventListener("click", onExport, true);
+    };
   }, []);
   return <span hidden data-shipsite-events={FUNNEL.join(" ")} />;
 }

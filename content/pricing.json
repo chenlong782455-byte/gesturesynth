@@ -14,7 +14,7 @@
     {
       "id": "choose-a-plan",
       "title": "Choose a plan",
-      "body": "Studio includes up to 300 seconds per take at 48000 Hz and 16-bit with either billing period.",
+      "body": "Studio includes up to 300 seconds per take at 48000 Hz and 16-bit with either billing period. A new customer starts with 7 free days; after that, monthly renews at $9 and yearly renews at $90.",
       "items": [
         {
           "title": "Free",
@@ -26,7 +26,7 @@
         },
         {
           "title": "Studio",
-          "body": "$7.50/mo equivalent · save 17% · billed $90 yearly. For regular recording throughout the year."
+          "body": "For regular recording throughout the year. The yearly card shows the monthly share and the annual total."
         }
       ]
     },
@@ -67,7 +67,7 @@
     {
       "id": "checkout",
       "title": "Before you pay",
-      "body": "Checkout shows the amount due and the renewal date before you pay. The plan stays active until the end of the period already paid."
+      "body": "Checkout shows the amount due and the renewal date before you pay. Confirm both on the provider page, then return here to play. The plan stays active until the end of the period already paid."
     }
   ],
   "faq": [
@@ -77,7 +77,7 @@
     },
     {
       "question": "Where do I cancel?",
-      "answer": "The plan stays active until the end of the period already paid."
+      "answer": "Use Manage or cancel subscription on this page. It opens the billing portal, where you can also change the card."
     },
     {
       "question": "How do I ask for a refund?",
@@ -102,7 +102,7 @@
         "name": "Where do I cancel?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The plan stays active until the end of the period already paid."
+          "text": "Use Manage or cancel subscription on this page. It opens the billing portal, where you can also change the card."
         }
       },
       {
