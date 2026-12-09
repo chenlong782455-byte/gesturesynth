@@ -324,13 +324,12 @@ export async function handleApi(request, env) {
     const environment = String(env.SHIPSITE_ENVIRONMENT || body.environment || "production");
     const props = body.props && typeof body.props === "object" ? body.props : {};
     props.environment = environment;
-    // Aggregate mode stores no visit id. A session-mode sid would be 16 hex.
-    const sid = "";
+    // analytics is "aggregate": a client sid is never stored.
     const nowIso = new Date().toISOString();
     try {
       await ensureEventsTable(env.DB);
       await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,occurred_at,sid,created_at) VALUES (?,?,?,?,?,?,?,?)")
-        .bind(`evt_${token(8)}`, name, String(body.path || url.pathname), JSON.stringify(props), environment, nowIso, sid, nowIso).run();
+        .bind(`evt_${token(8)}`, name, String(body.path || url.pathname), JSON.stringify(props), environment, nowIso, "", nowIso).run();
     } catch (err) {
       return json({ error: "event_store_failed", detail: String(err && err.message ? err.message : err).slice(0, 300) }, 500);
     }

@@ -13,7 +13,7 @@ const PLANS: ReadonlyArray<{
   recommended?: boolean;
 }> = [
   { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making.", cta: "Get Studio" },
-  { id: "studio-annual", name: "Studio Annual", price: "$7.50", period: "/mo", note: "Save 17% · billed $90 yearly", cta: "Get Studio annual", recommended: true },
+  { id: "studio-annual", name: "Studio Annual", price: "$7.50", period: "/mo", note: "save 17% · billed $90 yearly", cta: "Get Studio annual", recommended: true },
 ];
 
 export function PricingPage({ content, config }: NativePageProps) {
@@ -26,8 +26,11 @@ export function PricingPage({ content, config }: NativePageProps) {
           {PLANS.map((plan) => (
             <article className={plan.recommended ? "plan recommended" : "plan"} key={plan.id}>
               <h3>{plan.name}</h3>
-              <p className="price"><span>{plan.price}</span> {plan.period}</p>
-              <p>{plan.note}</p>
+              <p className="price">
+                <span>{plan.price}</span>{plan.period}
+                {plan.id === "studio-annual" ? <small className="price-aside">{plan.note}</small> : null}
+              </p>
+              {plan.id === "studio-annual" ? null : <p>{plan.note}</p>}
               <p>
                 <a
                   className="primary"
@@ -47,7 +50,7 @@ export function PricingPage({ content, config }: NativePageProps) {
             Manage or cancel subscription
           </a>
         </p>
-        <p>Cancel or change the card on the pricing page with Manage or cancel subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund from the refund page.</p>
+        <p>Ask for a refund from the refund page. A cancelled plan keeps Studio until the date already paid.</p>
       </section>
       {(content.sections ?? []).map((section) => (
         <section id={section.id} key={section.id}>
