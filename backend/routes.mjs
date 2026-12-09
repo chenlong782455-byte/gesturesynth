@@ -277,7 +277,7 @@ export async function handleApi(request, env) {
   if (method === "OPTIONS") return new Response(null, { status: 204, headers: { allow: "GET, POST, OPTIONS" } });
   if (!env.DB && path !== "/api/auth/config" && path !== "/api/_site/integrations/payments" && path !== "/api/auth/google/start") return json({ error: "database_unavailable" }, 503);
 
-  if (path === "/api/auth/config" && method === "GET") return json({ sign_in_ready: googleReady(env), provider: "google" });
+  if (path === "/api/auth/config" && method === "GET") return json({ sign_in_ready: googleReady(env) });
   if (path === "/api/_site/integrations/payments" && method === "GET") return json({ configured: paymentReady(env), provider: "stripe", mode: liveMode(env) ? "live" : "test" });
   if (path === "/api/_site/integrations/auth" && method === "GET") return json({ provider: "google", configured: googleReady(env), client_id: env.GOOGLE_CLIENT_ID || null });
 

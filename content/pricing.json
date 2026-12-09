@@ -67,7 +67,7 @@
     {
       "id": "checkout",
       "title": "Before you pay",
-      "body": "Checkout shows the amount due and the renewal date before you pay. Cancel anytime before the renewal date."
+      "body": "Checkout shows the amount due and the renewal date before you pay. Cancel or change the card on this page with Manage or cancel subscription, or use Manage subscription in the footer. Both open the billing portal. The plan stays active until the end of the period already paid."
     }
   ],
   "faq": [
@@ -77,7 +77,7 @@
     },
     {
       "question": "Where do I cancel?",
-      "answer": "Cancel anytime from the account page before the renewal date. Stripe manages the subscription."
+      "answer": "On this pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. Both open the billing portal. The plan stays active until the end of the period already paid."
     },
     {
       "question": "How do I ask for a refund?",
@@ -102,7 +102,7 @@
         "name": "Where do I cancel?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Cancel anytime from the account page before the renewal date. Stripe manages the subscription."
+          "text": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. Both open the billing portal. The plan stays active until the end of the period already paid."
         }
       },
       {

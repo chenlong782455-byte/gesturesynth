@@ -15,6 +15,24 @@
       "primary": false
     }
   ],
+  "faq": [
+    {
+      "question": "Does Gesturesynth need a microphone?",
+      "answer": "No. The page never asks for a microphone. Sound comes from the instrument in the browser. Recording captures that instrument output, not your room."
+    },
+    {
+      "question": "Can I play on a phone?",
+      "answer": "Touch works on a phone screen, and a phone camera can be used once you allow video. How steady hand tracking feels on a given phone is something you hear in the session, not a spec this page guarantees."
+    },
+    {
+      "question": "Where do I cancel or manage a subscription?",
+      "answer": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund on the refund page. For a wrong note, use the contact form and include the note or chord you expected."
+    },
+    {
+      "question": "What if a key press makes no sound?",
+      "answer": "Raise the device volume and, on a phone, turn silent mode off. The instrument makes its sound in the browser, so a muted device stays quiet even when the page is working."
+    }
+  ],
   "sections": [
     {
       "id": "first-chords",
@@ -97,24 +115,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "question": "Does Gesturesynth need a microphone?",
-      "answer": "No. The page never asks for a microphone. Sound comes from the instrument in the browser. Recording captures that instrument output, not your room."
-    },
-    {
-      "question": "Can I play on a phone?",
-      "answer": "Touch works on a phone screen, and a phone camera can be used once you allow video. How steady hand tracking feels on a given phone is something you hear in the session, not a spec this page guarantees."
-    },
-    {
-      "question": "Where do I ask about a wrong note or a billing question?",
-      "answer": "Use the message form on the [contact page](/contact/). For a wrong result, include the input you used and the note or chord you expected."
-    },
-    {
-      "question": "What if a key press makes no sound?",
-      "answer": "Raise the device volume and, on a phone, turn silent mode off. The instrument makes its sound in the browser, so a muted device stays quiet even when the page is working."
-    }
-  ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
@@ -186,10 +186,10 @@
           },
           {
             "@type": "Question",
-            "name": "Where do I ask about a wrong note or a billing question?",
+            "name": "Where do I cancel or manage a subscription?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use the message form on the contact page. For a wrong result, include the input you used and the note or chord you expected."
+              "text": "On the pricing page, use Manage or cancel subscription. The same control is in the footer as Manage subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund on the refund page. For a wrong note, use the contact form and include the note or chord you expected."
             }
           },
           {

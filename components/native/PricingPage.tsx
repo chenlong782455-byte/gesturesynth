@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LastChecked, Prose, RichText } from "./Copy";
+import { LastChecked, Prose, RichText, SectionBlocks } from "./Copy";
 import { PageShell } from "./PageShell";
 import type { NativePageProps } from "./types";
 
@@ -42,6 +42,12 @@ export function PricingPage({ content, config }: NativePageProps) {
           ))}
         </div>
         <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
+        <p>
+          <a className="secondary" href="/api/pay/portal" data-shipsite-billing-portal>
+            Manage or cancel subscription
+          </a>
+        </p>
+        <p>Cancel or change the card on the pricing page with Manage or cancel subscription. It opens the billing portal. The plan runs to the end of the paid period. Ask for a refund from the refund page.</p>
       </section>
       {(content.sections ?? []).map((section) => (
         <section id={section.id} key={section.id}>
@@ -76,6 +82,19 @@ export function PricingPage({ content, config }: NativePageProps) {
           ) : null}
         </section>
       ))}
+      {content.faq?.length ? (
+        <section id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Questions</h2>
+          <div className="faq-list">
+            {content.faq.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <SectionBlocks section={{ id: item.question, title: item.question, body: item.answer }} />
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <p><Link href="/">Play free now</Link></p>
     </PageShell>
   );
