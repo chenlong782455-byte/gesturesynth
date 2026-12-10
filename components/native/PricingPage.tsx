@@ -25,6 +25,9 @@ export function PricingPage({ content, config }: NativePageProps) {
   return (
     <PageShell config={config} content={content}>
       <LastChecked at="2026-12-01" />
+      <figure className="page-figure">
+        <img src="/images/pricing-listenback.png" alt="A musician in headphones listens back at a small synthesizer and a laptop at dusk." width={1184} height={864} />
+      </figure>
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title">Plans</h2>
         <div className="plan-grid">
@@ -36,10 +39,6 @@ export function PricingPage({ content, config }: NativePageProps) {
                 {plan.id === "studio-annual" ? <small className="price-aside">{plan.note}</small> : null}
               </p>
               {plan.id === "studio-annual" ? null : <p>{plan.note}</p>}
-              <p className="offer-terms" data-refund-cancel>
-                {REFUND_LINE}{" "}
-                <a href="/refund/">Refund and cancel terms</a>
-              </p>
               <p>
                 <a
                   className="primary"
@@ -53,6 +52,10 @@ export function PricingPage({ content, config }: NativePageProps) {
             </article>
           ))}
         </div>
+        <p className="offer-terms" data-refund-cancel>
+          {REFUND_LINE}{" "}
+          <a href="/refund/">Refund and cancel terms</a>
+        </p>
         <ResultsProof />
         <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
         <p>

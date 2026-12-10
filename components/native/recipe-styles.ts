@@ -165,6 +165,10 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 @media(min-width:761px){.feedback-page .feedback-return{margin-inline:calc(clamp(22px,3vw,36px) + 1px)}}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px clamp(22px,3vw,36px)}}
 @media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
+.page-figure{margin:18px 0 28px;max-width:1080px}
+.page-figure img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);object-fit:cover;max-height:420px}
+.page-figure-band{max-width:none;margin-inline:0}
+.home-native .page-figure{margin-inline:auto}
 .steps-list li+li{margin-top:14px}
 @media (max-width:640px){
   .table-wrap{overflow-x:visible}

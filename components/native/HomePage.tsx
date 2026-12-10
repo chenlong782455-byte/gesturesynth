@@ -32,12 +32,25 @@ export function HomePage({ content, config }: NativePageProps) {
         </div>
         <Instrument />
       </section>
+      <figure className="page-figure page-figure-band">
+        <img src="/images/wide-key-held.png" alt="A hand holds a wide key while the other plays a narrow key beside it." width={1184} height={864} />
+      </figure>
       {sections.map((section, index) => (
         <section className={`home-section home-section-${section.id ?? index}`} id={section.id} key={section.id ?? index}>
           <div className="section-heading">
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
           </div>
+          {section.id === "gesture-controls" ? (
+            <figure className="page-figure">
+              <img src="/images/two-hands-jobs.png" alt="Two hands over a desk: one holds a chord, the other plays notes." width={1184} height={864} />
+            </figure>
+          ) : null}
+          {section.id === "camera-stays" ? (
+            <figure className="page-figure">
+              <img src="/images/camera-stays.png" alt="A laptop on a desk with the camera lens covered, the instrument still playable from the keys." width={1184} height={864} />
+            </figure>
+          ) : null}
           {section.id === "play-again" ? <><SectionBlocks section={{...section, steps:[]}} /><a className="text-link" href="#instrument">{section.steps?.[0]?.body}</a></> : <SectionBlocks section={section} />}
         </section>
       ))}

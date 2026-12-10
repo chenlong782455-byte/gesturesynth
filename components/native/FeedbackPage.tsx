@@ -44,6 +44,9 @@ export function FeedbackPage({ content, config }: NativePageProps) {
   const guide = content.sections?.[0];
   return (
     <PageShell config={config} content={content} wide pageClass="feedback-page">
+      <figure className="page-figure">
+        <img src="/images/feedback-notebook.png" alt="A handwritten note and a pencil on a desk, the kind of specific note this form asks for." width={1184} height={768} />
+      </figure>
       <div className="feedback-layout">
         <section id="send-feedback" className="feedback-form-card" aria-labelledby="feedback-form-title">
           <h2 id="feedback-form-title">Send a product note</h2>
