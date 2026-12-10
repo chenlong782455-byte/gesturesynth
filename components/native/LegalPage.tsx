@@ -15,7 +15,7 @@ export function LegalPage({ content, config }: NativePageProps) {
         <figure className="page-figure">
           <img src="/images/privacy-on-device.png" alt="A laptop on a desk with the camera covered and a notebook closed beside it." width={1184} height={768} />
         </figure>
-      ) : content.h1 === "Terms" ? (
+      ) : content.h1 === "Terms of Service" ? (
         <figure className="page-figure">
           <img src="/images/terms-agreement.png" alt="A closed notebook and a pen on a wooden desk beside a small lamp." width={1184} height={768} />
         </figure>

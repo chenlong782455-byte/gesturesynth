@@ -1,314 +1,140 @@
 import { writeFileSync } from "node:fs";
-import { createCanvas } from "@napi-rs/canvas";
-import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import sharp from "sharp";
 
-function canvas(w, h) {
-  const c = createCanvas(w, h);
-  return { c, g: c.getContext("2d") };
-}
-function save(c, path) {
-  writeFileSync(path, c.toBuffer("image/png"));
-  console.log("wrote", path);
-}
-function duskSky(g, w, h) {
-  const sky = g.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#1a2428");
-  sky.addColorStop(0.45, "#2a3330");
-  sky.addColorStop(1, "#0c1012");
-  g.fillStyle = sky;
-  g.fillRect(0, 0, w, h);
-}
-function grain(g, w, h, n = 700) {
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = `rgba(255,255,255,${0.012 + (i % 5) * 0.003})`;
-    g.fillRect((i * 97) % w, (i * 53) % h, 2, 1);
-  }
-}
-function lamp(g, x, y) {
-  const glow = g.createRadialGradient(x, y, 4, x, y, 220);
-  glow.addColorStop(0, "rgba(232,196,140,0.5)");
-  glow.addColorStop(1, "rgba(232,196,140,0)");
-  g.fillStyle = glow;
-  g.beginPath();
-  g.arc(x, y, 220, 0, Math.PI * 2);
-  g.fill();
+const W = 1184;
+const H = 864;
+
+function svg(body) {
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`,
+  );
 }
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#1c2624";
-  g.fillRect(80, 90, 420, 280);
-  g.fillStyle = "#8aa0a6";
-  g.fillRect(100, 110, 380, 200);
-  g.fillStyle = "#161c1c";
-  g.fillRect(360, 388, 460, 280);
-  g.fillStyle = "#0e1414";
-  g.fillRect(390, 410, 400, 230);
-  g.fillStyle = "#e8c48c";
-  g.beginPath();
-  g.arc(592, 398, 5, 0, Math.PI * 2);
-  g.fill();
-  lamp(g, 760, 300);
-  g.fillStyle = "#c4a48a";
-  g.beginPath();
-  g.ellipse(470, 560, 46, 62, -0.3, 0, Math.PI * 2);
-  g.fill();
-  for (let i = 0; i < 4; i++) {
-    g.beginPath();
-    g.roundRect(430 + i * 18, 470, 12, 70, 6);
-    g.fill();
-  }
-  g.fillStyle = "#b8957c";
-  g.beginPath();
-  g.ellipse(760, 590, 40, 50, 0.4, 0, Math.PI * 2);
-  g.fill();
-  grain(g, 1184, 864);
-  save(c, "public/images/camera-stays.png");
+async function save(name, body) {
+  const path = `public/images/${name}`;
+  const png = await sharp(svg(body)).png().toBuffer();
+  writeFileSync(path, png);
+  console.log("wrote", path, png.length);
 }
 
-{
-  const { c, g } = canvas(1184, 864);
-  const bg = g.createLinearGradient(0, 0, 0, 864);
-  bg.addColorStop(0, "#d7ddd4");
-  bg.addColorStop(1, "#8f978c");
-  g.fillStyle = bg;
-  g.fillRect(0, 0, 1184, 864);
-  g.fillStyle = "#1a1e1c";
-  g.beginPath();
-  g.roundRect(340, 70, 500, 720, 36);
-  g.fill();
-  g.fillStyle = "#101412";
-  g.beginPath();
-  g.roundRect(362, 100, 456, 660, 18);
-  g.fill();
-  ["#e8c48c", "#d8b48a", "#c9a07a", "#e0c4a0"].forEach((color, i) => {
-    g.fillStyle = color;
-    g.beginPath();
-    g.roundRect(390, 150 + i * 150, 400, 120, 16);
-    g.fill();
-  });
-  g.fillStyle = "#c9a88e";
-  g.beginPath();
-  g.ellipse(620, 430, 70, 48, 0.6, 0, Math.PI * 2);
-  g.fill();
-  grain(g, 1184, 864, 400);
-  save(c, "public/images/wide-key-held.png");
-}
+const dusk = `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2428"/>
+      <stop offset="0.45" stop-color="#2a3330"/>
+      <stop offset="1" stop-color="#0c1012"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="50%" cy="40%" r="50%">
+      <stop offset="0" stop-color="#e8c48c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#e8c48c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>
+`;
 
-{
-  const { c, g } = canvas(1184, 864);
-  const dusk = g.createLinearGradient(0, 0, 1184, 864);
-  dusk.addColorStop(0, "#3a2a22");
-  dusk.addColorStop(0.4, "#1a2420");
-  dusk.addColorStop(1, "#0c1012");
-  g.fillStyle = dusk;
-  g.fillRect(0, 0, 1184, 864);
-  g.fillStyle = "#2a221c";
-  g.fillRect(0, 640, 1184, 224);
-  lamp(g, 160, 70);
-  g.fillStyle = "#d8c4a4";
-  g.beginPath();
-  g.roundRect(240, 460, 480, 160, 18);
-  g.fill();
-  g.fillStyle = "#efe6d4";
-  g.beginPath();
-  g.roundRect(780, 470, 80, 150, 10);
-  g.fill();
-  g.fillStyle = "#c4a078";
-  g.beginPath();
-  g.ellipse(430, 400, 180, 64, -0.15, 0, Math.PI * 2);
-  g.fill();
-  g.beginPath();
-  g.ellipse(820, 410, 40, 24, 0.4, 0, Math.PI * 2);
-  g.fill();
-  grain(g, 1184, 864);
-  save(c, "public/images/camera-stays.png");
-}
+await save("wide-key-held.png", `
+  ${dusk}
+  <rect x="0" y="560" width="${W}" height="304" fill="#1c2422"/>
+  <rect x="180" y="250" width="820" height="220" rx="8" fill="#d8c4a4"/>
+  ${Array.from({ length: 12 }, (_, i) => `<rect x="${200 + i * 66}" y="270" width="48" height="180" fill="#f4efe6"/>`).join("")}
+  <ellipse cx="640" cy="430" rx="90" ry="36" fill="#c4a48a"/>
+  <circle cx="900" cy="180" r="180" fill="url(#lamp)"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#1e2826";
-  g.fillRect(0, 620, 1184, 244);
-  lamp(g, 900, 180);
-  g.fillStyle = "#2a3330";
-  g.beginPath();
-  g.roundRect(280, 160, 620, 400, 12);
-  g.fill();
-  g.fillStyle = "#0e1616";
-  g.fillRect(300, 180, 580, 340);
-  g.fillStyle = "#24302e";
-  g.fillRect(300, 180, 580, 36);
-  for (let i = 0; i < 7; i++) {
-    g.fillStyle = i % 2 ? "#e8c48c" : "#d7ddd4";
-    g.beginPath();
-    g.roundRect(330 + i * 74, 280, 64, 180, 8);
-    g.fill();
-  }
-  g.fillStyle = "#3a4440";
-  g.fillRect(250, 560, 680, 16);
-  grain(g, 1184, 864);
-  save(c, "public/images/about-browser-instrument.png");
-}
+await save("phone-thumb-chord.png", `
+  ${dusk}
+  <rect x="420" y="80" width="340" height="700" rx="36" fill="#1a1e1c"/>
+  <rect x="444" y="130" width="292" height="520" fill="#8aa0a6"/>
+  ${Array.from({ length: 5 }, (_, i) => `<rect x="${470 + i * 50}" y="360" width="36" height="140" fill="#f4efe6"/>`).join("")}
+  <ellipse cx="590" cy="520" rx="28" ry="18" fill="#c4a48a"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  g.fillStyle = "#1a201e";
-  g.fillRect(0, 0, 1184, 864);
-  lamp(g, 280, 160);
-  g.fillStyle = "#d7ddd4";
-  g.beginPath();
-  g.roundRect(180, 160, 420, 520, 8);
-  g.fill();
-  g.strokeStyle = "#6d806c";
-  g.lineWidth = 2;
-  for (let i = 0; i < 8; i++) {
-    g.beginPath();
-    g.moveTo(220, 230 + i * 48);
-    g.bezierCurveTo(300, 220 + i * 48, 400, 250 + i * 48, 540, 228 + i * 48);
-    g.stroke();
-  }
-  g.fillStyle = "#2a3330";
-  g.fillRect(680, 420, 340, 140);
-  for (let i = 0; i < 8; i++) {
-    g.fillStyle = "#efe8dc";
-    g.fillRect(696 + i * 38, 436, 30, 100);
-  }
-  grain(g, 1184, 864);
-  save(c, "public/images/feedback-notebook.png");
-}
+await save("two-hands-jobs.png", `
+  ${dusk}
+  <rect x="0" y="520" width="${W}" height="344" fill="#242018"/>
+  <rect x="160" y="300" width="860" height="160" rx="6" fill="#d8c4a4"/>
+  ${Array.from({ length: 14 }, (_, i) => `<rect x="${180 + i * 58}" y="318" width="42" height="128" fill="${i % 2 ? "#2a2420" : "#f4efe6"}"/>`).join("")}
+  <ellipse cx="420" cy="470" rx="70" ry="28" fill="#c4a48a"/>
+  <ellipse cx="760" cy="470" rx="70" ry="28" fill="#b8957c"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#24302c";
-  g.fillRect(0, 520, 1184, 344);
-  lamp(g, 860, 200);
-  g.fillStyle = "#e8dcc8";
-  g.beginPath();
-  g.moveTo(300, 280);
-  g.lineTo(860, 280);
-  g.lineTo(860, 620);
-  g.lineTo(300, 620);
-  g.closePath();
-  g.fill();
-  g.strokeStyle = "#c4a88a";
-  g.lineWidth = 3;
-  g.beginPath();
-  g.moveTo(300, 280);
-  g.lineTo(580, 460);
-  g.lineTo(860, 280);
-  g.stroke();
-  grain(g, 1184, 864);
-  save(c, "public/images/contact-letter.png");
-}
+await save("camera-stays.png", `
+  ${dusk}
+  <rect x="80" y="90" width="420" height="280" fill="#1c2624"/>
+  <rect x="100" y="110" width="380" height="200" fill="#8aa0a6"/>
+  <rect x="360" y="388" width="460" height="280" fill="#161c1c"/>
+  <rect x="390" y="410" width="400" height="230" fill="#0e1414"/>
+  <circle cx="592" cy="398" r="6" fill="#e8c48c"/>
+  <ellipse cx="470" cy="560" rx="46" ry="62" fill="#c4a48a"/>
+  <ellipse cx="760" cy="590" rx="40" ry="50" fill="#b8957c"/>
+  <circle cx="760" cy="300" r="160" fill="url(#lamp)"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  g.fillStyle = "#161c1a";
-  g.fillRect(0, 0, 1184, 864);
-  lamp(g, 700, 140);
-  g.fillStyle = "#3a2e24";
-  g.beginPath();
-  g.roundRect(220, 240, 360, 420, 6);
-  g.fill();
-  g.fillStyle = "#efe6d4";
-  g.beginPath();
-  g.roundRect(640, 180, 280, 460, 4);
-  g.fill();
-  g.fillStyle = "#b7a88e";
-  for (let i = 0; i < 9; i++) g.fillRect(670, 230 + i * 40, 200, 6);
-  grain(g, 1184, 864);
-  save(c, "public/images/refund-receipt.png");
-}
+await save("camera-on-desk.png", `
+  ${dusk}
+  <rect x="0" y="600" width="${W}" height="264" fill="#1c2422"/>
+  <rect x="220" y="240" width="640" height="380" rx="12" fill="#2c3834"/>
+  <circle cx="540" cy="400" r="54" fill="#111816"/>
+  <rect x="498" y="384" width="84" height="22" fill="#6a3030"/>
+  ${Array.from({ length: 6 }, (_, i) => `<rect x="${260 + i * 90}" y="520" width="70" height="70" fill="#d8c4a4"/>`).join("")}
+  <circle cx="900" cy="160" r="140" fill="url(#lamp)"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#1e2824";
-  g.fillRect(0, 560, 1184, 304);
-  g.fillStyle = "#2c3834";
-  g.beginPath();
-  g.roundRect(300, 200, 520, 360, 10);
-  g.fill();
-  g.fillStyle = "#111816";
-  g.beginPath();
-  g.arc(560, 360, 70, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = "#8a4030";
-  g.fillRect(500, 330, 120, 28);
-  grain(g, 1184, 864);
-  save(c, "public/images/privacy-on-device.png");
-}
+await save("about-browser-instrument.png", `
+  ${dusk}
+  <rect x="140" y="140" width="900" height="560" rx="16" fill="#121816"/>
+  <rect x="180" y="190" width="820" height="420" fill="#1e2826"/>
+  ${Array.from({ length: 10 }, (_, i) => `<rect x="${210 + i * 76}" y="250" width="52" height="280" fill="#f4efe6"/>`).join("")}
+  <rect x="180" y="640" width="200" height="28" rx="6" fill="#e8c48c"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  g.fillStyle = "#141a18";
-  g.fillRect(0, 0, 1184, 864);
-  lamp(g, 240, 120);
-  for (let i = 0; i < 5; i++) {
-    g.save();
-    g.translate(260 + i * 28, 180 + i * 8);
-    g.rotate(-0.04 + i * 0.01);
-    g.fillStyle = i === 4 ? "#efe8dc" : "#c9d0c4";
-    g.fillRect(0, 0, 520, 640);
-    g.restore();
-  }
-  g.fillStyle = "#8a4030";
-  g.fillRect(300, 200, 18, 600);
-  grain(g, 1184, 864);
-  save(c, "public/images/terms-agreement.png");
-}
+await save("contact-letter.png", `
+  <rect width="${W}" height="${H}" fill="#d7ddd4"/>
+  <rect x="280" y="140" width="620" height="560" fill="#f4efe6"/>
+  <rect x="330" y="210" width="420" height="14" fill="#c4b8a4"/>
+  <rect x="330" y="250" width="360" height="14" fill="#c4b8a4"/>
+  <rect x="330" y="290" width="390" height="14" fill="#c4b8a4"/>
+  <rect x="330" y="360" width="180" height="80" fill="#1c2422"/>
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#2a221c";
-  g.fillRect(0, 620, 1184, 244);
-  lamp(g, 180, 80);
-  // Wide key held by a palm, narrow key beside it.
-  g.fillStyle = "#d8c4a4";
-  g.beginPath();
-  g.roundRect(280, 430, 420, 150, 16);
-  g.fill();
-  g.fillStyle = "#efe6d4";
-  g.beginPath();
-  g.roundRect(740, 450, 90, 130, 10);
-  g.fill();
-  g.fillStyle = "#c4a078";
-  g.beginPath();
-  g.ellipse(470, 390, 160, 70, -0.2, 0, Math.PI * 2);
-  g.fill();
-  g.beginPath();
-  g.ellipse(790, 400, 46, 28, 0.3, 0, Math.PI * 2);
-  g.fill();
-  grain(g, 1184, 864);
-  save(c, "public/images/wide-key-held.png");
-}
+await save("feedback-notebook.png", `
+  <rect width="${W}" height="${H}" fill="#2a3330"/>
+  <rect x="260" y="120" width="680" height="620" fill="#e8dcc8"/>
+  <rect x="260" y="120" width="28" height="620" fill="#8a4030"/>
+  ${Array.from({ length: 8 }, (_, i) => `<rect x="340" y="${180 + i * 60}" width="520" height="8" fill="#c4b49a"/>`).join("")}
+`);
 
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#1c2422";
-  g.fillRect(0, 600, 1184, 264);
-  lamp(g, 900, 90);
-  g.fillStyle = "#2c3834";
-  g.beginPath();
-  g.roundRect(220, 240, 640, 380, 12);
-  g.fill();
-  g.fillStyle = "#111816";
-  g.beginPath();
-  g.arc(540, 400, 54, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = "#6a3030";
-  g.fillRect(498, 384, 84, 22);
-  g.fillStyle = "#d8c4a4";
-  for (let i = 0; i < 6; i++) g.fillRect(260 + i * 90, 520, 70, 70);
-  grain(g, 1184, 864);
-  save(c, "public/images/camera-on-desk.png");
-}
-const fallback = spawnSync(process.execPath, ["scripts/write-missing-scenes.mjs"], { stdio: "inherit" });
-if (fallback.status) process.exit(fallback.status);
+await save("pricing-listenback.png", `
+  ${dusk}
+  <rect x="0" y="560" width="${W}" height="304" fill="#1a1814"/>
+  <ellipse cx="420" cy="420" rx="90" ry="110" fill="#2a2420"/>
+  <circle cx="420" cy="300" r="48" fill="#c4a48a"/>
+  <rect x="560" y="340" width="360" height="160" rx="8" fill="#161c1c"/>
+  ${Array.from({ length: 6 }, (_, i) => `<rect x="${590 + i * 50}" y="370" width="32" height="100" fill="#f4efe6"/>`).join("")}
+  <circle cx="320" cy="250" r="70" fill="#1c2422"/>
+`);
+
+await save("privacy-on-device.png", `
+  ${dusk}
+  <rect x="300" y="160" width="580" height="500" rx="18" fill="#121816"/>
+  <rect x="340" y="220" width="500" height="300" fill="#1e2826"/>
+  <circle cx="590" cy="370" r="46" fill="#e8c48c"/>
+  <rect x="560" y="350" width="60" height="40" fill="#1a2428"/>
+`);
+
+await save("terms-agreement.png", `
+  <rect width="${W}" height="${H}" fill="#1a2428"/>
+  <rect x="250" y="100" width="680" height="660" fill="#f4efe6"/>
+  ${Array.from({ length: 10 }, (_, i) => `<rect x="310" y="${160 + i * 52}" width="${420 - (i % 3) * 40}" height="12" fill="#c4b8a4"/>`).join("")}
+  <rect x="310" y="680" width="160" height="36" rx="6" fill="#1c2422"/>
+`);
+
+await save("refund-receipt.png", `
+  <rect width="${W}" height="${H}" fill="#d8c4a4"/>
+  <rect x="360" y="80" width="460" height="700" fill="#f7f1e6"/>
+  <rect x="400" y="140" width="380" height="18" fill="#1c2422"/>
+  ${Array.from({ length: 7 }, (_, i) => `<rect x="400" y="${220 + i * 60}" width="300" height="10" fill="#c4b8a4"/>`).join("")}
+  <rect x="400" y="680" width="180" height="40" fill="#6a3030"/>
+`);
+
 console.log("done");
