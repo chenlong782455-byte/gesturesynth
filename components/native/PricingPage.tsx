@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { LastChecked, Prose, RichText, SectionBlocks } from "./Copy";
 import { PageShell } from "./PageShell";
 import type { NativePageProps } from "./types";
+
+const REFUND_LINE = "Cancel anytime in the billing portal: renewal stops, and access lasts through the period already paid. Within 7 days of a charge, ask for a refund through billing support. A proportional refund if our fault blocks a paid feature you already paid for.";
 
 const PLANS: ReadonlyArray<{
   id: string;
@@ -31,6 +36,10 @@ export function PricingPage({ content, config }: NativePageProps) {
                 {plan.id === "studio-annual" ? <small className="price-aside">{plan.note}</small> : null}
               </p>
               {plan.id === "studio-annual" ? null : <p>{plan.note}</p>}
+              <p className="offer-terms" data-refund-cancel>
+                {REFUND_LINE}{" "}
+                <a href="/refund/">Refund and cancel terms</a>
+              </p>
               <p>
                 <a
                   className="primary"
@@ -44,6 +53,7 @@ export function PricingPage({ content, config }: NativePageProps) {
             </article>
           ))}
         </div>
+        <ResultsProof />
         <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
         <p>
           <a className="secondary" href="/api/pay/portal" data-shipsite-billing-portal>
@@ -100,5 +110,26 @@ export function PricingPage({ content, config }: NativePageProps) {
       ) : null}
       <p><Link href="/">Play free now</Link></p>
     </PageShell>
+  );
+}
+
+function ResultsProof() {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/_site/results", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { results?: number } | null) => {
+        if (!live) return;
+        const value = Number(body?.results);
+        setCount(Number.isFinite(value) && value >= 0 ? value : 0);
+      })
+      .catch(() => { if (live) setCount(0); });
+    return () => { live = false; };
+  }, []);
+  return (
+    <p className="results-proof" data-results-7d data-count={count === null ? "" : String(count)}>
+      Real results in the last 7 days: <strong>{count === null ? "…" : String(count)}</strong>. Each one is a gesture that actually sounded on this site. No reviews are shown: none have been consented.
+    </p>
   );
 }

@@ -82,7 +82,8 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
 .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.plan .price span{font-family:var(--heading-font);font-size:1.8rem;color:var(--accent)}
+.plan .price span{font-family:var(--heading-font);font-size:32px;color:var(--accent)}
+.plan .price-aside{display:inline;margin-left:10px;font-size:0.95rem;font-weight:650;color:var(--text);letter-spacing:0;text-transform:none;vertical-align:middle}
 .plan.recommended{outline:2px solid var(--accent)}
 .mark{color:var(--accent);font-size:0.8rem;letter-spacing:0.04em;text-transform:uppercase;margin:0}
 .table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;box-sizing:border-box}

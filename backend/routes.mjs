@@ -315,6 +315,24 @@ export async function handleApi(request, env) {
     return json({ ok: true, stored: true, message: "Your message was stored. We will reply to your email." });
   }
 
+  if (path === "/api/_site/results" && method === "GET") {
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    let count = 0;
+    try {
+      await ensureEventsTable(env.DB);
+      const row = await env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM shipsite_events WHERE name='task_complete' AND COALESCE(occurred_at, created_at) >= ?",
+      ).bind(since).first();
+      count = Number(row?.n || 0);
+    } catch { count = 0; }
+    return json({
+      window_days: 7,
+      results: Number.isFinite(count) ? count : 0,
+      since,
+      reviews: null,
+    });
+  }
+
   if (path === "/api/_site/events" && method === "POST") {
     let body;
     try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
