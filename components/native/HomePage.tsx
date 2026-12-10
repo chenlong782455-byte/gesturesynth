@@ -41,6 +41,11 @@ export function HomePage({ content, config }: NativePageProps) {
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
           </div>
+          {section.id === "first-chords" ? (
+            <figure className="page-figure">
+              <img src="/images/phone-thumb-chord.png" alt="A thumb holds a chord on a phone while the other hand plays notes." width={1184} height={864} />
+            </figure>
+          ) : null}
           {section.id === "gesture-controls" ? (
             <figure className="page-figure">
               <img src="/images/two-hands-jobs.png" alt="Two hands over a desk: one holds a chord, the other plays notes." width={1184} height={864} />

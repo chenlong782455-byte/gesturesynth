@@ -1,4 +1,108 @@
 {
+  "/images/about-browser-instrument.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/about-browser-instrument.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/about-browser-instrument.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/about-browser-instrument.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/about-browser-instrument.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/camera-stays.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/camera-stays.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/camera-stays.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/camera-stays.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/camera-stays.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/contact-letter.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/contact-letter.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/contact-letter.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/contact-letter.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/contact-letter.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/feedback-notebook.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/feedback-notebook.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/feedback-notebook.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/feedback-notebook.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/feedback-notebook.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/phone-thumb-chord.png": {
     "width": 1184,
     "height": 864,
@@ -51,6 +155,84 @@
       }
     ]
   },
+  "/images/privacy-on-device.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/privacy-on-device.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/privacy-on-device.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/privacy-on-device.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/privacy-on-device.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/refund-receipt.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/refund-receipt.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/refund-receipt.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/refund-receipt.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/refund-receipt.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/terms-agreement.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/terms-agreement.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/terms-agreement.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/terms-agreement.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/terms-agreement.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/two-hands-jobs.png": {
     "width": 1184,
     "height": 864,
@@ -72,6 +254,32 @@
       },
       {
         "src": "/images/derived/two-hands-jobs.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/wide-key-held.png": {
+    "width": 1184,
+    "height": 864,
+    "variants": [
+      {
+        "src": "/images/derived/wide-key-held.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w960.webp",
         "width": 960,
         "format": "webp"
       }

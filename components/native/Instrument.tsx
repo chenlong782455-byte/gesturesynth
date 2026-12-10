@@ -900,7 +900,7 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={exportTake}>
+        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" data-shipsite-export="audio" onClick={exportTake}>
           Export take
         </button>
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>

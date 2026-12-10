@@ -1,4 +1,6 @@
+import { writeFileSync } from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
+import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 function canvas(w, h) {
@@ -93,6 +95,36 @@ function lamp(g, x, y) {
   g.fill();
   grain(g, 1184, 864, 400);
   save(c, "public/images/wide-key-held.png");
+}
+
+{
+  const { c, g } = canvas(1184, 864);
+  const dusk = g.createLinearGradient(0, 0, 1184, 864);
+  dusk.addColorStop(0, "#3a2a22");
+  dusk.addColorStop(0.4, "#1a2420");
+  dusk.addColorStop(1, "#0c1012");
+  g.fillStyle = dusk;
+  g.fillRect(0, 0, 1184, 864);
+  g.fillStyle = "#2a221c";
+  g.fillRect(0, 640, 1184, 224);
+  lamp(g, 160, 70);
+  g.fillStyle = "#d8c4a4";
+  g.beginPath();
+  g.roundRect(240, 460, 480, 160, 18);
+  g.fill();
+  g.fillStyle = "#efe6d4";
+  g.beginPath();
+  g.roundRect(780, 470, 80, 150, 10);
+  g.fill();
+  g.fillStyle = "#c4a078";
+  g.beginPath();
+  g.ellipse(430, 400, 180, 64, -0.15, 0, Math.PI * 2);
+  g.fill();
+  g.beginPath();
+  g.ellipse(820, 410, 40, 24, 0.4, 0, Math.PI * 2);
+  g.fill();
+  grain(g, 1184, 864);
+  save(c, "public/images/camera-stays.png");
 }
 
 {
@@ -275,31 +307,8 @@ function lamp(g, x, y) {
   g.fillStyle = "#d8c4a4";
   for (let i = 0; i < 6; i++) g.fillRect(260 + i * 90, 520, 70, 70);
   grain(g, 1184, 864);
-  save(c, "public/images/camera-stays.png");
+  save(c, "public/images/camera-on-desk.png");
 }
-
-{
-  const { c, g } = canvas(1184, 864);
-  duskSky(g, 1184, 864);
-  g.fillStyle = "#1a1612";
-  g.fillRect(0, 540, 1184, 324);
-  g.fillStyle = "#cbb59a";
-  g.beginPath();
-  g.roundRect(430, 160, 280, 520, 28);
-  g.fill();
-  g.fillStyle = "#1c2428";
-  g.beginPath();
-  g.roundRect(452, 210, 236, 400, 8);
-  g.fill();
-  g.fillStyle = "#efe6d4";
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 4; col++) g.fillRect(470 + col * 54, 250 + row * 90, 42, 64);
-  }
-  g.fillStyle = "#c4a078";
-  g.beginPath();
-  g.ellipse(560, 430, 40, 28, 0.4, 0, Math.PI * 2);
-  g.fill();
-  grain(g, 1184, 864);
-  save(c, "public/images/phone-thumb-chord.png");
-}
+const fallback = spawnSync(process.execPath, ["scripts/write-missing-scenes.mjs"], { stdio: "inherit" });
+if (fallback.status) process.exit(fallback.status);
 console.log("done");

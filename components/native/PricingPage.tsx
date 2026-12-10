@@ -6,8 +6,6 @@ import { LastChecked, Prose, RichText, SectionBlocks } from "./Copy";
 import { PageShell } from "./PageShell";
 import type { NativePageProps } from "./types";
 
-const REFUND_LINE = "Cancel anytime in the billing portal: renewal stops, and access lasts through the period already paid. Within 7 days of a charge, ask for a refund through billing support. A proportional refund if our fault blocks a paid feature you already paid for.";
-
 const PLANS: ReadonlyArray<{
   id: string;
   name: string;
@@ -52,10 +50,6 @@ export function PricingPage({ content, config }: NativePageProps) {
             </article>
           ))}
         </div>
-        <p className="offer-terms" data-refund-cancel>
-          {REFUND_LINE}{" "}
-          <a href="/refund/">Refund and cancel terms</a>
-        </p>
         <ResultsProof />
         <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
         <p>
@@ -63,7 +57,7 @@ export function PricingPage({ content, config }: NativePageProps) {
             Manage or cancel subscription
           </a>
         </p>
-        <p>Ask for a refund from the refund page. A cancelled plan keeps Studio until the date already paid.</p>
+        <p>A cancelled plan keeps Studio until the date already paid.</p>
       </section>
       {(content.sections ?? []).map((section) => (
         <section id={section.id} key={section.id}>

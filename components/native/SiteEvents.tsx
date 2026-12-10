@@ -60,7 +60,7 @@ export function SiteEvents() {
     const onExport = (event: MouseEvent) => {
       const node = event.target as Element | null;
       const control = node?.closest?.(
-        "button[data-action='export-take'], a[download], button[data-action='download-wav'], button[data-action='download-midi']",
+        "[data-shipsite-export], button[data-action='export-take'], a[download], button[data-action='download-wav'], button[data-action='download-midi']",
       );
       if (!control) return;
       const format = control.getAttribute("data-export-format") || (control.hasAttribute("download") ? "audio" : "take");
