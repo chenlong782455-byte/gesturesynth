@@ -1,11 +1,11 @@
 {
-  "title": "Gesturesynth: play chords and melodies free",
-  "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
-  "h1": "Gesturesynth: play chords and melodies",
-  "heroText": "Gesturesynth is a free browser instrument for people who want a short tune on a break. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. This is an independent site, not Eric Wei's Gesture Synth.",
+  "title": "Gesturesynth: play chords and melodies with your hands, free",
+  "description": "Gesturesynth is a free hand synthesizer in the browser. Point a camera at your hands and play chords and melody with no install.",
+  "h1": "Gesturesynth: play chords and melodies with your hands",
+  "heroText": "Gesturesynth is a free hand synthesizer that runs in the browser, with nothing to install. Point the camera at both hands: one hand selects the chord, the other plays the melody. The keyboard and the touch keys play the same instrument when you want them. This is an independent site, not Eric Wei's Gesture Synth.",
   "ctas": [
     {
-      "label": "Play a chord now",
+      "label": "Start camera and play",
       "href": "/#instrument",
       "primary": true
     },
@@ -36,20 +36,20 @@
   "sections": [
     {
       "id": "first-chords",
-      "title": "Keys and touch",
-      "body": "The first sound does not wait on a camera. Keys and touch already place chords and notes, so a denied or missing camera still leaves a playable instrument.",
+      "title": "Hands first",
+      "body": "Nothing to install. Start the camera, then play chords and melody with your hands. Keys and touch play the same instrument if you skip the camera.",
       "steps": [
         {
-          "title": "Wake the sound",
-          "body": "A key press or a screen touch starts the instrument in this browser. The first chord is yours before any permission dialog."
+          "title": "Start the camera",
+          "body": "Press Start camera and play. The browser asks for video only then, and the page never asks for a microphone."
         },
         {
-          "title": "Hold a chord",
-          "body": "Stay with the chord that is sounding. Choose another key or touch and a new chord takes its place."
+          "title": "Pinch a chord",
+          "body": "Pinch thumb to index on the left hand and move across the frame. That hand holds the chord until you open the pinch."
         },
         {
-          "title": "Add notes",
-          "body": "Play single notes over the chord you are holding. The note sounds only while that key or touch is held."
+          "title": "Pinch a melody note",
+          "body": "Pinch on the right hand and move it up or down. The note sounds only while that pinch is closed."
         },
         {
           "title": "Save the take",
@@ -60,7 +60,7 @@
     {
       "id": "gesture-controls",
       "title": "Two hands, two jobs",
-      "body": "Hand gestures give the chord to one hand and the notes to the other. Switching among keys, touch, and hands does not reset the music.",
+      "body": "One hand holds the chord, the other plays the melody. Switching among hands, keys, and touch does not reset the music.",
       "items": [
         {
           "title": "Chord hand",
@@ -68,7 +68,7 @@
         },
         {
           "title": "Note hand",
-          "body": "Notes follow the second hand and end when that hand drops the gesture."
+          "body": "Notes follow the right hand and end when that hand opens the pinch."
         },
         {
           "title": "Lost hand",
@@ -83,11 +83,11 @@
     {
       "id": "camera-and-sound",
       "title": "Camera stays on device",
-      "body": "Camera video is optional, and it never leaves this browser. Hand tracking reads landmarks in memory for the current gesture, then the track closes when you leave camera mode.",
+      "body": "The camera is how you play, and the video never leaves this browser. Hand tracking reads landmarks in memory for the current pinch, then the track closes when you stop the camera.",
       "items": [
         {
           "title": "You choose the camera",
-          "body": "Video is requested only after you pick camera play. Browsers ask only on a [secure page](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). What the site keeps is on the [privacy page](/privacy/)."
+          "body": "Video is requested only after you press Start camera and play. Browsers ask only on a [secure page](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). What the site keeps is on the [privacy page](/privacy/)."
         },
         {
           "title": "Low light and cover",
@@ -106,11 +106,11 @@
     {
       "id": "play-again",
       "title": "Play it now",
-      "body": "The instrument is on this page. Start with a chord.",
+      "body": "The hand synthesizer is on this page. Start the camera, then pinch a chord and a melody note.",
       "steps": [
         {
           "title": "Start",
-          "body": "Play a chord now"
+          "body": "Start camera and play"
         }
       ]
     }
@@ -122,8 +122,8 @@
         "@type": "WebPage",
         "@id": "https://site.example/#webpage",
         "url": "https://site.example/",
-        "name": "Gesturesynth: play chords and melodies free",
-        "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+        "name": "Gesturesynth: play chords and melodies with your hands, free",
+        "description": "Gesturesynth is a free hand synthesizer in the browser. Point a camera at your hands and play chords and melody with no install.",
         "isPartOf": {
           "@id": "https://site.example/#website"
         },
@@ -160,7 +160,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "A browser instrument that turns keyboard presses, screen touches, or two hands on a webcam into chords and melody notes, and records the instrument audio locally.",
+        "description": "A free browser hand synthesizer. Point a camera at both hands and play chords and melody notes with no install. Keyboard and touch play the same instrument.",
         "publisher": {
           "@id": "https://site.example/#org"
         }

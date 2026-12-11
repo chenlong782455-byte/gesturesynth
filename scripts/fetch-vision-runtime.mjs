@@ -85,6 +85,10 @@ try {
     copyFileSync(join("node_modules", "@mediapipe", "tasks-vision", "wasm", file.name), join(RUNTIME_DIR, "wasm", file.name));
     copied += file.bytes;
   }
+  copyFileSync(
+    join("node_modules", "@mediapipe", "tasks-vision", "vision_bundle.mjs"),
+    join(RUNTIME_DIR, "vision_bundle.mjs"),
+  );
   const model = await modelBytes();
   writeFileSync(join(RUNTIME_DIR, MODEL.name), model);
   console.log(

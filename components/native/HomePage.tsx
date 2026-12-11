@@ -16,13 +16,13 @@ export function HomePage({ content, config }: NativePageProps) {
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
-          <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
+          <p className="eyebrow">NO INSTALL · CAMERA AND HANDS</p>
           <h1 id="home-title">{content.h1}</h1>
           {content.heroText ? <SectionBlocks section={{ id: "hero", title: "", body: content.heroText }} /> : null}
           {content.ctas?.length ? (
             <div className="hero-ctas">
               {content.ctas.map((cta) => (
-                <Link key={cta.href} href={cta.href} className={cta.primary ? "btn primary" : "btn"}>
+                <Link key={cta.href} href={cta.href} className={cta.primary ? "text-link" : "text-link"}>
                   {cta.label}
                 </Link>
               ))}

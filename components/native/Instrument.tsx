@@ -21,6 +21,71 @@ import {
 
 type Voice = "chord" | "melody";
 
+type HandLandmark = { x: number; y: number };
+type HandResult = {
+  landmarks: HandLandmark[][];
+  handedness: { categoryName?: string; displayName?: string }[][];
+};
+type HandLandmarker = {
+  detectForVideo: (video: HTMLVideoElement, timestamp: number) => HandResult;
+  close: () => Promise<void> | void;
+};
+type HandLandmarkerCtor = {
+  createFromOptions: (
+    vision: unknown,
+    options: {
+      baseOptions: { modelAssetPath: string; delegate: "GPU" | "CPU" };
+      runningMode: "VIDEO";
+      numHands: number;
+      minHandDetectionConfidence: number;
+      minHandPresenceConfidence: number;
+      minTrackingConfidence: number;
+    },
+  ) => Promise<HandLandmarker>;
+};
+type VisionRuntime = {
+  FilesetResolver: { forVisionTasks: (path: string) => Promise<unknown> };
+  HandLandmarker: HandLandmarkerCtor;
+};
+
+const VISION_RUNTIME = "/runtime/mediapipe-vision-0.10.35";
+
+/** Same-origin MediaPipe bundle published by scripts/fetch-vision-runtime.mjs. */
+async function loadVisionRuntimeFromOrigin(): Promise<VisionRuntime> {
+  const url = `${VISION_RUNTIME}/vision_bundle.mjs`;
+  const mod = (await import(/* webpackIgnore: true */ url)) as VisionRuntime;
+  if (!mod.FilesetResolver || !mod.HandLandmarker) {
+    throw new Error("vision_runtime_missing");
+  }
+  return mod;
+}
+
+function handName(handedness: HandResult["handedness"][number] | undefined): "left" | "right" | null {
+  const label = (handedness?.[0]?.categoryName || handedness?.[0]?.displayName || "").toLowerCase();
+  if (label.includes("left")) return "left";
+  if (label.includes("right")) return "right";
+  return null;
+}
+
+/** Mirrored preview: index x is flipped so the visitor's left stays on the left. */
+function keyFromHand(landmarks: HandLandmark[], voice: "wide" | "narrow"): string | number | null {
+  const thumb = landmarks[4];
+  const index = landmarks[8];
+  if (!thumb || !index) return null;
+  const pinch = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+  if (pinch >= 0.07) return null;
+  if (voice === "wide") {
+    // Left hand moves across the mirrored frame to pick the chord.
+    const x = Math.min(1, Math.max(0, 1 - index.x));
+    const slot = Math.min(WIDE_CHORDS.length - 1, Math.floor(x * WIDE_CHORDS.length));
+    return WIDE_CHORDS[slot]?.id ?? null;
+  }
+  // Right hand moves up and down. A higher hand plays a higher note.
+  const y = Math.min(1, Math.max(0, 1 - index.y));
+  const slot = Math.min(MELODY_NOTES.length - 1, Math.floor(y * MELODY_NOTES.length));
+  return MELODY_NOTES[slot]?.midi ?? null;
+}
+
 type LitNote = { midi: number; voice: Voice };
 
 const KEYBED_HINT = "Letter keys play that note (C plays C). The mark on a key is the keyboard key that plays it.";
@@ -267,8 +332,10 @@ export function Instrument() {
   const [chordId, setChordId] = useState<string | null>(null);
   const [melody, setMelody] = useState<number | null>(null);
   const [more, setMore] = useState(false);
+
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraState, setCameraState] = useState<"off" | "starting" | "on" | "failed">("off");
+  const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraNote, setCameraNote] = useState("");
   const [capture, setCapture] = useState<"idle"|"recording"|"finalizing"|"ready"|"error">("idle");
   const recording = capture === "recording";
@@ -280,10 +347,10 @@ export function Instrument() {
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
   const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
   const [midiBlob, setMidiBlob] = useState<Blob | null>(null);
-  const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
+  const [status, setStatus] = useState("Start the camera, then play chords with one hand and melody with the other. No install.");
   const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [exportState, setExportState] = useState<"idle" | "working" | "success" | "error">("idle");
-  const [inputPath, setInputPath] = useState("keys");
+  const [inputPath, setInputPath] = useState("hands");
   const [chordChoice, setChordChoice] = useState("C");
   const [noteChoice, setNoteChoice] = useState("E4");
   // Visible fixture for the take-export sample. Choosing Eligible does not grant Studio files.
@@ -297,6 +364,8 @@ export function Instrument() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
+  const handChord = useRef<string | null>(null);
+  const handMelody = useRef<number | null>(null);
   const heldKeys = useRef<Map<string, Voice>>(new Map());
   const chordCode = useRef<string | null>(null);
   const melodyCode = useRef<string | null>(null);
@@ -399,6 +468,8 @@ export function Instrument() {
   }, [synth]);
 
   const stopCamera = useCallback(async () => {
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    frameRef.current = 0;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -412,72 +483,116 @@ export function Instrument() {
     }
     setCameraOn(false);
     setCameraState("off");
+    setCameraStarting(false);
+    handChord.current = null;
+    handMelody.current = null;
   }, []);
 
   const startCamera = useCallback(async (): Promise<"on" | "failed" | "off"> => {
-    if (cameraState === "starting" || cameraState === "on") {
+    if (cameraState === "on" || cameraState === "starting") {
       await stopCamera();
-      setCameraNote("Camera off. Keyboard and touch still play the same keys.");
+      setStatus("Camera stopped. Start it again to play with your hands, or use the keys.");
+      setCameraNote("");
       return "off";
     }
+    setCameraStarting(true);
     setCameraState("starting");
-    setCameraNote("Asking for the camera. Keyboard and touch keep working.");
+    setCameraOn(true);
+    setCameraNote("Asking for the camera. Nothing leaves this browser.");
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const video = videoRef.current;
+    if (!video) {
+      setCameraState("failed");
+      setCameraNote("Camera preview missing. Keys still play.");
+      setCameraStarting(false);
+      return "failed";
+    }
+    video.muted = true;
+    video.playsInline = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640 }, audio: false });
       streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      const vision = await import("@mediapipe/tasks-vision");
-      // The wasm loader and hand_landmarker model are published on this
-      // site's own origin by scripts/fetch-vision-runtime.mjs (postbuild);
-      // site code loads runtime scripts from its own origin only.
+      video.srcObject = stream;
+      await video.play();
+      // vision_bundle.mjs, the wasm loader and the hand model are published on
+      // this site's own origin by scripts/fetch-vision-runtime.mjs. The page
+      // never imports the npm package (that resolves to a CDN script).
+      const vision = await loadVisionRuntimeFromOrigin();
       const files = await vision.FilesetResolver.forVisionTasks(
         "/runtime/mediapipe-vision-0.10.35/wasm",
       );
-      const hands = await vision.HandLandmarker.createFromOptions(files, {
+      const landmarkerOptions = (delegate: "GPU" | "CPU") => ({
         baseOptions: {
           modelAssetPath: "/runtime/mediapipe-vision-0.10.35/hand_landmarker.task",
-          delegate: "GPU",
+          delegate,
         },
-        runningMode: "VIDEO",
+        runningMode: "VIDEO" as const,
         numHands: 2,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
       });
+      let hands: Awaited<ReturnType<typeof vision.HandLandmarker.createFromOptions>>;
+      try {
+        hands = await vision.HandLandmarker.createFromOptions(files, landmarkerOptions("GPU"));
+      } catch {
+        hands = await vision.HandLandmarker.createFromOptions(files, landmarkerOptions("CPU"));
+      }
       handsRef.current = hands;
       setCameraOn(true);
+      setCameraStarting(false);
       setCameraState("on");
-      setCameraNote("Camera on. Move a hand across the keys. Keyboard and touch still play the same keys.");
-      const video = videoRef.current;
+      setCameraNote("Camera on. Pinch the left hand and move across the frame for a chord. Pinch the right hand and move it up or down for a melody note. Open the pinch to release. Keys still play.");
       const tick = () => {
-        if (!video || !handsRef.current || video.readyState < 2) {
-          if (handsRef.current) requestAnimationFrame(tick);
+        if (!handsRef.current) return;
+        if (video.readyState < 2) {
+          frameRef.current = requestAnimationFrame(tick);
           return;
         }
-        const result = hands.detectForVideo(video, performance.now());
+        const result = hands.detectForVideo(video, performance.now()) as HandResult;
         const landmarks = result.landmarks ?? [];
-        if (landmarks[0]) {
-          const tip = landmarks[0][8];
-          const x = 1 - tip.x;
-          const wide = WIDE_CHORDS.filter((c) => c.quality === "maj" || c.quality === "min").slice(0, 12);
-          const index = Math.min(wide.length - 1, Math.max(0, Math.floor(x * wide.length)));
-          const picked = wide[index];
-          if (picked && tip.y < 0.72) void playChord(picked.id);
-          else releaseChord();
+        const handed = result.handedness ?? [];
+        const named = landmarks.map((hand, i) => ({ hand, side: handName(handed[i]) }));
+        const left = named.find((item) => item.side === "left")?.hand;
+        const right = named.find((item) => item.side === "right")?.hand;
+        // MediaPipe labels are mirrored. If labels are missing, the visitor's left
+        // half of the mirrored preview holds the chord and the right half the melody.
+        const lone = landmarks.length === 1 ? landmarks[0] : undefined;
+        const loneOnLeft = Boolean(lone?.[8] && 1 - lone[8].x < 0.5);
+        const chordHand = left ?? (landmarks.length > 1 ? landmarks[0] : loneOnLeft ? lone : undefined);
+        const melodyHand = right ?? (landmarks.length > 1 && landmarks[1] !== chordHand ? landmarks[1] : lone && !loneOnLeft ? lone : undefined);
+        const chordIdPicked = chordHand ? keyFromHand(chordHand, "wide") : null;
+        const melodyMidi = melodyHand && melodyHand !== chordHand ? keyFromHand(melodyHand, "narrow") : null;
+        if (typeof chordIdPicked === "string") {
+          if (handChord.current !== chordIdPicked) {
+            handChord.current = chordIdPicked;
+            void playChord(chordIdPicked);
+          }
+        } else if (handChord.current) {
+          handChord.current = null;
+          releaseChord();
         }
-        if (landmarks[1]) {
-          const tip = landmarks[1][8];
-          const x = 1 - tip.x;
-          const index = Math.min(MELODY_NOTES.length - 1, Math.max(0, Math.floor(x * MELODY_NOTES.length)));
-          if (tip.y < 0.72) void playMelody(MELODY_NOTES[index].midi);
-          else releaseMelody();
+        if (typeof melodyMidi === "number") {
+          if (handMelody.current !== melodyMidi) {
+            handMelody.current = melodyMidi;
+            void playMelody(melodyMidi);
+          }
+        } else if (handMelody.current != null) {
+          handMelody.current = null;
+          releaseMelody();
         }
-        if (handsRef.current) requestAnimationFrame(tick);
+        frameRef.current = handsRef.current ? requestAnimationFrame(tick) : 0;
       };
-      requestAnimationFrame(tick);
+      frameRef.current = requestAnimationFrame(tick);
       return "on";
     } catch (err) {
-      await stopCamera();
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
+      setCameraOn(false);
+      setCameraStarting(false);
       setCameraState("failed");
       setCameraNote(
         err instanceof DOMException && err.name === "NotAllowedError"
@@ -491,6 +606,8 @@ export function Instrument() {
   useEffect(() => {
     return () => {
       synth.releaseAll();
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, [synth]);
@@ -808,8 +925,16 @@ export function Instrument() {
   return (
     <section id="instrument" ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
       <div className="instrument-head">
-        <h2 id="instrument-title">Play</h2>
+        <h2 id="instrument-title">Play with your hands</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>
+        <button type="button" className="btn primary" data-tool-primary data-jtbd-action="play" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
+          {cameraState === "on" ? "Stop camera" : cameraState === "starting" ? "Starting camera" : "Start camera and play"}
+        </button>
+        <p className="hint">Nothing to install. Pinch with the left hand for a chord and the right hand for a melody note. Open the pinch to release.</p>
+        <div className="camera-pane" hidden={cameraState === "off" && !cameraStarting}>
+          <video ref={videoRef} className="camera-preview" muted playsInline autoPlay aria-label="Camera preview" />
+          {cameraNote ? <p className="camera-status" role="status">{cameraNote}</p> : null}
+        </div>
       </div>
       <div className="keybed" role="group" aria-label="Two-voice keybed">
         <p className="hint keybed-hint">{KEYBED_HINT}</p>
@@ -840,41 +965,41 @@ export function Instrument() {
         ) : null}
       </div>
       <div className="controls" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
-        <label htmlFor="input-path">Play with
-          <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
-            <option value="keys">Keys</option>
-            <option value="touch">Touch</option>
-            <option value="hands">Two hands</option>
-          </select>
-        </label>
-        <label htmlFor="chord-choice">Chord key
-          <select id="chord-choice" data-tool-input="chord" value={chordChoice} onChange={(e) => setChordChoice(e.target.value)}>
-            <option value="C">C major</option>
-            <option value="F">F major</option>
-            <option value="G">G major</option>
-          </select>
-        </label>
-        <label htmlFor="note-choice">Melody key
-          <select id="note-choice" data-tool-input="note" value={noteChoice} onChange={(e) => setNoteChoice(e.target.value)}>
-            <option value="E4">E4</option>
-            <option value="G4">G4</option>
-            <option value="B4">B4</option>
-          </select>
-        </label>
-        <button type="button" className="btn primary" data-jtbd-action="play" data-tool-primary onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
-          Play chord and note
-        </button>
-        <button type="button" className="btn" onClick={releaseChosen}>
-          Release
-        </button>
+        <p className="hint">Left hand holds the chord. Right hand plays the melody. Both sound only while a finger is pinched to the thumb.</p>
         <div data-tool-output="" aria-live="polite">{chordReadout} {noteReadout} {status}</div>
+        <div className="key-fallback" role="group" aria-label="Play with keys or hands">
+          <label htmlFor="input-path">Play with
+            <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
+              <option value="hands">Two hands</option>
+              <option value="keys">Keys</option>
+              <option value="touch">Touch</option>
+            </select>
+          </label>
+          <label htmlFor="chord-choice">Chord key
+            <select id="chord-choice" data-tool-input="chord" value={chordChoice} onChange={(e) => setChordChoice(e.target.value)}>
+              <option value="C">C major</option>
+              <option value="F">F major</option>
+              <option value="G">G major</option>
+            </select>
+          </label>
+          <label htmlFor="note-choice">Melody key
+            <select id="note-choice" data-tool-input="note" value={noteChoice} onChange={(e) => setNoteChoice(e.target.value)}>
+              <option value="E4">E4</option>
+              <option value="G4">G4</option>
+              <option value="B4">B4</option>
+            </select>
+          </label>
+          <button type="button" className="btn" data-jtbd-action="play" onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
+            Play chord and note
+          </button>
+        </div>
       </div>
       <div className="instrument-actions">
         <button type="button" className="btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
           {more ? "Hide extra chords" : "More chords"}
         </button>
-        <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
-          {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
+        <button type="button" className="btn" onClick={releaseChosen}>
+          Release
         </button>
         <button type="button" className="btn" aria-pressed={recording} data-action="record" onClick={() => void toggleRecord()}>
           {recording ? `Stop recording · ${elapsed}s` : capture === "finalizing" ? "Finishing…" : "Record"}
@@ -887,11 +1012,7 @@ export function Instrument() {
           ))}
         </div>
       ) : null}
-      <div className="camera-pane" hidden={!cameraOn && cameraState !== "failed" && cameraState !== "starting"}>
-        <video ref={videoRef} muted playsInline aria-label="Camera preview" />
-        <p>{cameraNote}</p>
-      </div>
-      {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
+
       <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
         <label htmlFor="take-access">Access
           <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
