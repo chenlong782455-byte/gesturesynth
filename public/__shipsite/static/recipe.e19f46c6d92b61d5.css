@@ -44,6 +44,13 @@ h2{font-size:1.45rem;margin:0 0 8px}
 .instrument-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
 .instrument-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .instrument-controls label,.record-row label{display:grid;gap:4px;font-size:0.85rem;color:var(--muted)}
+.instrument-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+	.instrument-head h2{margin:0}
+.instrument-head .btn.primary{min-width:min(100%,220px)}
+.camera-pane{position:relative;display:block;flex:1 1 100%;width:100%;min-height:180px;aspect-ratio:16/9;max-height:320px;background:#04140f;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+	.camera-pane[hidden]{display:none}
+.camera-preview{display:block;width:100%;height:100%;min-height:180px;object-fit:cover;transform:scaleX(-1);background:#062019}
+.camera-status{position:absolute;left:10px;right:10px;bottom:10px;margin:0;padding:8px 10px;background:color-mix(in srgb, var(--ink) 72%, transparent);border-radius:8px}
 select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;border-radius:8px;padding:8px 10px;color:var(--text)}
 .now-playing{margin:0;min-height:1.4em}
 .now-playing strong{color:var(--accent)}
@@ -78,6 +85,8 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .controls,.take-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
 .controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
 .controls select,.take-row select{min-height:40px}
+
+.camera-note{margin:0;color:var(--muted);font-size:0.9rem}
 .take-note{flex-basis:100%;margin:0;font-size:.82rem;color:var(--muted)}
 .faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}

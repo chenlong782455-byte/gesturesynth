@@ -362,6 +362,7 @@ export function Instrument() {
   const [exportReadout, setExportReadout] = useState("");
   const surfaceRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const frameRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
   const handChord = useRef<string | null>(null);
