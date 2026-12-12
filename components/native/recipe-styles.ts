@@ -6,6 +6,7 @@ export const recipeStyles: string = `
   --text:#F4F1E6;
   --muted:#C9D4C4;
   --accent:#E6F15A;
+  --on-accent:#12352C;
   --ink:#12352C;
   --line:#3D6A5C;
   --heading-font:Syne,sans-serif;
