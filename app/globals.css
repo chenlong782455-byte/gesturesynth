@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* The kit's primary button paints --on-accent on --accent. Without this token
+   the yellow button falls back to white (1.22:1 on /404/ and /_not-found/).
+   The recipe also sets it; this keeps the button readable wherever the kit loads. */
+:root {
+  --on-accent: var(--ink, #12352c);
+}
+
 /* This site's stylesheet. It is the site's own file: its engineer writes the
    design system here (the :root values, the base styles, anything else).
    The platform ships no values and no base styles. The block below only
