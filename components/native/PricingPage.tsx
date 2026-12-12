@@ -8,6 +8,11 @@ import type { NativePageProps } from "./types";
 
 const REFUND_LINE = "Cancel anytime in the billing portal: renewal stops, and access lasts through the period already paid. Within 7 days of a charge, ask for a refund through billing support. A proportional refund if our fault blocks a paid feature you already paid for.";
 
+/** Monthly Studio's first charge. Checkout applies the 7-day trial only to a
+ * first-time monthly purchase. Yearly has no trial: it is $90 today. */
+const MONTHLY_ENTRY = "Start Studio free for 7 days, then $9/month";
+const YEARLY_ENTRY = "Start Studio yearly at $90 today, then $90 yearly";
+
 const PLANS: ReadonlyArray<{
   id: string;
   name: string;
@@ -15,10 +20,27 @@ const PLANS: ReadonlyArray<{
   period: string;
   note: string;
   cta: string;
+  entry: string;
   recommended?: boolean;
 }> = [
-  { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making.", cta: "Get Studio" },
-  { id: "studio-annual", name: "Studio Annual", price: "$7.50", period: "/mo", note: "save 17% · billed $90 yearly", cta: "Get Studio annual", recommended: true },
+  {
+    id: "studio",
+    name: "Studio",
+    price: "Free for 7 days",
+    period: ", then $9/month",
+    note: "Free is 120 seconds per take. Studio is 300 seconds per take at 48000 Hz and 16-bit, plus lossless WAV and editable MIDI.",
+    cta: MONTHLY_ENTRY,
+    entry: MONTHLY_ENTRY,
+  },
+  {
+    id: "studio-annual",
+    name: "Studio Annual",
+    price: "$90",
+    period: " today, then $90 yearly",
+    note: "Yearly is charged $90 today and each year ($7.50/mo, 17% under $9/month). It has no free trial. Free is 120 seconds per take. Studio is 300 seconds per take at 48000 Hz and 16-bit, plus lossless WAV and editable MIDI.",
+    cta: YEARLY_ENTRY,
+    entry: YEARLY_ENTRY,
+  },
 ];
 
 export function PricingPage({ content, config }: NativePageProps) {
@@ -29,13 +51,12 @@ export function PricingPage({ content, config }: NativePageProps) {
         <h2 id="plans-title">Plans</h2>
         <div className="plan-grid">
           {PLANS.map((plan) => (
-            <article className={plan.recommended ? "plan recommended" : "plan"} key={plan.id}>
+            <article className={plan.recommended ? "plan recommended" : "plan"} key={plan.id} data-shipsite-paywall data-shipsite-moment="page" data-shipsite-offer={plan.id}>
               <h3>{plan.name}</h3>
-              <p className="price">
+              <p className="price" data-entry-offer={plan.entry}>
                 <span>{plan.price}</span>{plan.period}
-                {plan.id === "studio-annual" ? <small className="price-aside">{plan.note}</small> : null}
               </p>
-              {plan.id === "studio-annual" ? null : <p>{plan.note}</p>}
+              <p>{plan.note}</p>
               <p className="offer-terms" data-refund-cancel>
                 {REFUND_LINE}{" "}
                 <a href="/refund/">Refund and cancel terms</a>
@@ -45,6 +66,9 @@ export function PricingPage({ content, config }: NativePageProps) {
                   className="primary"
                   href={`/api/pay/checkout?plan=${plan.id}`}
                   data-shipsite-checkout
+                  data-shipsite-cta
+                  data-shipsite-moment="page"
+                  data-shipsite-offer={plan.id}
                   data-product={plan.id}
                 >
                   {plan.cta}

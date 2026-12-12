@@ -78,7 +78,7 @@ function checkoutAttribution(searchParams) {
   if (/^[a-f0-9]{16}$/i.test(ref)) out.shipsite_ref = ref;
   if (plain.test(offer)) out.shipsite_offer = offer;
   if (plain.test(variant)) out.shipsite_variant = variant;
-  if (["wait", "export", "limit", "result"].includes(moment)) out.shipsite_moment = moment;
+  if (["wait", "export", "limit", "result", "return", "page"].includes(moment)) out.shipsite_moment = moment;
   return out;
 }
 function paymentReady(env) {

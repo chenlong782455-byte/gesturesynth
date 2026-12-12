@@ -335,6 +335,20 @@ export function Instrument() {
     return synth.noteOn(voice, notes, voice);
   }, [logVoice, synth]);
   const notePlaySoundingRef = useRef<() => void>(() => {});
+  const playStarted = useRef(false);
+  const paidUse = useRef(false);
+  const playCompleted = useRef(false);
+  type RecordFn = (name: string, props: Record<string, string>) => void;
+  const metric = (name: string, toolId = "take-export") =>
+    (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.(name, { tool_id: toolId });
+  const notePlayStart = () => {
+    if (playStarted.current) return;
+    playStarted.current = true;
+    // "Used the tool": the selling funnel's tool_start, the first real play,
+    // distinct from opening the page (tool_open) and from task_start.
+    metric("tool_start", "gesturesynth-instrument");
+    metric("task_start", "gesturesynth-instrument");
+  };
   const playChord = useCallback(
     async (id: string, keepLatch = false) => {
       const next = chordById(id);
@@ -350,6 +364,7 @@ export function Instrument() {
           return;
         }
         setToolState("success");
+        notePlayStart();
         setChordReadout(next.label);
         setStatus(`${next.label} is sounding. Add a melody note on a narrow key.`);
         notePlaySoundingRef.current();
@@ -380,6 +395,7 @@ export function Instrument() {
           setStatus("Sound could not start in this browser. Press Play chord and note again.");
           return;
         }
+        notePlayStart();
         setNoteReadout(name);
         setStatus(`${name} is sounding.`);
         notePlaySoundingRef.current();
@@ -544,21 +560,16 @@ export function Instrument() {
 
   const retryNotes = useRef(false);
   const resultReported = useRef(false);
-  const playStarted = useRef(false);
-  const playCompleted = useRef(false);
-  type RecordFn = (name: string, props: Record<string, string>) => void;
-  const metric = (name: string, toolId = "take-export") =>
-    (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.(name, { tool_id: toolId });
-  const notePlayStart = () => {
-    if (playStarted.current) return;
-    playStarted.current = true;
-    metric("task_start", "gesturesynth-instrument");
-  };
   const notePlaySounding = () => {
     notePlayStart();
     if (playCompleted.current) return;
     playCompleted.current = true;
     metric("task_complete", "gesturesynth-instrument");
+    // The first sounding play on a paid plan is the funnel's first_paid_use.
+    if (plan.studio && !paidUse.current) {
+      paidUse.current = true;
+      (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.("first_paid_use", { plan: plan.tier });
+    }
   };
   notePlaySoundingRef.current = notePlaySounding;
   const exportNoted = useRef(false);

@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-const FUNNEL = ["page_view", "tool_open", "task_start", "tool_job", "task_error", "export"] as const;
+const FUNNEL = ["page_view", "tool_open", "tool_start", "task_start", "task_complete", "paywall_shown", "cta_click", "checkout_click", "checkout_start", "first_paid_use", "price_view", "tool_job", "task_error", "export"] as const;
 
 /** First-party analytics helper. Ids stay in lib/site-config.json; this only posts events. */
 export function SiteEvents() {
@@ -47,13 +47,29 @@ export function SiteEvents() {
       window.clarity?.("set", "funnel_step", name);
     };
     record("page_view", { entrance: entrance || otherHost, path: location.pathname });
+    if (location.pathname === "/" || location.pathname === "") record("tool_open", { tool_id: "gesturesynth-instrument" });
+    if (document.querySelector("[data-entry-offer], .plan-grid .price, [data-shipsite-paywall]")) {
+      record("price_view", { where: location.pathname === "/pricing/" || location.pathname === "/pricing" ? "pricing" : "offer" });
+    }
+    document.querySelectorAll("[data-shipsite-paywall]").forEach((card) => {
+      record("paywall_shown", {
+        moment: card.getAttribute("data-shipsite-moment") || "page",
+        offer_id: card.getAttribute("data-shipsite-offer") || "",
+        where: location.pathname,
+      });
+    });
     (window as Window & { shipsiteRecord?: typeof record }).shipsiteRecord = record;
     // The buy link is a server-rendered checkout link, so the checkout event
     // is captured here, in the same turn as the click, before the page unloads.
     const onCheckout = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[data-shipsite-checkout]");
       if (!link) return;
-      record("checkout", { plan: link.getAttribute("data-product") || "", where: "pricing" });
+      const plan = link.getAttribute("data-product") || link.getAttribute("data-shipsite-offer") || "";
+      const moment = link.getAttribute("data-shipsite-moment") || "page";
+      record("cta_click", { plan, offer_id: plan, moment, where: "pricing" });
+      record("checkout_click", { plan, where: "pricing" });
+      record("checkout", { plan, where: "pricing" });
+      record("checkout_start", { plan, where: "pricing" });
     };
     // Capture phase, same as checkout: a download unloads or navigates before a
     // button handler can post, so the export event has to leave with the click.
