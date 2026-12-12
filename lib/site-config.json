@@ -1,6 +1,6 @@
 {
-  "title": "Gesturesynth | Play Chords and Melodies in Your Browser",
-  "description": "Play chords and melodies with your keyboard, touch, or hand gestures. Try the instrument without a camera and record your playing locally.",
+  "title": "Gesture synth: play chords and notes free",
+  "description": "A free gesture synth and hand synthesizer: the same chords and notes from letter keys, touch, or two hands on camera. Not a theremin, and not another product of that name.",
   "brandName": "Gesturesynth",
   "domain": "gesturesynth.shipsite-preview.dev",
   "language": "en",
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Gesturesynth: play chords and melodies free",
-      "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+      "title": "Gesture synth: play chords and notes free",
+      "description": "A free gesture synth and hand synthesizer: the same chords and notes from letter keys, touch, or two hands on camera. Not a theremin, and not another product of that name.",
       "index": true,
       "canonical": "/",
       "navLabel": "Gesturesynth",

@@ -1,8 +1,8 @@
 {
-  "title": "Gesturesynth: play chords and melodies free",
-  "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
-  "h1": "Gesturesynth: play chords and melodies",
-  "heroText": "Gesturesynth is a free browser instrument for people who want a short tune on a break. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. This is an independent site, not Eric Wei's Gesture Synth.",
+  "title": "Gesture synth: play chords and notes free",
+  "description": "A free gesture synth and hand synthesizer: the same chords and notes from letter keys, touch, or two hands on camera. Not a theremin, and not another product of that name.",
+  "h1": "A gesture synth for chords and notes",
+  "heroText": "Gesturesynth is a free browser instrument for people who want a short tune on a break. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. As a gesture synth, and as a hand synthesizer, letter keys, touch, and two hands on camera play the same chords and notes. Pitches are the keys you choose, not a continuous theremin glide. This is an independent site, not Eric Wei's Gesture Synth.",
   "ctas": [
     {
       "label": "Play a chord now",
@@ -58,25 +58,25 @@
       ]
     },
     {
-      "id": "gesture-controls",
-      "title": "Two hands, two jobs",
-      "body": "Hand gestures give the chord to one hand and the notes to the other. Switching among keys, touch, and hands does not reset the music.",
+      "id": "hand-synthesizer",
+      "title": "One hand synthesizer, three ways in",
+      "body": "This page is the hand synthesizer. There is no separate instrument for hands. Keyboard, touch, and both hands light the same chord keys and the same note keys.",
       "items": [
         {
-          "title": "Chord hand",
-          "body": "That hand chooses which chord is sounding while the other hand plays."
+          "title": "Letter keys",
+          "body": "A letter key plays that note. Wide keys hold a chord. Narrow keys add a single note over it."
         },
         {
-          "title": "Note hand",
-          "body": "Notes follow the second hand and end when that hand drops the gesture."
+          "title": "Touch",
+          "body": "The same keys are on the screen. A touch starts the sound before any camera prompt."
         },
         {
-          "title": "Lost hand",
-          "body": "Cover a hand, or step out of frame, and that hand's sound stops. It does not keep ringing on a guess."
+          "title": "Two hands",
+          "body": "One hand chooses the chord. The other plays notes, and those notes stop when that hand drops. Cover a hand and only that hand's sound stops."
         },
         {
-          "title": "One hand first",
-          "body": "The chord can sound from one hand before the note hand plays."
+          "title": "Not a theremin",
+          "body": "Pitches are the keys you choose, not a continuous glide. Moving a hand does not sweep the pitch between notes."
         }
       ]
     },
@@ -122,8 +122,8 @@
         "@type": "WebPage",
         "@id": "https://site.example/#webpage",
         "url": "https://site.example/",
-        "name": "Gesturesynth: play chords and melodies free",
-        "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+        "name": "Gesture synth: play chords and notes free",
+        "description": "A free gesture synth and hand synthesizer: the same chords and notes from letter keys, touch, or two hands on camera. Not a theremin, and not another product of that name.",
         "isPartOf": {
           "@id": "https://site.example/#website"
         },
@@ -160,7 +160,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "A browser instrument that turns keyboard presses, screen touches, or two hands on a webcam into chords and melody notes, and records the instrument audio locally.",
+        "description": "A free gesture synth and hand synthesizer: the same chords and notes from letter keys, touch, or two hands on camera. Not a theremin, and not another product of that name.",
         "publisher": {
           "@id": "https://site.example/#org"
         }
