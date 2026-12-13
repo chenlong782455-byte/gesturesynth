@@ -9,7 +9,7 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Gesturesynth: play chords and melodies free",
+      "title": "Gesture synth: play chords and melodies free",
       "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
       "index": true,
       "canonical": "/",
@@ -101,6 +101,54 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/hand-synthesizer/",
+      "contentKey": "hand-synthesizer",
+      "title": "Hand synthesizer: two hands, one keybed",
+      "description": "This hand synthesizer is the same two-voice keybed: wide keys hold chords, narrow keys add the printed note, and the letter on the key is the note that sounds. Camera optional. Recording stays on this device.",
+      "h1": "A hand synthesizer you can play with or without the camera",
+      "index": true,
+      "canonical": "/hand-synthesizer/",
+      "navLabel": "Hand synthesizer",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/hand-synthesizer/",
+      "coverageMode": "native",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": ["ready"],
+      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "copyContractRef": null,
+      "verdict": "native",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/gesture-synth-tutorial/",
+      "contentKey": "gesture-synth-tutorial",
+      "title": "Gesture synth tutorial: play the keybed",
+      "description": "A short gesture synth tutorial for this browser instrument: match letter keys to the marks, play without the camera, hold a chord with one hand and a single note with the other, and keep the recording on this device.",
+      "h1": "Gesture synth tutorial",
+      "index": true,
+      "canonical": "/gesture-synth-tutorial/",
+      "navLabel": "Gesture synth tutorial",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/gesture-synth-tutorial/",
+      "coverageMode": "native",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": ["ready"],
+      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "copyContractRef": null,
+      "verdict": "native",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
     },
     {
       "path": "/privacy/",
@@ -272,6 +320,14 @@
     {
       "label": "Gesturesynth",
       "href": "/"
+    },
+    {
+      "label": "Hand synthesizer",
+      "href": "/hand-synthesizer/"
+    },
+    {
+      "label": "Tutorial",
+      "href": "/gesture-synth-tutorial/"
     },
     {
       "label": "Pricing",

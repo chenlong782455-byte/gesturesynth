@@ -1,0 +1,64 @@
+{
+  "title": "Hand synthesizer: two hands, one keybed",
+  "description": "This hand synthesizer is the same two-voice keybed: wide keys hold chords, narrow keys add the printed note, and the letter on the key is the note that sounds. Camera optional. Recording stays on this device.",
+  "h1": "A hand synthesizer you can play with or without the camera",
+  "heroText": "This hand synthesizer is the same two-voice keybed as the instrument on the home page. One hand holds a chord on a wide key. The other hand adds a single note on a narrow key. Keyboard, touch, and two hands all play those same chords and notes. The camera is optional, and a take stays on this device.",
+  "ctas": [
+    {
+      "label": "Play the instrument",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "two-hands",
+      "title": "What each hand does",
+      "body": "The keybed is split by job, not by pitch range. The chord hand and the note hand sound together, and neither hand has to be on camera.",
+      "items": [
+        {
+          "title": "Wide keys hold chords",
+          "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds: Z is C, X is D, V is E, N is F, M is G, comma is A, and period is B. The upper row adds the sharp chords: Q, W, E, R, T, Y, U, I, and O."
+        },
+        {
+          "title": "Narrow keys add the printed note",
+          "body": "A narrow key adds one melody note on top of the chord. The letter on that key is the note that sounds, from C4 through B5 across the letter rows. Press the chord key and a narrow key together and both voices play."
+        }
+      ]
+    },
+    {
+      "id": "without-a-camera",
+      "title": "The camera is not the instrument",
+      "body": "Sound works as soon as you press a key or touch a key on the screen. Allowing the camera lets two hands stand in for those same keys: one hand for the chord, one hand for the single note. Decline the camera and the keybed still plays. There is no continuous pitch and no glissando; each key is a chord or a printed note.",
+      "steps": [
+        {
+          "title": "Keyboard",
+          "body": "Press the letter that matches the mark on the key. That letter is the note, or the chord root, that sounds."
+        },
+        {
+          "title": "Touch",
+          "body": "Tap or hold the same wide and narrow keys on the screen. Touch and keyboard share one keybed."
+        },
+        {
+          "title": "Two hands",
+          "body": "If you allow the camera, one hand holds the chord and the other adds the single note. The mapping is the same as the keys."
+        }
+      ]
+    },
+    {
+      "id": "recording",
+      "title": "Recording stays on this device",
+      "body": "Start a take from the instrument, play, then stop. The audio is kept in this browser until you download it. Nothing about the take is uploaded as part of playing."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need the camera to use this hand synthesizer?",
+      "answer": "No. Keyboard and touch play the same chords and notes. The camera is an optional way to use two hands on the same keybed."
+    },
+    {
+      "question": "Does a key slide between pitches?",
+      "answer": "No. Wide keys hold a chord. Narrow keys add the printed note. There is no continuous pitch."
+    }
+  ]
+}

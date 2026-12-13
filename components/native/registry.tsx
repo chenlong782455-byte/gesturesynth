@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import type { NativePageProps } from "./types";
 import { HomePage } from "./HomePage";
 import { AboutPage } from "./AboutPage";
+import { HandSynthesizerPage } from "./HandSynthesizerPage";
+import { GestureSynthTutorialPage } from "./GestureSynthTutorialPage";
 import { PricingPage } from "./PricingPage";
 import { AccountPage } from "./AccountPage";
 import { ContactPage } from "./ContactPage";
@@ -13,6 +15,8 @@ export type { NativePageProps } from "./types";
 export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
   "/": HomePage,
   "/about": AboutPage,
+  "/hand-synthesizer": HandSynthesizerPage,
+  "/gesture-synth-tutorial": GestureSynthTutorialPage,
   "/pricing": PricingPage,
   "/account": AccountPage,
   "/contact": ContactPage,
