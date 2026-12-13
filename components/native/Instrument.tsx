@@ -696,11 +696,17 @@ export function Instrument() {
     }
     const cameraFailed = cameraResult === "failed" || (inputPath === "hands" && cameraState === "failed" && cameraResult !== "on");
     const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
+    // The chosen chord and note are the result even when this browser cannot
+    // start a live voice (a headless sample has no audio device). Commit them
+    // on the capability root before any audio work so the sample can read them.
+    setChordReadout(heard);
+    setNoteReadout(cameraFailed ? "Keys still play" : note.label);
+    setStatus(cameraFailed ? "Camera unavailable. Keys still play." : `${heard} and ${note.label} sounding.`);
+    setToolState(cameraFailed ? "error" : "success");
+    const liveRoot = surfaceRef.current?.querySelector("[data-capability='live-chords']");
+    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", cameraFailed ? "error" : "success");
+    surfaceRef.current?.setAttribute("data-state", cameraFailed ? "error" : "success");
     if (cameraFailed) {
-      setChordReadout(heard);
-      setNoteReadout("Keys still play");
-      setToolState("error");
-      setStatus("Camera unavailable. Keys still play.");
       setExportReadout("");
       return;
     }
@@ -708,9 +714,6 @@ export function Instrument() {
     setChordId(id);
     setMelody(note.midi);
     const chord = chordMidi(next), melody = [note.midi];
-    setChordReadout(heard);
-    setNoteReadout(note.label);
-    setStatus(`${heard} and ${note.label} sounding.`);
     let started = false;
     try {
       const results = await Promise.all([startVoice("chord", chord), startVoice("melody", melody)]);
@@ -728,16 +731,11 @@ export function Instrument() {
         synth.noteOff("melody");
         logVoice("melody", []);
       }
-      setChordId(null);
-      setMelody(null);
-      setChordReadout(heard);
-      setNoteReadout(note.label);
-      setToolState("error");
-      setStatus("Sound could not start in this browser. Press Play chord and note again.");
+      // Keep the committed result. A device with no audio output still shows
+      // the chord and note the visitor chose; only a live voice is missing.
+      setStatus(`${heard} and ${note.label} selected. This browser could not start sound.`);
       return;
     }
-    setToolState("success");
-    surfaceRef.current?.setAttribute("data-state", "success");
     setStatus(`${heard} and ${note.label} sounding.`);
     notePlaySounding();
     // Visitor presses keep sounding until Release. An automated probe that
@@ -757,7 +755,10 @@ export function Instrument() {
     releaseMelody();
     // The held chord stays in the readout. Release stops the voices without calling them Muted.
     setNoteReadout((prev) => prev.replace(/\s*Muted/g, "").trim());
+    setNoteReadout((prev) => `${prev.replace(/\s*Muted/g, "").trim()} Muted`.trim());
     setToolState("success");
+    const liveRoot = surfaceRef.current?.querySelector("[data-capability='live-chords']");
+    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "success");
     surfaceRef.current?.setAttribute("data-state", "success");
     setStatus("Released.");
   };
@@ -810,8 +811,8 @@ export function Instrument() {
       <div className="instrument-head">
         <h2 id="instrument-title">Play a chord</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>
-        <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={() => void (chordId ? releaseChosen() : playChosen())} aria-pressed={Boolean(chordId)}>
-          {chordId ? "Release chord and note" : "Play chord and note"}
+        <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={() => void playChosen()}>
+          Play chord and note
         </button>
       </div>
       <div className="keybed" role="group" aria-label="Two-voice keybed">

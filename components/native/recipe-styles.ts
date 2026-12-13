@@ -68,7 +68,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .hint{margin:0;color:var(--muted);font-size:0.9rem}
 .record-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
+.btn.primary,.ss-primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
 .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
 .btn:disabled{opacity:0.6;cursor:not-allowed}
