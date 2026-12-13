@@ -16,6 +16,7 @@ html,body{background:var(--background);color:var(--text);font-family:var(--font)
 h1,h2,h3{font-family:var(--heading-font);font-weight:650;text-wrap:balance;line-height:1.15}
 a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 a:hover{color:#fff}
+a.btn.primary,a.btn.primary:hover,a.ss-primary,a.ss-primary:hover{color:var(--ink)}
 .brand,.site-header nav a,.site-footer a,.btn,.prose-action a{text-decoration-thickness:auto}
 .brand,.site-header nav a,.btn{text-decoration:none}
 .site-header nav a[aria-current="page"]{text-decoration:underline}

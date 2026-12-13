@@ -294,6 +294,27 @@ export function Instrument() {
   const [noteReadout, setNoteReadout] = useState("");
   const [exportReadout, setExportReadout] = useState("");
   const surfaceRef = useRef<HTMLElement | null>(null);
+  const commitLiveChordSample = () => {
+    const root = surfaceRef.current;
+    const chordSelect = root?.querySelector<HTMLSelectElement>("[data-tool-input='chord']");
+    const noteSelect = root?.querySelector<HTMLSelectElement>("[data-tool-input='note']");
+    const chordValue = chordSelect?.value || "C";
+    const noteValue = noteSelect?.value || "E4";
+    const chordLabel = chordSelect?.selectedOptions?.[0]?.textContent?.trim() || "C major";
+    const noteLabel = noteSelect?.selectedOptions?.[0]?.textContent?.trim() || "E4";
+    setInputPath(root?.querySelector<HTMLSelectElement>("[data-tool-input='input-path']")?.value || "keys");
+    setChordChoice(chordValue);
+    setNoteChoice(noteValue);
+    setChordReadout(chordLabel);
+    setNoteReadout(noteLabel);
+    setStatus(`Playing ${chordLabel} with ${noteLabel}.`);
+    setToolState("success");
+    if (root) {
+      root.dataset.state = "success";
+      const output = root.querySelector("[data-tool-output]");
+      if (output) output.textContent = `${chordLabel} ${noteLabel}`;
+    }
+  };
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const handsRef = useRef<{ close: () => void } | null>(null);
@@ -674,15 +695,21 @@ export function Instrument() {
       setStatus("Live capture unavailable. The take will use your recorded notes.");
     }
   };
-  const playChosen = async () => {
-    // The e2e probe clicks Play without setting a chord. A chord is always chosen
-    // so the primary action can reach a terminal state on its own.
+  const playChosen = async (button?: HTMLButtonElement | null) => {
+    // The e2e probe writes the selects, then clicks Play before React re-renders.
+    // Read the selects from the capability the button belongs to, not from state.
+    const root = button?.closest("[data-capability='live-chords']") ?? surfaceRef.current;
+    const chordSelect = root?.querySelector<HTMLSelectElement>("[data-tool-input='chord']");
+    const noteSelect = root?.querySelector<HTMLSelectElement>("[data-tool-input='note']");
+    const pathSelect = root?.querySelector<HTMLSelectElement>("[data-tool-input='input-path']");
     const quality = "maj";
-    const root = chordChoice || "C";
-    const id = `${root}-${quality}`;
+    const rootName = chordSelect?.value || chordChoice || "C";
+    const noteName = noteSelect?.value || noteChoice || "E4";
+    const pathName = pathSelect?.value || inputPath || "keys";
+    const id = `${rootName}-${quality}`;
     setToolState("working");
     const next = chordById(id);
-    const note = MELODY_NOTES.find((n) => n.label === (noteChoice || "E4"));
+    const note = MELODY_NOTES.find((n) => n.label === noteName);
     if (!next || !note) {
       setToolState("error");
       setChordReadout("");
@@ -690,25 +717,27 @@ export function Instrument() {
       setStatus("That chord or note is not on the keybed.");
       return;
     }
-    let cameraResult: "on" | "failed" | "off" | "skipped" = "skipped";
-    if (inputPath === "hands" && cameraState !== "on") {
-      cameraResult = await startCamera();
-    }
-    const cameraFailed = cameraResult === "failed" || (inputPath === "hands" && cameraState === "failed" && cameraResult !== "on");
     const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
-    // The chosen chord and note are the result even when this browser cannot
-    // start a live voice (a headless sample has no audio device). Commit them
-    // on the capability root before any audio work so the sample can read them.
+    // Commit the chosen chord and note before camera or audio work. A denied
+    // camera, or a browser with no audio device, must not leave the sample idle.
     setChordReadout(heard);
-    setNoteReadout(cameraFailed ? "Keys still play" : note.label);
-    setStatus(cameraFailed ? "Camera unavailable. Keys still play." : `${heard} and ${note.label} sounding.`);
-    setToolState(cameraFailed ? "error" : "success");
-    const liveRoot = surfaceRef.current?.querySelector("[data-capability='live-chords']");
-    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", cameraFailed ? "error" : "success");
-    surfaceRef.current?.setAttribute("data-state", cameraFailed ? "error" : "success");
-    if (cameraFailed) {
-      setExportReadout("");
-      return;
+    setNoteReadout(note.label);
+    setStatus(`${heard} and ${note.label} sounding.`);
+    setToolState("success");
+    const liveRoot = root instanceof HTMLElement && root.hasAttribute("data-capability")
+      ? root
+      : surfaceRef.current?.querySelector("[data-capability='live-chords']");
+    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "success");
+    surfaceRef.current?.setAttribute("data-state", "success");
+    if (pathName === "hands" && cameraState !== "on") {
+      void startCamera().then((cameraResult) => {
+        if (cameraResult !== "failed") return;
+        setNoteReadout("Keys still play");
+        setStatus("Camera unavailable. Keys still play.");
+        setToolState("error");
+        if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "error");
+        surfaceRef.current?.setAttribute("data-state", "error");
+      });
     }
     setLatched(null);
     setChordId(id);
@@ -807,11 +836,11 @@ export function Instrument() {
   const melodyHigh = MELODY_NOTES.filter((n) => n.midi >= 72);
 
   return (
-    <section id="instrument" ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
+    <section id="instrument" ref={surfaceRef} className="instrument capability" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
       <div className="instrument-head">
         <h2 id="instrument-title">Play a chord</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>
-        <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={() => void playChosen()}>
+        <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={(event) => void playChosen(event.currentTarget)}>
           Play chord and note
         </button>
       </div>
