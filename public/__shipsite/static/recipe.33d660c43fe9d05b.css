@@ -23,6 +23,8 @@ a.btn.primary,a.btn.primary:hover,a.ss-primary,a.ss-primary:hover{color:var(--in
 .prose a,.faq-list a,.hero-text a,.lede a,.checked a,p a,li a,.item-list a{text-decoration:underline;text-underline-offset:3px}
 button,input,select,textarea{font:inherit;color:var(--text)}
 button,input,select{min-height:44px}
+button,a,summary,[role="button"]{cursor:pointer}
+button.text-link{display:inline-flex;align-items:center;background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:24px;min-width:24px;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip{position:absolute;left:12px;top:-80px;background:var(--accent);color:var(--ink);padding:10px 16px;min-height:44px;z-index:5}
 .skip:focus{top:8px}
@@ -31,12 +33,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-header nav ul{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .site-header nav a{display:inline-block;padding:10px 12px;color:var(--text);text-decoration:none}
 .site-header nav a[aria-current="page"]{color:var(--accent)}
-.page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;overflow-x:clip}
+.page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;min-width:0}
+	.page > *{min-width:0;max-width:100%}
 .page-wide{max-width:1120px}
 .page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:65ch;width:auto;box-sizing:border-box}
-.pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .plan-note,.pricing-page .offer-terms,.pricing-page .results-proof,.pricing-page .plan p{display:block;width:65ch;max-width:65ch;min-width:45ch;box-sizing:border-box}
-		.pricing-page .plan-grid{grid-template-columns:minmax(65ch,1fr);justify-content:start;max-width:none}
-		.pricing-page .plan{max-width:none;min-width:65ch;overflow:visible}
+.pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .results-proof{display:block;width:auto;max-width:65ch;min-width:0;box-sizing:border-box}
+.pricing-page .plan-note,.pricing-page .plan p{display:block;width:auto;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+	.pricing-page .offer-terms{display:block;width:auto;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;margin:12px 0}
+	.pricing-page .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;justify-content:stretch;max-width:none;min-width:0;width:100%}
+	.pricing-page .plan{max-width:none;min-width:0;overflow:visible}
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
 .lede{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
 .prose-action{margin:8px 0 16px}
@@ -110,9 +115,9 @@ textarea{min-height:140px}
 .site-footer nav a{display:inline-block;padding:4px 0}
 .site-footer a{color:var(--muted);text-decoration:none}
 @media (max-width:800px){
-			  .feature-grid,.plan-grid{grid-template-columns:1fr}
-			  .pricing-page .plan-grid{grid-template-columns:minmax(0,1fr)}
-				  .pricing-page .plan p,.pricing-page .prose p,.pricing-page .lede p{width:min(65ch,100%);max-width:min(65ch,100%);min-width:0}
+					  .feature-grid{grid-template-columns:1fr}
+					  .plan-grid,.pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+					  .pricing-page .plan p,.pricing-page .prose p,.pricing-page .lede p{width:auto;max-width:100%;min-width:0}
   .take-row .btn.tonal{min-width:0;width:100%}
   .table-wrap table{min-width:540px}
   .keybed{gap:6px}
@@ -180,7 +185,14 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px clamp(22px,3vw,36px)}}
 @media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
 .steps-list li+li{margin-top:14px}
+button,a,[role="button"]{cursor:pointer}
+button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:24px;cursor:pointer}
+@media (min-width:801px){
+  .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:640px){
+  .feature-grid{grid-template-columns:minmax(0,1fr)}
+  .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .table-wrap{overflow-x:visible}
   .table-wrap table{min-width:0;width:100%}
   .table-wrap th,.table-wrap td{padding:8px 6px;font-size:.82rem;overflow-wrap:break-word}

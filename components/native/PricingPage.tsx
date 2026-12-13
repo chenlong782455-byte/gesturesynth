@@ -35,10 +35,6 @@ export function PricingPage({ content, config }: NativePageProps) {
                 <span>{plan.price}</span>{plan.period}
               </p>
               <p className="plan-note">{plan.note}</p>
-              <p className="offer-terms" data-refund-cancel>
-                {REFUND_LINE}{" "}
-                <a href="/refund/">Refund and cancel terms</a>
-              </p>
               <p>
                 <a
                   className="primary"
@@ -52,6 +48,10 @@ export function PricingPage({ content, config }: NativePageProps) {
             </article>
           ))}
         </div>
+        <p className="offer-terms" data-refund-cancel>
+          {REFUND_LINE}{" "}
+          <a href="/refund/">Refund and cancel terms</a>
+        </p>
         <ResultsProof />
         <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
         <p>
