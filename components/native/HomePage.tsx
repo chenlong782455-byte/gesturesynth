@@ -54,6 +54,10 @@ export function HomePage({ content, config }: NativePageProps) {
           </div>
         </section>
       ) : null}
+      <section className="home-section home-close" id="play-again-close">
+        <p>The keys are still on this page.</p>
+        <p><a className="text-link" href="#instrument">Play chord and note</a></p>
+      </section>
     </main>
     </SiteChrome>
   );

@@ -23,7 +23,7 @@ const PLANS: ReadonlyArray<{
 
 export function PricingPage({ content, config }: NativePageProps) {
   return (
-    <PageShell config={config} content={content}>
+    <PageShell config={config} content={content} wide pageClass="pricing-page">
       <LastChecked at="2026-12-01" />
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title">Plans</h2>
@@ -34,7 +34,7 @@ export function PricingPage({ content, config }: NativePageProps) {
               <p className="price">
                 <span>{plan.price}</span>{plan.period}
               </p>
-              <p>{plan.note}</p>
+              <p className="plan-note">{plan.note}</p>
               <p className="offer-terms" data-refund-cancel>
                 {REFUND_LINE}{" "}
                 <a href="/refund/">Refund and cancel terms</a>

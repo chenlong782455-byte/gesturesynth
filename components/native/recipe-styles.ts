@@ -33,6 +33,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-header nav a[aria-current="page"]{color:var(--accent)}
 .page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;overflow-x:clip}
 .page-wide{max-width:1120px}
+.page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:65ch;width:auto;box-sizing:border-box}
+.pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .plan-note,.pricing-page .offer-terms,.pricing-page .results-proof,.pricing-page .plan p{display:block;width:65ch;max-width:65ch;min-width:45ch;box-sizing:border-box}
+		.pricing-page .plan-grid{grid-template-columns:minmax(65ch,1fr);justify-content:start;max-width:none}
+		.pricing-page .plan{max-width:none;min-width:65ch;overflow:visible}
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
 .lede{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
 .prose-action{margin:8px 0 16px}
@@ -76,13 +80,16 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .feature-grid article,.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .steps{padding-left:1.2rem}
-.controls,.take-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
-.controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
-.controls select,.take-row select{min-height:40px}
-.take-note{flex-basis:100%;margin:0;font-size:.82rem;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
+	.controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
+	.controls select,.take-row select{min-height:40px}
+	.take-row{display:grid;grid-template-columns:minmax(420px,46%) minmax(0,1fr);gap:10px 16px;align-items:center;width:100%;justify-items:stretch}
+			.take-row .btn.tonal{grid-column:1;grid-row:1 / span 3;width:100%;min-width:420px;max-width:none;min-height:72px;justify-self:stretch;font-size:1.2rem;padding:18px 32px}
+			.take-row [data-tool-output],.take-row .take-note{grid-column:2;max-width:65ch}
+		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
 .faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
-.plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:none;justify-content:stretch;margin-inline:0}
 .plan .price span{font-family:var(--heading-font);font-size:32px;color:var(--accent)}
 .plan .price-aside{display:inline;margin-left:10px;font-size:0.95rem;font-weight:650;color:var(--text);letter-spacing:0;text-transform:none;vertical-align:middle}
 .plan.recommended{outline:2px solid var(--accent)}
@@ -100,7 +107,11 @@ textarea{min-height:140px}
 .site-footer nav a{display:inline-block;padding:4px 0}
 .site-footer a{color:var(--muted);text-decoration:none}
 @media (max-width:800px){
-  .feature-grid,.plan-grid{grid-template-columns:1fr}
+			  .feature-grid,.plan-grid{grid-template-columns:1fr}
+			  .pricing-page .plan-grid{grid-template-columns:minmax(0,1fr)}
+				  .pricing-page .plan p,.pricing-page .prose p,.pricing-page .lede p{width:min(65ch,100%);max-width:min(65ch,100%);min-width:0}
+  .take-row{grid-template-columns:minmax(0,1fr)}
+	  .take-row .btn.tonal,.take-row [data-tool-output],.take-row .take-note{grid-column:1;min-width:0;width:100%}
   .table-wrap table{min-width:540px}
   .keybed{gap:6px}
   .piano{--black-h:42px}

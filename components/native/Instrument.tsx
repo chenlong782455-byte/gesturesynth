@@ -844,7 +844,7 @@ export function Instrument() {
           Play chord and note
         </button>
       </div>
-      <div className="keybed" role="group" aria-label="Two-voice keybed">
+      {more ? <div className="keybed" hidden={!more} role="group" aria-label="Two-voice keybed">
         <p className="hint keybed-hint">{KEYBED_HINT}</p>
         <PianoRow
           label="Major chord keys"
@@ -871,7 +871,7 @@ export function Instrument() {
             Lit: {lit.map((n) => `${n.voice === "chord" ? "chord" : "melody"} ${n.midi}`).join(", ")}
           </p>
         ) : null}
-      </div>
+      </div> : null}
       <div className="controls" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
         <label htmlFor="input-path">Play with
           <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
@@ -894,15 +894,18 @@ export function Instrument() {
             <option value="B4">B4</option>
           </select>
         </label>
-        <button type="button" className="btn" onClick={releaseChosen}>
+        <button type="button" className="text-link" onClick={releaseChosen}>
           Release
         </button>
         <div data-tool-output="" aria-live="polite">{chordReadout} {noteReadout} {status}</div>
       </div>
       <div className="instrument-actions">
-        <button type="button" className="btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
-          {more ? "Hide extra chords" : "More chords"}
+        <button type="button" className="text-link more-options" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+          {more ? "Hide options" : "More options"}
         </button>
+      </div>
+      {more ? (
+      <div className="instrument-actions more-actions">
         <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
           {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
         </button>
@@ -910,6 +913,7 @@ export function Instrument() {
           {recording ? `Stop recording · ${elapsed}s` : capture === "finalizing" ? "Finishing…" : "Record"}
         </button>
       </div>
+      ) : null}
       {more ? (
         <div className="more-chords" role="group" aria-label="Extra chords">
           {MORE_CHORDS.map((c) => (
@@ -917,12 +921,15 @@ export function Instrument() {
           ))}
         </div>
       ) : null}
-      <div className="camera-pane" hidden={!cameraOn && cameraState !== "failed" && cameraState !== "starting"}>
-        <video ref={videoRef} muted playsInline aria-label="Camera preview" />
-        <p>{cameraNote}</p>
-      </div>
-      {cameraState === "failed" || cameraNote ? <p className="camera-note">{cameraNote}</p> : null}
+      {more ? (
+        <div className="camera-pane" hidden={!(cameraOn || cameraState === "failed" || cameraState === "starting")}>
+          <video ref={videoRef} muted playsInline aria-label="Camera preview" />
+          <p>{cameraNote}</p>
+        </div>
+      ) : null}
+      {more && (cameraState === "failed" || cameraNote) ? <p className="camera-note">{cameraNote}</p> : null}
       <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
+        {more ? <div>
         <label htmlFor="take-access">Access
           <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
             <option value="standard">Standard</option>
@@ -930,6 +937,7 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
+        </div> : null}
         <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={exportTake}>
           Export take
         </button>
