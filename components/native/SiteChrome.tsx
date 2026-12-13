@@ -9,6 +9,8 @@ const NAV = [
   { href: "/", label: "Play" },
   { href: "/pricing/", label: "Pricing" },
   { href: "/about/", label: "About" },
+  { href: "/hand-synthesizer/", label: "Hand synthesizer" },
+  { href: "/gesture-synth-tutorial/", label: "Tutorial" },
   { href: "/contact/", label: "Contact" },
 ] as const;
 
@@ -68,6 +70,8 @@ export function SiteChrome({
             <li><a href="/api/pay/portal" data-shipsite-billing-portal>Manage subscription</a></li>
             <li><Link href="/contact/">Contact</Link></li>
             <li><Link href="/about/">About</Link></li>
+            <li><Link href="/hand-synthesizer/">Hand synthesizer</Link></li>
+            <li><Link href="/gesture-synth-tutorial/">Gesture synth tutorial</Link></li>
             <li><Link href="/privacy/">Privacy</Link></li>
             <li><Link href="/terms/">Terms</Link></li>
             <li><Link href="/refund/">Refunds</Link></li>

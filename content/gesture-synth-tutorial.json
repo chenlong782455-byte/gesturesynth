@@ -1,0 +1,74 @@
+{
+  "title": "Gesture synth tutorial: play the keybed",
+  "description": "A short gesture synth tutorial for this browser instrument: match letter keys to the marks, play without the camera, hold a chord with one hand and a single note with the other, and keep the recording on this device.",
+  "h1": "Gesture synth tutorial",
+  "heroText": "This gesture synth tutorial uses the controls on the instrument, not a diagram of someone else's hands. Letter keys match the marks on the keys. Sound works without the camera. One hand plays chords and one hand plays single notes. When you record, the take stays on this device.",
+  "ctas": [
+    {
+      "label": "Open the instrument",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "letters",
+      "title": "Match the letter to the mark",
+      "body": "Every playable key shows a letter. That letter is the keyboard key that sounds it. Press Z and you get the C chord marked Z. Press the letter on a narrow key and you get the note printed on that key. If a mark and a press disagree, trust the letter on the key.",
+      "steps": [
+        {
+          "title": "Find the mark",
+          "body": "Look at the letter printed on the key you want, not at a chart beside the page."
+        },
+        {
+          "title": "Press that letter",
+          "body": "The same letter on your keyboard plays that key. Touching the key does the same thing."
+        },
+        {
+          "title": "Release to stop",
+          "body": "A held key keeps sounding. Let go, or use Release on the instrument, and that voice stops."
+        }
+      ]
+    },
+    {
+      "id": "camera-off",
+      "title": "Play with the camera off",
+      "body": "You do not have to allow the camera to hear a chord. Press a key or touch the keybed first. The camera, if you allow it later, only stands in for the same keys. Declining it does not mute the instrument and does not lock any key."
+    },
+    {
+      "id": "one-hand-each",
+      "title": "One hand for chords, one hand for notes",
+      "body": "Use one hand on the wide keys. Those hold chords, and the letter on the wide key is the chord root that sounds. Use the other hand on the narrow keys. Those add one printed note at a time. You can do both jobs from the keyboard alone, or let two hands on camera take the same two jobs. This is not a slide between pitches: each press is a chord or a single printed note.",
+      "items": [
+        {
+          "title": "Chord hand",
+          "body": "Hold one wide key. The chord stays until you release it. Sharp chords sit on the upper letter row."
+        },
+        {
+          "title": "Note hand",
+          "body": "Tap a narrow key while the chord is held. You hear the chord plus that one note."
+        }
+      ]
+    },
+    {
+      "id": "keep-the-take",
+      "title": "Keep the recording on this device",
+      "body": "Record from the instrument after you can hear a chord. Stop when the phrase is done. The take is stored in this browser. Download it if you want a file; leaving the page without downloading does not send the audio anywhere."
+    },
+    {
+      "id": "back-to-play",
+      "title": "Play it on the instrument",
+      "body": "The tutorial stops here. The keys, the camera choice, and Record are on the instrument, not on this page."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Where do I play after this gesture synth tutorial?",
+      "answer": "On the instrument at the home page. This page only explains the controls."
+    },
+    {
+      "question": "Will the pitch glide if I move my hand?",
+      "answer": "No. The instrument plays chords and printed notes. It does not play a continuous glissando."
+    }
+  ]
+}
