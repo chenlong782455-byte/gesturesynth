@@ -5,9 +5,9 @@
   "heroText": "Gesturesynth is a free browser instrument for people who want a short tune on a break. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. This is an independent site, not Eric Wei's Gesture Synth.",
   "ctas": [
     {
-      "label": "Play a chord now",
+      "label": "Back to the keys",
       "href": "/#instrument",
-      "primary": true
+      "primary": false
     },
     {
       "label": "How the instrument works",

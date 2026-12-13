@@ -17,8 +17,8 @@ const PLANS: ReadonlyArray<{
   cta: string;
   recommended?: boolean;
 }> = [
-  { id: "studio", name: "Studio", price: "$9", period: "/ month", note: "For the month you are making.", cta: "Get Studio" },
-  { id: "studio-annual", name: "Studio Annual", price: "$7.50", period: "/mo", note: "save 17% · billed $90 yearly", cta: "Get Studio annual", recommended: true },
+  { id: "studio", name: "Studio", price: "Free for 7 days", period: ", then $9/month", note: "Free 120 seconds per take. Studio: 300 seconds at 48000 Hz and 16-bit, plus WAV and MIDI.", cta: "Start Studio free for 7 days, then $9/month" },
+  { id: "studio-annual", name: "Studio Annual", price: "$90", period: "/year", note: "$7.50/mo, save 17%. Same Studio takes: 300 seconds, WAV and MIDI.", cta: "Get Studio annual, $90/year", recommended: true },
 ];
 
 export function PricingPage({ content, config }: NativePageProps) {
@@ -33,9 +33,8 @@ export function PricingPage({ content, config }: NativePageProps) {
               <h3>{plan.name}</h3>
               <p className="price">
                 <span>{plan.price}</span>{plan.period}
-                {plan.id === "studio-annual" ? <small className="price-aside">{plan.note}</small> : null}
               </p>
-              {plan.id === "studio-annual" ? null : <p>{plan.note}</p>}
+              <p>{plan.note}</p>
               <p className="offer-terms" data-refund-cancel>
                 {REFUND_LINE}{" "}
                 <a href="/refund/">Refund and cancel terms</a>

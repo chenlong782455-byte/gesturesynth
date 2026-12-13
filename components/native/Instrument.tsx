@@ -808,8 +808,11 @@ export function Instrument() {
   return (
     <section id="instrument" ref={surfaceRef} className="instrument" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="gesturesynth-instrument" data-operation="play" data-state={toolState}>
       <div className="instrument-head">
-        <h2 id="instrument-title">Play</h2>
+        <h2 id="instrument-title">Play a chord</h2>
         <p className="hint" role="status" aria-live="polite">{status}</p>
+        <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={() => void (chordId ? releaseChosen() : playChosen())} aria-pressed={Boolean(chordId)}>
+          {chordId ? "Release chord and note" : "Play chord and note"}
+        </button>
       </div>
       <div className="keybed" role="group" aria-label="Two-voice keybed">
         <p className="hint keybed-hint">{KEYBED_HINT}</p>
@@ -861,9 +864,6 @@ export function Instrument() {
             <option value="B4">B4</option>
           </select>
         </label>
-        <button type="button" className="btn primary" data-jtbd-action="play" data-tool-primary onClick={() => void playChosen()} aria-pressed={Boolean(chordId)}>
-          Play chord and note
-        </button>
         <button type="button" className="btn" onClick={releaseChosen}>
           Release
         </button>

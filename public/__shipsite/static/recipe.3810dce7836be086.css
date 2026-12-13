@@ -64,7 +64,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 		.key-mark{display:block;font-size:0.62rem;font-weight:650;letter-spacing:0;opacity:0.85;line-height:1}
 		.key[aria-pressed="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
 		.key.black[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
-.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.home-hero{display:flex;flex-direction:column;gap:16px;align-items:stretch}.instrument-start{width:min(100%,22rem);min-height:48px;font-size:1.05rem}.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .hint{margin:0;color:var(--muted);font-size:0.9rem}
 .record-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}
