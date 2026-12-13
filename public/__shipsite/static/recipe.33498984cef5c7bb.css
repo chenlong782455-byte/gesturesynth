@@ -83,11 +83,14 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
 	.controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
 	.controls select,.take-row select{min-height:40px}
-	.take-row{display:grid;grid-template-columns:minmax(420px,46%) minmax(0,1fr);gap:10px 16px;align-items:center;width:100%;justify-items:stretch}
-			.take-row .btn.tonal{grid-column:1;grid-row:1 / span 3;width:100%;min-width:420px;max-width:none;min-height:72px;justify-self:stretch;font-size:1.2rem;padding:18px 32px}
-			.take-row [data-tool-output],.take-row .take-note{grid-column:2;max-width:65ch}
+	.take-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;box-sizing:border-box;padding:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+				.take-row .btn.tonal{order:-1;align-self:stretch;width:100%;min-width:min(100%,420px);max-width:none;min-height:72px;box-sizing:border-box;font-size:1.2rem;padding:18px 32px}
+			.take-row [data-tool-output],.take-row .take-note{max-width:65ch;margin:0}
 		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
-.faq details{padding:10px 0}
+.home-close{display:grid;gap:12px;margin-top:28px;padding:20px 0 8px;border-top:1px solid var(--line)}
+	.home-close p{margin:0;max-width:65ch}
+	.home-close .btn{justify-self:start;min-width:160px}
+	.faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
 .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:none;justify-content:stretch;margin-inline:0}
 .plan .price span{font-family:var(--heading-font);font-size:32px;color:var(--accent)}
@@ -110,8 +113,7 @@ textarea{min-height:140px}
 			  .feature-grid,.plan-grid{grid-template-columns:1fr}
 			  .pricing-page .plan-grid{grid-template-columns:minmax(0,1fr)}
 				  .pricing-page .plan p,.pricing-page .prose p,.pricing-page .lede p{width:min(65ch,100%);max-width:min(65ch,100%);min-width:0}
-  .take-row{grid-template-columns:minmax(0,1fr)}
-	  .take-row .btn.tonal,.take-row [data-tool-output],.take-row .take-note{grid-column:1;min-width:0;width:100%}
+  .take-row .btn.tonal{min-width:0;width:100%}
   .table-wrap table{min-width:540px}
   .keybed{gap:6px}
   .piano{--black-h:42px}
