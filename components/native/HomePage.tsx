@@ -15,6 +15,7 @@ export function HomePage({ content, config }: NativePageProps) {
     <SiteChrome config={config}>
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
+        <Instrument />
         <div className="home-hero-copy">
           <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
           <h1 id="home-title">{content.h1}</h1>
@@ -30,7 +31,6 @@ export function HomePage({ content, config }: NativePageProps) {
           ) : null}
           <LastChecked at={modified} />
         </div>
-        <Instrument />
       </section>
       {sections.map((section, index) => (
         <section className={`home-section home-section-${section.id ?? index}`} id={section.id} key={section.id ?? index}>

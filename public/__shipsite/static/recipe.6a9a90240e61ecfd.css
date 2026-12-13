@@ -16,6 +16,7 @@ html,body{background:var(--background);color:var(--text);font-family:var(--font)
 h1,h2,h3{font-family:var(--heading-font);font-weight:650;text-wrap:balance;line-height:1.15}
 a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 a:hover{color:#fff}
+a.btn.primary,a.btn.primary:hover,a.ss-primary,a.ss-primary:hover{color:var(--ink)}
 .brand,.site-header nav a,.site-footer a,.btn,.prose-action a{text-decoration-thickness:auto}
 .brand,.site-header nav a,.btn{text-decoration:none}
 .site-header nav a[aria-current="page"]{text-decoration:underline}
@@ -68,7 +69,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 .hint{margin:0;color:var(--muted);font-size:0.9rem}
 .record-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}
-.btn.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
+.btn.primary,.ss-primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
 .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
 .btn[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
 .btn:disabled{opacity:0.6;cursor:not-allowed}
