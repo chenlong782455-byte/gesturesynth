@@ -1,6 +1,6 @@
 {
   "title": "Hand synthesizer: two hands, one keybed",
-  "description": "This hand synthesizer is the same two-voice keybed: wide keys hold chords, narrow keys add the printed note, and the letter on the key is the note that sounds. Camera optional. Recording stays on this device.",
+  "description": "Play this hand synthesizer with keyboard or touch first. The camera is optional. Wide keys hold chords, narrow keys add the printed note, and recording stays on this device.",
   "h1": "A hand synthesizer you can play with or without the camera",
   "heroText": "This hand synthesizer is the same two-voice keybed as the instrument on the home page. One hand holds a chord on a wide key. The other hand adds a single note on a narrow key. Keyboard, touch, and two hands all play those same chords and notes. The camera is optional, and a take stays on this device.",
   "ctas": [
@@ -11,6 +11,45 @@
     }
   ],
   "sections": [
+    {
+      "id": "play-a-chord-first",
+      "title": "Play a chord on this page first",
+      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. A narrow key adds the printed note on top. You do not grant the camera, install software, or leave this site to hear that chord.",
+      "steps": [
+        {
+          "title": "Open the instrument",
+          "body": "The keybed is on the home page. Keyboard and touch are already the playing surface."
+        },
+        {
+          "title": "Hold a wide key",
+          "body": "Z holds C, X holds D, V holds E, N holds F, M holds G. The chord keeps sounding until you release."
+        },
+        {
+          "title": "Add a narrow key if you want a note",
+          "body": "The letter on a narrow key is the melody note that sounds, from C4 through B5."
+        }
+      ]
+    },
+    {
+      "id": "what-it-means",
+      "title": "What a hand synthesizer means here",
+      "body": "Here a hand synthesizer is a two-voice keybed you play with your hands, not a camera that invents pitch from a pose. One hand holds a chord. The other adds one printed note. Those hands can be on the keyboard, on the screen, or, if you allow it, in front of the camera. A hand tracking instrument that refuses a keyboard is a different product. This one is a webcam musical instrument only when you choose that, and only as a stand-in for the same keys."
+    },
+    {
+      "id": "camera-off",
+      "title": "Hear a chord in thirty seconds with the camera off",
+      "body": "Leave the camera off. On the instrument, select Keys, press Z, and a C chord sounds. That is the whole path: one choice of input, one key, one chord. Touch does the same on the wide key marked Z. Nothing waits on a permission prompt, a model download, or a lighting check. If you later allow the camera, two hands stand in for those same keys. Until then the keybed already plays."
+    },
+    {
+      "id": "compared",
+      "title": "Compared with camera-only instruments",
+      "body": "The checkable difference is the order of the inputs. Keyboard and touch sound first. The camera is optional and only stands in for the same keys. A rival that requires a webcam and rejects a keyboard is the contrast, not a feature to copy. You can play this hand tracking instrument with the lens covered. A camera-only page cannot."
+    },
+    {
+      "id": "no-gloves",
+      "title": "No gloves or extra hardware",
+      "body": "No gloves, no MIDI controller, and no extra sensor. The keyboard you already have, or a finger on the screen, is enough. The camera in a laptop or phone is the only optional extra, and declining it does not mute a key. Recording stays on this device either way."
+    },
     {
       "id": "two-hands",
       "title": "What each hand does",
