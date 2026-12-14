@@ -191,6 +191,7 @@ button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-d
   .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
+  .controls > button.text-link{min-height:44px;padding:10px 16px;font-weight:650}
   .feature-grid{grid-template-columns:minmax(0,1fr)}
   .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .table-wrap{overflow-x:visible}
