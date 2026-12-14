@@ -48,6 +48,46 @@ export function SiteEvents() {
     };
     record("page_view", { entrance: entrance || otherHost, path: location.pathname });
     (window as Window & { shipsiteRecord?: typeof record }).shipsiteRecord = record;
+    // The measurement kit posts task_start when data-state moves idle → working.
+    // This page does not mount that kit, so the same rule runs here. Nested
+    // frames share one run: one play records "used the tool" once.
+    type Run = { state: string; open: boolean; started: number };
+    const runs = new Map<string, Run>();
+    const reportFrame = (node: Element) => {
+      const state = (node.getAttribute("data-state") || "idle").trim().toLowerCase();
+      const toolId = node.getAttribute("data-capability") || "tool";
+      const run = runs.get(toolId) ?? { state: "idle", open: false, started: 0 };
+      if (run.state === state) return;
+      const before = run.state;
+      run.state = state;
+      runs.set(toolId, run);
+      if (state === "working" && before !== "working") {
+        run.started += 1;
+        run.open = true;
+        // One page load records "used the tool" once. A later play is the same visit.
+        if (run.started === 1) record("task_start", { tool_id: toolId });
+        return;
+      }
+      if (state === "idle") run.open = false;
+      if (!run.open || (state !== "success" && state !== "error")) return;
+      run.open = false;
+      record(state === "success" ? "task_complete" : "task_error", { tool_id: toolId });
+    };
+    const toolWatch = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        const node = mutation.target;
+        if (node instanceof Element) reportFrame(node);
+      }
+    });
+    const observeFrames = () => {
+      document.querySelectorAll("[data-capability][data-operation][data-state]").forEach((node) => {
+        toolWatch.observe(node, { attributes: true, attributeFilter: ["data-state"] });
+        reportFrame(node);
+      });
+    };
+    observeFrames();
+    const rootWatch = new MutationObserver(observeFrames);
+    rootWatch.observe(document.body, { childList: true, subtree: true });
     // The buy link is a server-rendered checkout link, so the checkout event
     // is captured here, in the same turn as the click, before the page unloads.
     const onCheckout = (event: MouseEvent) => {
@@ -69,6 +109,8 @@ export function SiteEvents() {
     document.addEventListener("click", onCheckout, true);
     document.addEventListener("click", onExport, true);
     return () => {
+      toolWatch.disconnect();
+      rootWatch.disconnect();
       document.removeEventListener("click", onCheckout, true);
       document.removeEventListener("click", onExport, true);
     };

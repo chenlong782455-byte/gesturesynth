@@ -327,6 +327,7 @@ export function Instrument() {
   const [latched, setLatched] = useState<{ voice: Voice; id: string } | null>(null);
   const playedRef = useRef<PlayedNote[]>([]);
   const recordStarted = useRef(0);
+  const playGen = useRef(0);
   const recordTimer = useRef<number | null>(null);
   const planRef = useRef(plan);
   planRef.current = plan;
@@ -343,7 +344,6 @@ export function Instrument() {
   if (melody != null) lit.push({ midi: melody, voice: "melody" });
 
   const sounding = useRef<Record<Voice, number[]>>({ chord: [], melody: [] });
-  const toolStarted = useRef(false);
   const logVoice = useCallback((voice: Voice, midis: number[]) => {
     sounding.current[voice] = midis;
     if (!recordStarted.current) return;
@@ -355,19 +355,6 @@ export function Instrument() {
   const startVoice = useCallback(async (voice: Voice, notes: number[]) => {
     logVoice(voice, notes);
     const started = await synth.noteOn(voice, notes, voice);
-    if (
-      started &&
-      notes.length > 0 &&
-      synth.ctx?.state === "running" &&
-      synth.active.has(voice) &&
-      !toolStarted.current
-    ) {
-      toolStarted.current = true;
-      (window as Window & { shipsiteRecord?: (name: string, props?: Record<string, string>) => void }).shipsiteRecord?.(
-        "tool_start",
-        { tool_id: "gesturesynth" },
-      );
-    }
     return started;
   }, [logVoice, synth]);
   const notePlaySoundingRef = useRef<() => void>(() => {});
@@ -580,22 +567,12 @@ export function Instrument() {
 
   const retryNotes = useRef(false);
   const resultReported = useRef(false);
-  const playStarted = useRef(false);
-  const playCompleted = useRef(false);
   type RecordFn = (name: string, props: Record<string, string>) => void;
   const metric = (name: string, toolId = "take-export") =>
     (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.(name, { tool_id: toolId });
-  const notePlayStart = () => {
-    if (playStarted.current) return;
-    playStarted.current = true;
-    metric("task_start", "gesturesynth-instrument");
-  };
-  const notePlaySounding = () => {
-    notePlayStart();
-    if (playCompleted.current) return;
-    playCompleted.current = true;
-    metric("task_complete", "gesturesynth-instrument");
-  };
+  // "Used the tool" is the measurement kit's task_start, fired only when
+  // data-state moves idle → working. Do not post it again from here.
+  const notePlaySounding = () => {};
   notePlaySoundingRef.current = notePlaySounding;
   const exportNoted = useRef(false);
   const noteExportSaved = () => {
@@ -722,6 +699,11 @@ export function Instrument() {
     const noteName = noteSelect?.value || noteChoice || "E4";
     const pathName = pathSelect?.value || inputPath || "keys";
     const id = `${rootName}-${quality}`;
+    // A result left on success is not a new run. Return to idle first so this
+    // play is a real idle → working change and counts as "used the tool".
+    if (toolState !== "idle") setToolState("idle");
+    if (root instanceof HTMLElement && root.hasAttribute("data-capability")) root.setAttribute("data-state", "idle");
+    surfaceRef.current?.setAttribute("data-state", "idle");
     setToolState("working");
     const next = chordById(id);
     const note = MELODY_NOTES.find((n) => n.label === noteName);
@@ -735,23 +717,32 @@ export function Instrument() {
     const heard = next.label.endsWith("m") ? `${next.label.slice(0, -1)} minor` : `${next.label} major`;
     // Commit the chosen chord and note before camera or audio work. A denied
     // camera, or a browser with no audio device, must not leave the sample idle.
+    // Leave data-state on working across a frame so a kit that only watches
+    // the frame still sees the run before it ends as success. task_start was
+    // already posted from this click.
     setChordReadout(heard);
     setNoteReadout(note.label);
     setStatus(`${heard} and ${note.label} sounding.`);
-    setToolState("success");
     const liveRoot = root instanceof HTMLElement && root.hasAttribute("data-capability")
       ? root
       : surfaceRef.current?.querySelector("[data-capability='live-chords']");
-    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "success");
-    surfaceRef.current?.setAttribute("data-state", "success");
+    // Paint "working" before any later success. A state update alone can be
+    // overwritten in the same React commit, and the kit only counts a real
+    // idle → working change as "used the tool".
+    if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "working");
+    surfaceRef.current?.setAttribute("data-state", "working");
+    const markRun = (state: "success" | "error") => {
+      setToolState(state);
+      if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", state);
+      surfaceRef.current?.setAttribute("data-state", state);
+    };
+    await new Promise<void>((resolve) => { window.requestAnimationFrame(() => resolve()); });
     if (pathName === "hands" && cameraState !== "on") {
       void startCamera().then((cameraResult) => {
         if (cameraResult !== "failed") return;
         setNoteReadout("Keys still play");
         setStatus("Camera unavailable. Keys still play.");
-        setToolState("error");
-        if (liveRoot instanceof HTMLElement) liveRoot.setAttribute("data-state", "error");
-        surfaceRef.current?.setAttribute("data-state", "error");
+        markRun("error");
       });
     }
     setLatched(null);
@@ -766,6 +757,7 @@ export function Instrument() {
       started = false;
     }
     const stillOwns = sounding.current.chord === chord && sounding.current.melody === melody;
+    markRun("success");
     if (!started || !stillOwns) {
       if (sounding.current.chord === chord) {
         synth.noteOff("chord");
