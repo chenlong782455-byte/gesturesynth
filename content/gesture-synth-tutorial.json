@@ -58,13 +58,13 @@
     {
       "id": "back-to-play",
       "title": "Play it on the instrument",
-      "body": "The tutorial stops here. The keys, the camera choice, and Record are on the instrument, not on this page."
+      "body": "The tutorial stops here. The keys, the camera choice, and Record are on the instrument, not on this page. The letter, touch, and hand list is the [gesture chart](/gesture-chart/)."
     }
   ],
   "faq": [
     {
       "question": "Where do I play after this gesture synth tutorial?",
-      "answer": "On the instrument at the home page. This page only explains the controls."
+      "answer": "On the instrument at the home page. This page only explains the controls. The [gesture chart](/gesture-chart/) lists the letter keys, touch pads, and what each hand plays."
     },
     {
       "question": "Will the pitch glide if I move my hand?",

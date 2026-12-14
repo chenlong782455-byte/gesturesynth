@@ -567,6 +567,7 @@ export function Instrument() {
   const resultReported = useRef(false);
   const playStarted = useRef(false);
   const playCompleted = useRef(false);
+  const toolStarted = useRef(false);
   type RecordFn = (name: string, props: Record<string, string>) => void;
   const metric = (name: string, toolId = "take-export") =>
     (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.(name, { tool_id: toolId });
@@ -576,6 +577,10 @@ export function Instrument() {
     metric("task_start", "gesturesynth-instrument");
   };
   const notePlaySounding = () => {
+    if (!toolStarted.current) {
+      toolStarted.current = true;
+      (window as Window & { shipsiteRecord?: RecordFn }).shipsiteRecord?.("tool_start", { tool_id: "gesturesynth" });
+    }
     notePlayStart();
     if (playCompleted.current) return;
     playCompleted.current = true;
