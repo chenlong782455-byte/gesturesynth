@@ -19,7 +19,7 @@
     {
       "id": "wide-chord-keys",
       "title": "Wide keys hold a chord",
-      "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds. Computer keys play the major chords only. On the page, More chords adds minor, seventh, major seventh, minor seventh, sus2, and sus4 for the same roots.",
+      "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds. Computer keys play the major chords only. On the page, the wide pads already include each root's minor triad. More chords adds seventh, major seventh, minor seventh, sus2, and sus4 for the same roots.",
       "table": {
         "caption": "Wide chord keys on this instrument",
         "columns": ["Key", "Chord that sounds", "How to play it"],
@@ -80,11 +80,11 @@
     {
       "id": "two-hands",
       "title": "What each hand does",
-      "body": "Camera play is optional. When it is on, the first hand the camera finds is the chord hand. Its index fingertip moves left to right across the twelve major triads from C major through B major, the same majors the computer keys play. Minor, seventh, and sus chords stay on the page pads. The fingertip must stay in the upper part of the frame or the chord releases. The second hand is the note hand. Its index fingertip moves left to right across the same C4 through B5 melody notes, and the note releases when that fingertip drops. A hand that leaves the frame stops that hand's sound. It does not keep ringing. Finger count does not pick a chord or a degree. There is no glide between notes.",
+      "body": "Camera play is optional. When it is on, the first hand the camera finds is the chord hand. Its index fingertip moves left to right across the first twelve wide chords: C major, C minor, D major, D minor, E major, E minor, F major, F minor, G major, G minor, A major, and A minor. Seventh, sus, and the remaining wide chords stay on the page pads and computer keys. The fingertip must stay in the upper part of the frame or the chord releases. The second hand is the note hand. Its index fingertip moves left to right across the same C4 through B5 melody notes, and the note releases when that fingertip drops. A hand that leaves the frame stops that hand's sound. It does not keep ringing. Finger count does not pick a chord or a degree. There is no glide between notes.",
       "items": [
         {
           "title": "First hand",
-          "body": "Holds one of twelve major triads, from C major through B major, chosen by where the index fingertip sits left to right."
+          "body": "Holds one of the first twelve wide chords, C major through A minor, chosen by where the index fingertip sits left to right."
         },
         {
           "title": "Second hand",
