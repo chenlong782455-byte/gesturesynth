@@ -1,16 +1,74 @@
 {
-  "title": "Gesture synth tutorial: play the keybed",
-  "description": "A short gesture synth tutorial for this browser instrument: match letter keys to the marks, play without the camera, hold a chord with one hand and a single note with the other, and keep the recording on this device.",
+  "title": "Gesture synth tutorial: play four beats from the letters",
+  "description": "Play a four-beat gesture synth line from the letters on the keys: Z, N, M, then Z. Wide keys hold chords. Narrow keys add the printed note. Record the line on the home-page instrument.",
   "h1": "Gesture synth tutorial",
-  "heroText": "This gesture synth tutorial uses the controls on the instrument, not a diagram of someone else's hands. Letter keys match the marks on the keys. Sound works without the camera. One hand plays chords and one hand plays single notes. When you record, the take stays on this device.",
+  "heroText": "This gesture synth tutorial is one four-beat line you can play from the letters on the keys. Wide keys hold chords. Narrow keys add the note printed on them. When the line is done, the instrument on the home page is where you record it.",
   "ctas": [
     {
       "label": "Open the instrument",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "Hand synthesizer",
+      "href": "/hand-synthesizer",
+      "primary": false
     }
   ],
   "sections": [
+    {
+      "id": "four-beats",
+      "title": "Play four beats from the letters",
+      "body": "This gesture synth tutorial keeps the letter on the key as the press. A wide key's letter is the chord root: Z is C, X is D, V is E, N is F, M is G. Play four beats as Z, then N, then M, then Z. That is C, F, G, and back to C. If a mark and a press disagree, trust the letter printed on the key, not a chart beside the page.",
+      "steps": [
+        {
+          "title": "Beat one, Z",
+          "body": "Press and hold Z. The C chord marked on that wide key sounds."
+        },
+        {
+          "title": "Beat two, N",
+          "body": "Release Z and press N. The F chord takes its place."
+        },
+        {
+          "title": "Beat three, M",
+          "body": "Release N and press M. The G chord sounds."
+        },
+        {
+          "title": "Beat four, Z again",
+          "body": "Release M and press Z. The line ends on the same C chord it started on."
+        }
+      ]
+    },
+    {
+      "id": "wide-and-narrow",
+      "title": "Stack a wide key and a narrow key",
+      "body": "On any beat of that line, keep the wide key down and tap one narrow key. The letter on the narrow key is the single note printed on it. You hear the chord plus that one note. Let the narrow key go and only the chord remains. Keyboard and touch use the same keys.",
+      "items": [
+        {
+          "title": "Wide key",
+          "body": "Hold Z, N, or M. That chord stays until you release it."
+        },
+        {
+          "title": "Narrow key",
+          "body": "Tap the letter printed on a narrow key while the chord is held. That press adds one note, not a second chord."
+        }
+      ]
+    },
+    {
+      "id": "release-and-stop",
+      "title": "Release is not the same as stop",
+      "body": "Letting go of a key, or using Release on the instrument, stops that voice. It does not end a recording. Stop is the control that ends a take, and it lives on the instrument, not on this page. A held wide key keeps sounding until you release it, even if you have not pressed Stop.",
+      "steps": [
+        {
+          "title": "Release a voice",
+          "body": "Let go of the letter, or use Release. That chord or note stops. The other voice, if you are still holding it, keeps sounding."
+        },
+        {
+          "title": "Stop a take",
+          "body": "Stop ends the recording. It is on the home-page instrument, beside the take, not on this tutorial."
+        }
+      ]
+    },
     {
       "id": "letters",
       "title": "Match the letter to the mark",

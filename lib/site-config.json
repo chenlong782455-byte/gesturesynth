@@ -129,8 +129,8 @@
     {
       "path": "/gesture-synth-tutorial/",
       "contentKey": "gesture-synth-tutorial",
-      "title": "Gesture synth tutorial: play the keybed",
-      "description": "A short gesture synth tutorial for this browser instrument: match letter keys to the marks, play without the camera, hold a chord with one hand and a single note with the other, and keep the recording on this device.",
+      "title": "Gesture synth tutorial: play four beats from the letters",
+      "description": "Play a four-beat gesture synth line from the letters on the keys: Z, N, M, then Z. Wide keys hold chords. Narrow keys add the printed note. Record the line on the home-page instrument.",
       "h1": "Gesture synth tutorial",
       "index": true,
       "canonical": "/gesture-synth-tutorial/",
@@ -148,7 +148,7 @@
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": true,
-      "lastModified": "2026-12-13"
+      "lastModified": "2026-12-14"
     },
     {
       "path": "/privacy/",

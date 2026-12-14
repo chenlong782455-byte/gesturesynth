@@ -19,6 +19,14 @@ export function GestureSynthTutorialPage({ content, config }: NativePageProps) {
         <section key={section.id} id={section.id}>
           <p className="eyebrow">Step {String(index + 1).padStart(2, "0")}</p>
           <h2>{section.title}</h2>
+          {section.id === "four-beats" ? (
+            <ol className="beat-line" aria-label="Four beats">
+              <li><strong>Z</strong><span>C</span></li>
+              <li><strong>N</strong><span>F</span></li>
+              <li><strong>M</strong><span>G</span></li>
+              <li><strong>Z</strong><span>C</span></li>
+            </ol>
+          ) : null}
           <SectionBlocks section={section} />
         </section>
       ))}

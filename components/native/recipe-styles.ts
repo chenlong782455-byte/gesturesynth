@@ -185,6 +185,14 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 @media(max-width:760px){.feedback-layout{grid-template-columns:minmax(0,1fr);gap:28px}.feedback-return{margin-top:32px;padding:20px clamp(22px,3vw,36px)}}
 @media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
 .steps-list li+li{margin-top:14px}
+.guide-tutorial .tutorial-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;list-style:none;margin:0 0 28px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.guide-tutorial .tutorial-index a{color:var(--text);text-decoration:none}
+.guide-tutorial .tutorial-index span{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:6px}
+.beat-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 16px;padding:0}
+.beat-line li{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.beat-line strong{font-family:var(--heading-font);font-size:1.4rem;color:var(--accent);line-height:1}
+.beat-line span{font-size:.85rem;color:var(--muted)}
+@media(max-width:640px){.guide-tutorial .tutorial-index{grid-template-columns:minmax(0,1fr)}}
 button,a,[role="button"]{cursor:pointer}
 button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:24px;cursor:pointer}
 @media (min-width:801px){
