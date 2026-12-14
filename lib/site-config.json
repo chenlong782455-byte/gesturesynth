@@ -151,6 +151,30 @@
       "lastModified": "2026-12-13"
     },
     {
+      "path": "/gesture-chart/",
+      "contentKey": "gesture-chart",
+      "title": "Gesture chart: keys, touch, and two hands",
+      "description": "The gesture chart for this browser instrument: letter keys, touch pads, and what each camera hand actually plays. Wide keys hold a chord. Narrow keys add one melody note.",
+      "h1": "Gesture chart",
+      "index": true,
+      "canonical": "/gesture-chart/",
+      "navLabel": "Gesture chart",
+      "role": "article",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/gesture-chart/",
+      "coverageMode": "native",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": ["ready"],
+      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "copyContractRef": null,
+      "verdict": "native",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
       "path": "/privacy/",
       "contentKey": "privacy",
       "title": "Gesturesynth Privacy",
@@ -328,6 +352,10 @@
     {
       "label": "Tutorial",
       "href": "/gesture-synth-tutorial/"
+    },
+    {
+      "label": "Gesture chart",
+      "href": "/gesture-chart/"
     },
     {
       "label": "Pricing",

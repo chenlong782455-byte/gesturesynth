@@ -3,6 +3,7 @@ import type { NativePageProps } from "./types";
 import { HomePage } from "./HomePage";
 import { AboutPage } from "./AboutPage";
 import { HandSynthesizerPage } from "./HandSynthesizerPage";
+import { GestureChartPage } from "./GestureChartPage";
 import { GestureSynthTutorialPage } from "./GestureSynthTutorialPage";
 import { PricingPage } from "./PricingPage";
 import { AccountPage } from "./AccountPage";
@@ -17,6 +18,7 @@ export const nativeRoutes: Record<string, ComponentType<NativePageProps>> = {
   "/about": AboutPage,
   "/hand-synthesizer": HandSynthesizerPage,
   "/gesture-synth-tutorial": GestureSynthTutorialPage,
+  "/gesture-chart": GestureChartPage,
   "/pricing": PricingPage,
   "/account": AccountPage,
   "/contact": ContactPage,

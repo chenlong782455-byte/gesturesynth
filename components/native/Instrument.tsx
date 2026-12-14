@@ -343,6 +343,7 @@ export function Instrument() {
   if (melody != null) lit.push({ midi: melody, voice: "melody" });
 
   const sounding = useRef<Record<Voice, number[]>>({ chord: [], melody: [] });
+  const toolStarted = useRef(false);
   const logVoice = useCallback((voice: Voice, midis: number[]) => {
     sounding.current[voice] = midis;
     if (!recordStarted.current) return;
@@ -351,9 +352,23 @@ export function Instrument() {
     for (const midi of midis) playedRef.current.push({ voice, midi, on: time, off: -1 });
   }, []);
   // Commit the performance before starting its optional live monitor.
-  const startVoice = useCallback((voice: Voice, notes: number[]) => {
+  const startVoice = useCallback(async (voice: Voice, notes: number[]) => {
     logVoice(voice, notes);
-    return synth.noteOn(voice, notes, voice);
+    const started = await synth.noteOn(voice, notes, voice);
+    if (
+      started &&
+      notes.length > 0 &&
+      synth.ctx?.state === "running" &&
+      synth.active.has(voice) &&
+      !toolStarted.current
+    ) {
+      toolStarted.current = true;
+      (window as Window & { shipsiteRecord?: (name: string, props?: Record<string, string>) => void }).shipsiteRecord?.(
+        "tool_start",
+        { tool_id: "gesturesynth" },
+      );
+    }
+    return started;
   }, [logVoice, synth]);
   const notePlaySoundingRef = useRef<() => void>(() => {});
   const playChord = useCallback(

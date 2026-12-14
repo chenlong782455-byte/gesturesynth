@@ -1,0 +1,100 @@
+{
+  "title": "Gesture chart: keys, touch, and two hands",
+  "description": "The gesture chart for this browser instrument: letter keys, touch pads, and what each camera hand actually plays. Wide keys hold a chord. Narrow keys add one melody note.",
+  "h1": "Gesture chart",
+  "heroText": "This chart lists only the keys, touches, and hand jobs this instrument plays. A wide key or a wide touch holds one chord until you release it. A narrow key or a narrow touch adds one melody note on top, from C4 through B5. Two hands on camera use the same split: the first hand holds a chord, the second adds one note. There is no glide, no arpeggiator, and no auto-bass.",
+  "ctas": [
+    {
+      "label": "Play these keys",
+      "href": "/#instrument",
+      "primary": true
+    },
+    {
+      "label": "Gesture synth tutorial",
+      "href": "/gesture-synth-tutorial/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "wide-chord-keys",
+      "title": "Wide keys hold a chord",
+      "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds. Computer keys play the major chords only. On the page, the wide pads already include each root's minor triad. More chords adds seventh, major seventh, minor seventh, sus2, and sus4 for the same roots.",
+      "table": {
+        "caption": "Wide chord keys on this instrument",
+        "columns": ["Key", "Chord that sounds", "How to play it"],
+        "rows": [
+          { "cells": ["Z", "C major", "Computer key or the wide C major pad"] },
+          { "cells": ["X", "D major", "Computer key or the wide D major pad"] },
+          { "cells": ["V", "E major", "Computer key or the wide E major pad"] },
+          { "cells": ["N", "F major", "Computer key or the wide F major pad"] },
+          { "cells": ["M", "G major", "Computer key or the wide G major pad"] },
+          { "cells": [",", "A major", "Computer key or the wide A major pad"] },
+          { "cells": [".", "B major", "Computer key or the wide B major pad"] },
+          { "cells": ["Q", "C sharp major", "Computer key only"] },
+          { "cells": ["W", "D sharp major", "Computer key only"] },
+          { "cells": ["Y", "F sharp major", "Computer key only"] },
+          { "cells": ["R", "G sharp major", "Computer key only"] },
+          { "cells": ["T", "A sharp major", "Computer key only"] }
+        ]
+      }
+    },
+    {
+      "id": "narrow-melody-keys",
+      "title": "Narrow keys add one note",
+      "body": "A narrow key adds the printed note on top of the chord. The note sounds only while that key is held. The letter rows run C4 through B4. Shift raises the same letters one octave, to C5 through B5. The number row plays the black keys in between.",
+      "table": {
+        "caption": "Narrow melody keys, C4 through B5",
+        "columns": ["Key", "Note that sounds", "With Shift"],
+        "rows": [
+          { "cells": ["C", "C4", "C5"] },
+          { "cells": ["D", "D4", "D5"] },
+          { "cells": ["E", "E4", "E5"] },
+          { "cells": ["F", "F4", "F5"] },
+          { "cells": ["G", "G4", "G5"] },
+          { "cells": ["A", "A4", "A5"] },
+          { "cells": ["B", "B4", "B5"] },
+          { "cells": ["2", "C sharp 4", "C sharp 5"] },
+          { "cells": ["3", "D sharp 4", "D sharp 5"] },
+          { "cells": ["5", "F sharp 4", "F sharp 5"] },
+          { "cells": ["6", "G sharp 4", "G sharp 5"] },
+          { "cells": ["7", "A sharp 4", "A sharp 5"] }
+        ]
+      }
+    },
+    {
+      "id": "touch-pads",
+      "title": "Touch uses the same pads",
+      "body": "On a phone or tablet, touch the wide and narrow pads on the page. A wide pad holds its chord until you lift. A narrow pad adds its printed note until you lift. The computer letter keys above are not required for touch. Switching between keys and touch does not reset the chord that is already sounding.",
+      "items": [
+        {
+          "title": "Wide pad",
+          "body": "Holds one chord. The visible pads are the major and minor triads. More chords opens seventh, major seventh, minor seventh, sus2, and sus4."
+        },
+        {
+          "title": "Narrow pad",
+          "body": "Adds one melody note, C4 through B5, only while the pad is held."
+        }
+      ]
+    },
+    {
+      "id": "two-hands",
+      "title": "What each hand does",
+      "body": "Camera play is optional. When it is on, the first hand the camera finds is the chord hand. Its index fingertip moves left to right across the first twelve wide chords: C major, C minor, D major, D minor, E major, E minor, F major, F minor, G major, G minor, A major, and A minor. Seventh, sus, and the remaining wide chords stay on the page pads and computer keys. The fingertip must stay in the upper part of the frame or the chord releases. The second hand is the note hand. Its index fingertip moves left to right across the same C4 through B5 melody notes, and the note releases when that fingertip drops. A hand that leaves the frame stops that hand's sound. It does not keep ringing. Finger count does not pick a chord or a degree. There is no glide between notes.",
+      "items": [
+        {
+          "title": "First hand",
+          "body": "Holds one of the first twelve wide chords, C major through A minor, chosen by where the index fingertip sits left to right."
+        },
+        {
+          "title": "Second hand",
+          "body": "Adds one melody note from C4 through B5, chosen by where the index fingertip sits left to right."
+        },
+        {
+          "title": "No second hand yet",
+          "body": "The chord can sound from the first hand before the note hand enters."
+        }
+      ]
+    }
+  ]
+}

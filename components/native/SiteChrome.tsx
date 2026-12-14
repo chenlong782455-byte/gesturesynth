@@ -11,6 +11,7 @@ const NAV = [
   { href: "/about/", label: "About" },
   { href: "/hand-synthesizer/", label: "Hand synthesizer" },
   { href: "/gesture-synth-tutorial/", label: "Tutorial" },
+  { href: "/gesture-chart/", label: "Gesture chart" },
   { href: "/contact/", label: "Contact" },
 ] as const;
 
@@ -72,6 +73,7 @@ export function SiteChrome({
             <li><Link href="/about/">About</Link></li>
             <li><Link href="/hand-synthesizer/">Hand synthesizer</Link></li>
             <li><Link href="/gesture-synth-tutorial/">Gesture synth tutorial</Link></li>
+            <li><Link href="/gesture-chart/">Gesture chart</Link></li>
             <li><Link href="/privacy/">Privacy</Link></li>
             <li><Link href="/terms/">Terms</Link></li>
             <li><Link href="/refund/">Refunds</Link></li>
