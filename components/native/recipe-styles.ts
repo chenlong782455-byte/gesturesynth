@@ -24,7 +24,7 @@ a.btn.primary,a.btn.primary:hover,a.ss-primary,a.ss-primary:hover{color:var(--in
 button,input,select,textarea{font:inherit;color:var(--text)}
 button,input,select{min-height:44px}
 button,a,summary,[role="button"]{cursor:pointer}
-button.text-link{display:inline-flex;align-items:center;background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:24px;min-width:24px;cursor:pointer}
+button.text-link{display:inline-flex;align-items:center;background:none;border:0;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:44px;min-width:44px;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip{position:absolute;left:12px;top:-80px;background:var(--accent);color:var(--ink);padding:10px 16px;min-height:44px;z-index:5}
 .skip:focus{top:8px}
@@ -186,7 +186,7 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 @media(max-width:390px){.feedback-form-card{padding:18px;border-radius:14px}.feedback-guide{padding:18px;border-radius:14px}.feedback-submit{width:100%}.feedback-return{padding:20px 18px}.feedback-page .page-head{padding-inline:19px}}
 .steps-list li+li{margin-top:14px}
 button,a,[role="button"]{cursor:pointer}
-button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:24px;cursor:pointer}
+button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px;padding:2px 0;min-height:44px;cursor:pointer}
 @media (min-width:801px){
   .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
