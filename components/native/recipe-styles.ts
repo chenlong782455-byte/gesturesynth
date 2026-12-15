@@ -31,11 +31,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;flex-wrap:nowrap;min-height:44px}
 .brand{display:inline-flex;align-items:center;gap:6px;font-family:var(--heading-font);font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-0.03em;white-space:nowrap;flex:0 0 auto}
 .brand-logo{width:22px;height:22px}
-.header-sign-in{white-space:nowrap;flex:0 0 auto;font-size:.82rem}
-.site-header nav{min-width:0;overflow-x:auto}
+.header-sign-in{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.82rem;font-weight:650;line-height:1.2;color:var(--ink);background:var(--accent);border-radius:8px;text-decoration:none;position:relative;z-index:2}
+.header-sign-in:hover,.header-sign-in:focus-visible{color:var(--ink);background:#fff}
+.site-header nav{min-width:0;flex:1 1 auto;overflow-x:auto;overflow-y:hidden}
 .site-header nav ul{display:flex;gap:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;list-style:none;margin:0;padding:0}
-.site-header nav a{display:inline-block;padding:8px 8px;color:var(--text);text-decoration:none;white-space:nowrap;font-size:.85rem}
-.site-header .header-sign-in{display:none}
+.site-header nav a{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 8px;color:var(--text);text-decoration:none;white-space:nowrap;font-size:.85rem}
 .site-header nav a[aria-current="page"]{color:var(--accent)}
 .page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;min-width:0}
 	.page > *{min-width:0;max-width:100%}
