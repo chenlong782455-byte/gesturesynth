@@ -125,7 +125,7 @@ export function SectionBlocks({ section }: { section: PageSection }) {
     <>
       {section.body ? <Prose text={section.body} /> : null}
       {section.steps?.length ? (
-        <ol className="steps-list">
+        <ol className={section.steps.length >= 3 ? "steps-list steps-scan" : "steps-list"}>
           {section.steps.map((step, stepIndex) => (
             <li key={`${step.title}-${stepIndex}`}>
               <span>{String(stepIndex + 1).padStart(2, "0")}</span>

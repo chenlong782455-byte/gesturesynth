@@ -37,7 +37,7 @@
     {
       "id": "first-chords",
       "title": "Keys and touch",
-      "body": "The first sound does not wait on a camera. Keys and touch already place chords and notes, so a denied or missing camera still leaves a playable instrument. The letter, touch, and hand list is the [gesture chart](/gesture-chart/).",
+      "body": "The first sound does not wait on a camera. A denied or missing camera still leaves a playable instrument. The letter, touch, and hand list is the [gesture chart](/gesture-chart/).",
       "steps": [
         {
           "title": "Wake the sound",

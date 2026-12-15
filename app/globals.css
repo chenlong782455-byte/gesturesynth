@@ -48,11 +48,32 @@
   --radius-control: var(--radius-control);
 }
 
+/* Same-level sections share one gap. A section's own margin, padding or
+   min-height must not add a second gap on top of that token. */
+main > section + section,
+main > .page-head + section,
+main > header + section {
+  margin-top: var(--space-section, 32px);
+}
+main > section,
+main > .page-head,
+main > header.page-head {
+  margin-bottom: 0;
+  padding-block: 0;
+  min-height: 0;
+}
+.page-head {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+
 /* Closing return: one line and one action back to the tool on this page. */
 .home-close {
   max-width: 65ch;
-  margin: 28px auto 8px;
-  padding: 0 20px 48px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
 }
 .home-close p {
   margin: 0 0 8px;

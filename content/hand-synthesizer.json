@@ -14,7 +14,7 @@
     {
       "id": "play-a-chord-first",
       "title": "Play a chord on this page first",
-      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. Add a narrow key only if you want a second voice. You do not grant the camera, install software, or leave this site to hear that chord.",
+      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. Add a narrow key only if you want a second voice. You do not grant a camera, install software, or leave this site to hear that chord.",
       "steps": [
         {
           "title": "Open the instrument",
@@ -38,7 +38,7 @@
     {
       "id": "camera-off",
       "title": "Hear a chord in thirty seconds with the camera off",
-      "body": "Leave the camera off. On the instrument, select Keys, press Z, and a C chord sounds. That is the whole path: one choice of input, one key, one chord. Touch does the same on the wide key marked Z. Nothing waits on a permission prompt, a model download, or a lighting check. If you later allow the camera, two hands stand in for those same keys. Until then the keybed already plays."
+      "body": "Leave the camera off. On the instrument, select Keys, press Z, and a C chord sounds. That is the whole path: one choice of input, one key, one chord. Touch does the same on the wide key marked Z. Nothing waits on a permission prompt, a model download, or a lighting check. Camera play is a later choice on the instrument."
     },
     {
       "id": "compared",
@@ -68,7 +68,7 @@
     {
       "id": "without-a-camera",
       "title": "The camera is not the instrument",
-      "body": "Sound works as soon as you press a key or touch a key on the screen. Allowing the camera lets two hands stand in for those same keys: one hand for the chord, one hand for the single note. Decline the camera and the keybed still plays. There is no continuous pitch and no glissando; each key is a chord or a printed note.",
+      "body": "Sound works as soon as you press a key or touch a key on the screen. Decline the camera and the keybed still plays. There is no continuous pitch and no glissando; each key is a chord or a printed note.",
       "steps": [
         {
           "title": "Keyboard",
