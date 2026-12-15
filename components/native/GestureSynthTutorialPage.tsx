@@ -36,7 +36,7 @@ export function GestureSynthTutorialPage({ content, config }: NativePageProps) {
         </section>
       ) : null}
       <section id="play" className="page-close">
-        <p>The tutorial ends on the instrument. Letter keys, camera choice, and Record are there.</p>
+        <p>Play the same four beats on the instrument. The keys and Record are there, not on this page.</p>
         {(content.ctas ?? []).map((cta) => (
           <p key={cta.href}>
             <Link className={cta.primary ? "btn tonal" : "btn"} href={cta.href}>
