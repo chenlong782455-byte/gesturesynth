@@ -15,22 +15,22 @@ export function HomePage({ content, config }: NativePageProps) {
     <SiteChrome config={config}>
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
-        <Instrument />
         <div className="home-hero-copy">
           <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
           <h1 id="home-title">{content.h1}</h1>
           {content.heroText ? <SectionBlocks section={{ id: "hero", title: "", body: content.heroText }} /> : null}
-          {content.ctas?.length ? (
-            <div className="hero-ctas">
-              {content.ctas.map((cta) => (
-                <Link key={cta.href} href={cta.href} className={cta.primary ? "btn primary" : "btn"}>
-                  {cta.label}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-          <LastChecked at={modified} />
         </div>
+        <Instrument />
+        {content.ctas?.length ? (
+          <div className="hero-ctas">
+            {content.ctas.map((cta) => (
+              <Link key={cta.href} href={cta.href} className={cta.primary ? "btn primary" : "btn"}>
+                {cta.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        <LastChecked at={modified} />
       </section>
       {sections.map((section, index) => (
         <section className={`home-section home-section-${section.id ?? index}`} id={section.id} key={section.id ?? index}>

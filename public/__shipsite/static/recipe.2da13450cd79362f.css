@@ -28,10 +28,14 @@ button.text-link{display:inline-flex;align-items:center;background:none;border:0
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip{position:absolute;left:12px;top:-80px;background:var(--accent);color:var(--ink);padding:10px 16px;min-height:44px;z-index:5}
 .skip:focus{top:8px}
-.site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px}
-.brand{font-family:var(--heading-font);font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-0.03em}
-.site-header nav ul{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap;list-style:none;margin:0;padding:0}
-.site-header nav a{display:inline-block;padding:10px 12px;color:var(--text);text-decoration:none}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;flex-wrap:nowrap;min-height:44px}
+.brand{display:inline-flex;align-items:center;gap:6px;font-family:var(--heading-font);font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-0.03em;white-space:nowrap;flex:0 0 auto}
+.brand-logo{width:22px;height:22px}
+.header-sign-in{white-space:nowrap;flex:0 0 auto;font-size:.82rem}
+.site-header nav{min-width:0;overflow-x:auto}
+.site-header nav ul{display:flex;gap:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;list-style:none;margin:0;padding:0}
+.site-header nav a{display:inline-block;padding:8px 8px;color:var(--text);text-decoration:none;white-space:nowrap;font-size:.85rem}
+.site-header .header-sign-in{display:none}
 .site-header nav a[aria-current="page"]{color:var(--accent)}
 .page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;min-width:0}
 	.page > *{min-width:0;max-width:100%}
@@ -126,12 +130,26 @@ textarea{min-height:140px}
   .key.black{min-height:38px;font-size:0.6rem;width:92%;max-width:none}
   .key-name{font-size:0.6rem}
   .key-mark{font-size:0.52rem}
-  .site-header{flex-wrap:wrap}
-}
+  .site-header{flex-wrap:nowrap}
+	}
 @media (max-width:640px){
-  .site-header{flex-direction:column;gap:4px;padding:10px 12px}
-  .site-header nav ul{flex-wrap:wrap;justify-content:center;gap:2px 10px}
-  .site-header nav a{padding:8px 10px;font-size:.9rem}
+  .site-header{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 12px}
+  .site-header nav{flex:1 1 auto;min-width:0;overflow-x:auto}
+  .site-header nav ul{flex-wrap:nowrap;justify-content:flex-start;gap:0}
+  .site-header nav a{padding:6px 8px;font-size:.82rem;white-space:nowrap}
+  .home-native{padding:0 12px}
+  .home-native .home-hero{padding:0;gap:4px;margin:0}
+  .home-native .home-hero h1{font-size:1.15rem;margin:0;line-height:1.05}
+  .home-native .home-hero .eyebrow{display:none}
+  .home-native .home-hero .home-hero-copy p{font-size:.85rem;line-height:1.2;margin:2px 0 0}
+  .home-native .home-hero .hero-ctas,.home-native .home-hero .checked{display:none}
+  .home-native .play-stage{order:1}
+  .home-native .home-hero-copy{order:0}
+  .home-native .instrument{padding:6px;gap:6px;margin:0}
+  .home-native .instrument-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+  .home-native .instrument-head h2{font-size:.95rem;margin:0}
+  .home-native .instrument-head .hint{display:none}
+  .home-native .instrument-start{min-height:40px;padding:6px 12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none;transition:none}}
 

@@ -1,6 +1,6 @@
 {
   "title": "Hand synthesizer: two hands, one keybed",
-  "description": "Play this hand synthesizer with keyboard or touch first. The camera is optional. Wide keys hold chords, narrow keys add the printed note, and recording stays on this device.",
+  "description": "Play this hand synthesizer with keys or touch. Camera optional.",
   "h1": "A hand synthesizer you can play with or without the camera",
   "heroText": "This hand synthesizer is the same two-voice keybed as the instrument on the home page. One hand holds a chord on a wide key. The other hand adds a single note on a narrow key. Keyboard, touch, and two hands all play those same chords and notes. The camera is optional, and a take stays on this device.",
   "ctas": [
@@ -14,7 +14,7 @@
     {
       "id": "play-a-chord-first",
       "title": "Play a chord on this page first",
-      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. A narrow key adds the printed note on top. You do not grant the camera, install software, or leave this site to hear that chord.",
+      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. Add a narrow key only if you want a second voice. You do not grant the camera, install software, or leave this site to hear that chord.",
       "steps": [
         {
           "title": "Open the instrument",
@@ -26,7 +26,7 @@
         },
         {
           "title": "Add a narrow key if you want a note",
-          "body": "The letter on a narrow key is the melody note that sounds, from C4 through B5."
+          "body": "Hold it with the wide key. Both voices play until you release."
         }
       ]
     },
@@ -60,8 +60,8 @@
           "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds: Z is C, X is D, V is E, N is F, M is G, comma is A, and period is B. The upper row adds the sharp chords: Q, W, E, R, T, Y, U, I, and O."
         },
         {
-          "title": "Narrow keys add the printed note",
-          "body": "A narrow key adds one melody note on top of the chord. The letter on that key is the note that sounds, from C4 through B5 across the letter rows. Press the chord key and a narrow key together and both voices play."
+          "title": "The note hand",
+          "body": "Press the chord key and a narrow key together. Shift raises that same letter one octave, from the C4 row to the C5 row."
         }
       ]
     },
@@ -97,7 +97,7 @@
     },
     {
       "question": "Does a key slide between pitches?",
-      "answer": "No. Wide keys hold a chord. Narrow keys add the printed note. There is no continuous pitch."
+      "answer": "No. Each key is one chord or one printed note. There is no continuous pitch and no glissando."
     }
   ]
 }

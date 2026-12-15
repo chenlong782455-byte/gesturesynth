@@ -1,8 +1,8 @@
 {
-  "title": "Gesture synth: play chords and melodies free",
-  "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
-  "h1": "Gesturesynth: play chords and melodies",
-  "heroText": "This gesture synth is a free browser instrument for people who want a short tune on a break. Keyboard, touch, and two hands play the same chords and notes. Press keys or touch the screen and a chord sounds before any camera prompt. No account is required. This is an independent site, not Eric Wei's Gesture Synth.",
+  "title": "Gesturesynth: play chords and melodies free",
+  "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
+  "h1": "Gesturesynth",
+  "heroText": "Play a chord from the keys or the screen. No account.",
   "ctas": [
     {
       "label": "Back to the keys",
