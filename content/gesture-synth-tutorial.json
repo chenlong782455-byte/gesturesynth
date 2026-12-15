@@ -1,8 +1,8 @@
 {
-  "title": "Gesture synth tutorial: play the keybed",
-  "description": "A short gesture synth tutorial for this browser instrument: match letter keys to the marks, play without the camera, hold a chord with one hand and a single note with the other, and keep the recording on this device.",
+  "title": "Gesture synth tutorial: play four beats",
+  "description": "A short gesture synth tutorial: play four beats with letter keys, match each letter to the key, hold a wide-key chord, add one narrow-key note, then go back to the instrument.",
   "h1": "Gesture synth tutorial",
-  "heroText": "This gesture synth tutorial uses the controls on the instrument, not a diagram of someone else's hands. Letter keys match the marks on the keys. Sound works without the camera. One hand plays chords and one hand plays single notes. When you record, the take stays on this device.",
+  "heroText": "This gesture synth tutorial is four beats you can play on the letter keys. Beat one holds a wide-key chord. Beat two adds one narrow-key note. Beat three changes the chord. Beat four lets both go. Then you do the same thing on the instrument.",
   "ctas": [
     {
       "label": "Open the instrument",
@@ -12,63 +12,65 @@
   ],
   "sections": [
     {
-      "id": "letters",
-      "title": "Match the letter to the mark",
-      "body": "Every playable key shows a letter. That letter is the keyboard key that sounds it. Press Z and you get the C chord marked Z. Press the letter on a narrow key and you get the note printed on that key. If a mark and a press disagree, trust the letter on the key.",
+      "id": "four-beats",
+      "title": "Play these four beats",
+      "body": "Stay on the letter keys. Do not open the camera. Beat 1: hold Z, the wide key for a C chord. Beat 2: while Z is still held, tap Q once, the narrow key for C4, then let Q go. Beat 3: release Z and hold X, the wide key for a D chord. Beat 4: release X. You have played a chord, one printed note on top of it, a second chord, and a stop, all from keys you already use to type.",
       "steps": [
         {
-          "title": "Find the mark",
-          "body": "Look at the letter printed on the key you want, not at a chart beside the page."
+          "title": "Beat 1, hold Z",
+          "body": "Z is the wide key marked C. Hold it. The C chord keeps sounding."
         },
         {
-          "title": "Press that letter",
-          "body": "The same letter on your keyboard plays that key. Touching the key does the same thing."
+          "title": "Beat 2, tap Q",
+          "body": "Q is a narrow key marked C4. Tap it once over the held chord, then let Q go. Z stays down."
         },
         {
-          "title": "Release to stop",
-          "body": "A held key keeps sounding. Let go, or use Release on the instrument, and that voice stops."
+          "title": "Beat 3, move to X",
+          "body": "Release Z and hold X. X is the wide key marked D, so the chord changes."
+        },
+        {
+          "title": "Beat 4, release",
+          "body": "Let X go. Both voices stop. That is the phrase."
         }
       ]
     },
     {
-      "id": "camera-off",
-      "title": "Play with the camera off",
-      "body": "You do not have to allow the camera to hear a chord. Press a key or touch the keybed first. The camera, if you allow it later, only stands in for the same keys. Declining it does not mute the instrument and does not lock any key."
+      "id": "match-letter",
+      "title": "Match the letter on the key",
+      "body": "Every playable key shows a letter. That letter is the keyboard key that sounds it. If a mark and a press disagree, trust the letter printed on the key, not a chart beside the page. Touching the key does the same thing as pressing its letter."
     },
     {
-      "id": "one-hand-each",
-      "title": "One hand for chords, one hand for notes",
-      "body": "Use one hand on the wide keys. Those hold chords, and the letter on the wide key is the chord root that sounds. Use the other hand on the narrow keys. Those add one printed note at a time. You can do both jobs from the keyboard alone, or let two hands on camera take the same two jobs. This is not a slide between pitches: each press is a chord or a single printed note.",
-      "items": [
-        {
-          "title": "Chord hand",
-          "body": "Hold one wide key. The chord stays until you release it. Sharp chords sit on the upper letter row."
-        },
-        {
-          "title": "Note hand",
-          "body": "Tap a narrow key while the chord is held. You hear the chord plus that one note."
-        }
-      ]
+      "id": "wide-key",
+      "title": "Hold the wide key",
+      "body": "Wide keys hold chords. The letter on the wide key is the chord root that sounds. Z holds C, X holds D, V holds E, N holds F, M holds G. A held wide key keeps sounding until you release it. This is not a slide between pitches."
     },
     {
-      "id": "keep-the-take",
-      "title": "Keep the recording on this device",
-      "body": "Record from the instrument after you can hear a chord. Stop when the phrase is done. The take is stored in this browser. Download it if you want a file; leaving the page without downloading does not send the audio anywhere."
+      "id": "narrow-key",
+      "title": "Add one narrow key",
+      "body": "Narrow keys add one printed note at a time, from C4 through B5. Tap one while a wide key is held and you hear the chord plus that note. One hand can hold the wide key and the other can tap the narrow key, or both jobs can come from the keyboard alone."
     },
     {
       "id": "back-to-play",
-      "title": "Play it on the instrument",
-      "body": "The tutorial stops here. The keys, the camera choice, and Record are on the instrument, not on this page. The letter, touch, and hand list is the [gesture chart](/gesture-chart/)."
+      "title": "Back to the instrument",
+      "body": "The tutorial stops here. Play the same four beats on the instrument: hold Z, tap Q, move to X, then release. The keys and Record are there, not on this page. The letter, touch, and hand list is the [gesture chart](/gesture-chart/)."
     }
   ],
   "faq": [
     {
       "question": "Where do I play after this gesture synth tutorial?",
-      "answer": "On the instrument at the home page. This page only explains the controls. The [gesture chart](/gesture-chart/) lists the letter keys, touch pads, and what each hand plays."
+      "answer": "On the instrument at the home page. This page only walks through four beats. It does not play them for you."
     },
     {
-      "question": "Will the pitch glide if I move my hand?",
-      "answer": "No. The instrument plays chords and printed notes. It does not play a continuous glissando."
+      "question": "Do I need the camera for these four beats?",
+      "answer": "No. Stay on the letter keys. Do not open the camera. Hold Z, tap Q, move to X, then release."
+    },
+    {
+      "question": "What if the letter on the key and a chart disagree?",
+      "answer": "Trust the letter printed on the key. That letter is the keyboard key that sounds it. Touching the key does the same thing."
+    },
+    {
+      "question": "Will the pitch glide if I move between keys?",
+      "answer": "No. A held wide key keeps sounding until you release it. Moving from Z to X changes the chord. It is not a slide between pitches."
     }
   ]
 }
