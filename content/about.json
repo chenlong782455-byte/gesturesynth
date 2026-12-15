@@ -1,8 +1,8 @@
 {
-  "title": "About Gesturesynth",
-  "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
-  "h1": "About Gesturesynth",
-  "heroText": "Gesturesynth is for someone who wants a short tune without installing an app. It is not a class, and not a studio plugin.",
+  "title": "What is Gesturesynth: free browser chords",
+  "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
+  "h1": "What Gesturesynth is",
+  "heroText": "Gesturesynth is a free browser instrument for a short tune without an install. Keyboard presses, screen touch, and, only if you allow it, two hands on camera play the same chords and notes. The first chord does not wait on a camera. Sound and the downloaded take stay on this device. This site is not Eric Wei's Gesture Synth, and it does not glide pitch like a theremin.",
   "ctas": [
     {
       "label": "Play a chord now",
@@ -64,13 +64,27 @@
       "body": "An independent site run by its owner. There is no company name behind it. A wrong note, a missing feature, or a billing question goes through the message form.\n\n[Contact page](/contact/)"
     }
   ],
+  "faq": [
+    {
+      "question": "What is Gesturesynth?",
+      "answer": "Gesturesynth is an independent browser instrument. Wide keys and matching touches hold a chord. Narrow keys add one printed note. Two hands can stand in for those same keys only after you allow the camera. It is not a class, not a studio plugin, and not a continuous theremin."
+    },
+    {
+      "question": "Does Gesturesynth need a webcam?",
+      "answer": "No. Press a key or touch the screen and a chord sounds before any camera prompt. The camera is optional and only maps the same chords and notes."
+    },
+    {
+      "question": "Who runs Gesturesynth?",
+      "answer": "An independent owner runs this site. There is no company name behind it. It is not Eric Wei's Gesture Synth."
+    }
+  ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "AboutPage",
-        "name": "About Gesturesynth",
-        "description": "How Gesturesynth reads keys, touch, and two hands, where the audio is made, and who runs this independent site.",
+        "name": "What Gesturesynth is",
+        "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
         "url": "https://site.example/about/",
         "isPartOf": {
           "@id": "https://site.example/#website"
@@ -79,21 +93,32 @@
           "@id": "https://site.example/#org"
         },
         "mainEntity": {
-          "@id": "https://site.example/about/#article"
+          "@id": "https://site.example/about/#gesturesynth"
         }
       },
       {
         "@type": "Article",
         "@id": "https://site.example/about/#article",
-        "headline": "About Gesturesynth",
-        "description": "How Gesturesynth reads keys, touch, and two hands, where the audio is made, and who runs this independent site.",
+        "headline": "What Gesturesynth is",
+        "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
         "author": {
           "@id": "https://site.example/#org"
         },
         "publisher": {
           "@id": "https://site.example/#org"
         },
-        "mainEntityOfPage": "https://site.example/about/"
+        "mainEntityOfPage": "https://site.example/about/",
+        "about": {
+          "@id": "https://site.example/about/#gesturesynth"
+        }
+      },
+      {
+        "@type": "DefinedTerm",
+        "@id": "https://site.example/about/#gesturesynth",
+        "name": "Gesturesynth",
+        "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. The first chord does not wait on a camera. Sound stays on this device. It is not Eric Wei's Gesture Synth, and it does not glide pitch like a theremin.",
+        "url": "https://site.example/about/",
+        "inDefinedTermSet": "https://site.example/about/"
       },
       {
         "@type": "Organization",

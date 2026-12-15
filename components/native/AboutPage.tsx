@@ -12,6 +12,19 @@ export function AboutPage({ content, config }: NativePageProps) {
           <SectionBlocks section={section} />
         </section>
       ))}
+      {content.faq?.length ? (
+        <section id="faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">Questions</h2>
+          <div className="faq-list">
+            {content.faq.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <SectionBlocks section={{ id: item.question, title: item.question, body: item.answer }} />
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </PageShell>
   );
 }

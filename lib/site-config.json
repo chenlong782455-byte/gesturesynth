@@ -77,8 +77,8 @@
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "About Gesturesynth",
-      "description": "Gesturesynth is an independent browser instrument. Learn what it reads, where it runs, what it leaves out, and who runs it.",
+      "title": "What is Gesturesynth: free browser chords",
+      "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
       "index": true,
       "canonical": "/about/",
       "navLabel": "About Gesturesynth",
