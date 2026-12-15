@@ -96,8 +96,8 @@
       "answer": "No. Keyboard and touch play the same chords and notes. The camera is an optional way to use two hands on the same keybed."
     },
     {
-      "question": "Does a key slide between pitches?",
-      "answer": "No. Each key is one chord or one printed note. There is no continuous pitch and no glissando."
+      "question": "Does letting go leave the chord ringing?",
+      "answer": "No. Letting go stops that voice after a short decay of about a tenth of a second. It is not a sustain pedal, and pressing the same key again starts that chord or note from the attack."
     }
   ]
 }
