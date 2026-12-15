@@ -69,7 +69,7 @@
       "items": [
         {
           "title": "Wide pad",
-          "body": "Holds one chord until you lift. The pads you see first are the major and minor triads for the same roots as the letter keys."
+          "body": "The pads you see first are the major and minor triads for the same roots as the letter keys. Touching a narrow pad does not replace that chord: the chord voice and the note voice stay separate."
         },
         {
           "title": "Narrow pad",
