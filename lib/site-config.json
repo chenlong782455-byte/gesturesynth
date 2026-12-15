@@ -1,6 +1,6 @@
 {
-  "title": "Gesturesynth | Play Chords and Melodies in Your Browser",
-  "description": "Play chords and melodies with your keyboard, touch, or hand gestures. Try the instrument without a camera and record your playing locally.",
+  "title": "Gesturesynth: play chords and melodies free",
+  "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
   "brandName": "Gesturesynth",
   "domain": "gesturesynth.shipsite-preview.dev",
   "language": "en",
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Gesture synth: play chords and melodies free",
-      "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+      "title": "Gesturesynth: play chords and melodies free",
+      "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
       "index": true,
       "canonical": "/",
       "navLabel": "Gesturesynth",
@@ -48,7 +48,7 @@
       "path": "/feedback/",
       "contentKey": "feedback",
       "title": "GestureSynth feedback",
-      "description": "Tell GestureSynth what feels right, what sounds wrong, and what would make playing, recording, or exporting your take better.",
+      "description": "Tell GestureSynth what sounds wrong and what would make a take better.",
       "h1": "Tell GestureSynth what would make playing better",
       "index": true,
       "canonical": "/feedback/",
@@ -78,7 +78,7 @@
       "path": "/about/",
       "contentKey": "about",
       "title": "What is Gesturesynth: free browser chords",
-      "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
+      "description": "Gesturesynth is a free browser instrument. Keys or touch play the notes.",
       "index": true,
       "canonical": "/about/",
       "navLabel": "About Gesturesynth",
@@ -106,7 +106,7 @@
       "path": "/hand-synthesizer/",
       "contentKey": "hand-synthesizer",
       "title": "Hand synthesizer: two hands, one keybed",
-      "description": "This hand synthesizer is the same two-voice keybed: wide keys hold chords, narrow keys add the printed note, and the letter on the key is the note that sounds. Camera optional. Recording stays on this device.",
+      "description": "Play this hand synthesizer with keys or touch. Camera optional.",
       "h1": "A hand synthesizer you can play with or without the camera",
       "index": true,
       "canonical": "/hand-synthesizer/",
@@ -119,8 +119,13 @@
       "coverageMode": "native",
       "representativeScreenId": null,
       "designIrHash": null,
-      "requiredStates": ["ready"],
-      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": true,
@@ -130,7 +135,7 @@
       "path": "/gesture-synth-tutorial/",
       "contentKey": "gesture-synth-tutorial",
       "title": "Gesture synth tutorial: play four beats",
-      "description": "A short gesture synth tutorial: play four beats with letter keys, match each letter to the key, hold a wide-key chord, add one narrow-key note, then go back to the instrument.",
+      "description": "Play four beats on letter keys in this gesture synth tutorial.",
       "h1": "Gesture synth tutorial",
       "index": true,
       "canonical": "/gesture-synth-tutorial/",
@@ -143,8 +148,13 @@
       "coverageMode": "native",
       "representativeScreenId": null,
       "designIrHash": null,
-      "requiredStates": ["ready"],
-      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": true,
@@ -154,7 +164,7 @@
       "path": "/gesture-chart/",
       "contentKey": "gesture-chart",
       "title": "Gesture chart: keys, touch, and two hands",
-      "description": "The gesture chart for this browser instrument: letter keys, touch pads, and what each camera hand actually plays. Wide keys hold a chord. Narrow keys add one melody note.",
+      "description": "Gesture chart: letter keys, touch pads, and what each hand plays.",
       "h1": "Gesture chart",
       "index": true,
       "canonical": "/gesture-chart/",
@@ -167,8 +177,13 @@
       "coverageMode": "native",
       "representativeScreenId": null,
       "designIrHash": null,
-      "requiredStates": ["ready"],
-      "requiredActions": ["navigate_context", "follow_contextual_cta"],
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": true,
@@ -178,7 +193,7 @@
       "path": "/privacy/",
       "contentKey": "privacy",
       "title": "Gesturesynth Privacy",
-      "description": "See what happens to camera frames, recordings, and account details when you use the instrument.",
+      "description": "Gesturesynth privacy: what stays on your device, and how to reach us.",
       "index": true,
       "canonical": "/privacy/",
       "navLabel": "Privacy",
@@ -206,7 +221,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Gesturesynth Pricing",
-      "description": "Gesturesynth pricing for casual players and musicians who want to take their performances into an editor.",
+      "description": "Gesturesynth pricing: free takes, or Studio for WAV and MIDI export.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -248,8 +263,14 @@
       "coverageMode": "native",
       "representativeScreenId": null,
       "designIrHash": null,
-      "requiredStates": ["signed_out", "plan_ready"],
-      "requiredActions": ["sign_in", "manage_subscription"],
+      "requiredStates": [
+        "signed_out",
+        "plan_ready"
+      ],
+      "requiredActions": [
+        "sign_in",
+        "manage_subscription"
+      ],
       "copyContractRef": null,
       "verdict": "native",
       "publicExposure": false,
@@ -259,7 +280,7 @@
       "path": "/terms/",
       "contentKey": "terms",
       "title": "Gesturesynth Terms",
-      "description": "Read the rules for using the instrument and taking out a subscription.",
+      "description": "Gesturesynth terms: what you may play, record, and export here.",
       "index": false,
       "canonical": "/terms/",
       "navLabel": "Terms",
@@ -287,7 +308,7 @@
       "path": "/refund/",
       "contentKey": "refund",
       "title": "Gesturesynth Refunds and Cancellations",
-      "description": "Find out how to stop renewal or ask for a refund of a subscription charge.",
+      "description": "Gesturesynth refunds: how to ask, and when a charge can be returned.",
       "index": false,
       "canonical": "/refund/",
       "navLabel": "Refunds",

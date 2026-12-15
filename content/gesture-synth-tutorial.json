@@ -1,6 +1,6 @@
 {
   "title": "Gesture synth tutorial: play four beats",
-  "description": "A short gesture synth tutorial: play four beats with letter keys, match each letter to the key, hold a wide-key chord, add one narrow-key note, then go back to the instrument.",
+  "description": "Play four beats on letter keys in this gesture synth tutorial.",
   "h1": "Gesture synth tutorial",
   "heroText": "This gesture synth tutorial is four beats you can play on the letter keys. Beat one holds a wide-key chord. Beat two adds one narrow-key note. Beat three changes the chord. Beat four lets both go. Then you do the same thing on the instrument.",
   "ctas": [
@@ -52,7 +52,7 @@
     {
       "id": "back-to-play",
       "title": "Back to the instrument",
-      "body": "The tutorial stops here. Play the same four beats on the instrument: hold Z, tap Q, move to X, then release. The keys and Record are there, not on this page. The letter, touch, and hand list is the [gesture chart](/gesture-chart/)."
+      "body": "The tutorial stops here. The keys and Record are on the instrument, not on this page. Open the [gesture chart](/gesture-chart/) when you want the full letter, touch, and hand list."
     }
   ],
   "faq": [
@@ -62,15 +62,15 @@
     },
     {
       "question": "Do I need the camera for these four beats?",
-      "answer": "No. Stay on the letter keys. Do not open the camera. Hold Z, tap Q, move to X, then release."
+      "answer": "No. These four beats use only Z, Q, and X. Camera permission is a later choice on the instrument, not part of this walkthrough."
     },
     {
       "question": "What if the letter on the key and a chart disagree?",
-      "answer": "Trust the letter printed on the key. That letter is the keyboard key that sounds it. Touching the key does the same thing."
+      "answer": "Trust the letter printed on the key. If a chart beside the page names a different letter, play the one you can see."
     },
     {
       "question": "Will the pitch glide if I move between keys?",
-      "answer": "No. A held wide key keeps sounding until you release it. Moving from Z to X changes the chord. It is not a slide between pitches."
+      "answer": "No. Moving from Z to X swaps one chord for another. Pitch does not glide between them."
     }
   ]
 }

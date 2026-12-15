@@ -1,6 +1,6 @@
 {
   "title": "What is Gesturesynth: free browser chords",
-  "description": "Gesturesynth is an independent browser instrument. Keyboard, touch, or two hands on camera play the same chords and notes. Sound stays on this device.",
+  "description": "Gesturesynth is a free browser instrument. Keys or touch play the notes.",
   "h1": "What Gesturesynth is",
   "heroText": "Gesturesynth is a free browser instrument for a short tune without an install. Keyboard presses, screen touch, and, only if you allow it, two hands on camera play the same chords and notes. The first chord does not wait on a camera. Sound and the downloaded take stay on this device. This site is not Eric Wei's Gesture Synth, and it does not glide pitch like a theremin.",
   "ctas": [
@@ -75,7 +75,7 @@
     },
     {
       "question": "Who runs Gesturesynth?",
-      "answer": "An independent owner runs this site. There is no company name behind it. It is not Eric Wei's Gesture Synth."
+      "answer": "The name on the page is the instrument, not a company. It is not Eric Wei's Gesture Synth. Billing and legal notices use the operator name in the footer and on the contact page."
     }
   ],
   "schema": {

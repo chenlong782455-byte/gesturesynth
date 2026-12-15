@@ -1,6 +1,6 @@
 {
   "title": "Gesture chart: keys, touch, and two hands",
-  "description": "The gesture chart for this browser instrument: letter keys, touch pads, and what each camera hand actually plays. Wide keys hold a chord. Narrow keys add one melody note.",
+  "description": "Gesture chart: letter keys, touch pads, and what each hand plays.",
   "h1": "Gesture chart",
   "heroText": "This chart lists only the keys, touches, and hand jobs this instrument plays. A wide key or a wide touch holds one chord until you release it. A narrow key or a narrow touch adds one melody note on top, from C4 through B5. Two hands on camera use the same split: the first hand holds a chord, the second adds one note. There is no glide, no arpeggiator, and no auto-bass.",
   "ctas": [
@@ -69,7 +69,7 @@
       "items": [
         {
           "title": "Wide pad",
-          "body": "Holds one chord. The visible pads are the major and minor triads. More chords opens seventh, major seventh, minor seventh, sus2, and sus4."
+          "body": "Holds one chord until you lift. The pads you see first are the major and minor triads for the same roots as the letter keys."
         },
         {
           "title": "Narrow pad",
