@@ -15,12 +15,11 @@ export function HomePage({ content, config }: NativePageProps) {
     <SiteChrome config={config}>
     <main className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
+        <h1 id="home-title">{content.h1}</h1>
+        <Instrument />
         <div className="home-hero-copy">
-          <p className="eyebrow">GESTURESYNTH · FREE IN YOUR BROWSER</p>
-          <h1 id="home-title">{content.h1}</h1>
           {content.heroText ? <SectionBlocks section={{ id: "hero", title: "", body: content.heroText }} /> : null}
         </div>
-        <Instrument />
         {content.ctas?.length ? (
           <div className="hero-ctas">
             {content.ctas.map((cta) => (
@@ -38,7 +37,59 @@ export function HomePage({ content, config }: NativePageProps) {
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
             <h2>{section.title}</h2>
           </div>
-          {section.id === "play-again" ? <><SectionBlocks section={{...section, steps:[]}} /><a className="text-link" href="#instrument">{section.steps?.[0]?.body}</a></> : <SectionBlocks section={section} />}
+          {index === 0 ? (
+            <figure className="path-map" aria-label="Three ways the same chord and note start">
+              <div><strong>Keys</strong><span>Wide holds a chord. Narrow adds one note.</span></div>
+              <div><strong>Touch</strong><span>The same pads, held until you lift.</span></div>
+              <div><strong>Camera</strong><span>Optional. First hand chord, second hand note.</span></div>
+            </figure>
+          ) : null}
+          {section.id === "play-again" ? (
+            <>
+              <SectionBlocks section={{ ...section, steps: [] }} />
+              <a className="text-link" href="#instrument">{section.steps?.[0]?.body}</a>
+            </>
+          ) : (
+            <SectionBlocks section={section} />
+          )}
+          {section.id === "first-chords" ? (
+            <figure className="key-map" aria-label="Wide and narrow keys">
+              <svg viewBox="0 0 360 88" role="img">
+                <title>Wide keys hold a chord. Narrow keys add one note.</title>
+                <rect x="8" y="12" width="168" height="64" rx="8" />
+                <rect x="184" y="28" width="168" height="48" rx="8" />
+                <text x="92" y="48">Wide · chord</text>
+                <text x="268" y="56">Narrow · note</text>
+              </svg>
+              <figcaption>Wide keys hold a chord. Narrow keys add one note.</figcaption>
+            </figure>
+          ) : null}
+          {section.id === "gesture-controls" ? (
+            <figure className="hand-map" aria-label="Two hands, two jobs">
+              <svg viewBox="0 0 360 88" role="img">
+                <title>One hand holds the chord. The other adds a note.</title>
+                <circle cx="90" cy="44" r="28" />
+                <circle cx="270" cy="44" r="22" />
+                <text x="90" y="48">Chord</text>
+                <text x="270" y="48">Note</text>
+              </svg>
+              <figcaption>One hand holds the chord. The other adds a note.</figcaption>
+            </figure>
+          ) : null}
+          {section.id === "camera-and-sound" ? (
+            <figure className="stay-map" aria-label="What stays on this device">
+              <svg viewBox="0 0 360 72" role="img">
+                <title>Camera, tracking, and the take stay in this browser.</title>
+                <rect x="8" y="12" width="100" height="48" rx="8" />
+                <rect x="130" y="12" width="100" height="48" rx="8" />
+                <rect x="252" y="12" width="100" height="48" rx="8" />
+                <text x="58" y="40">Camera</text>
+                <text x="180" y="40">Hands</text>
+                <text x="302" y="40">Take</text>
+              </svg>
+              <figcaption>Camera, tracking, and the take stay in this browser.</figcaption>
+            </figure>
+          ) : null}
         </section>
       ))}
       {faq.length ? (
@@ -56,7 +107,7 @@ export function HomePage({ content, config }: NativePageProps) {
       ) : null}
       <section className="home-section home-close" id="play-again-close">
         <p>The keys are still on this page.</p>
-        <a className="btn" href="#instrument">Play chord and note</a>
+        <a className="text-link" href="#instrument">Back to the keys</a>
       </section>
     </main>
     </SiteChrome>

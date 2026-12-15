@@ -846,13 +846,11 @@ export function Instrument() {
     <section id="instrument" ref={surfaceRef} className="instrument capability" aria-labelledby="instrument-title" data-instrument="gesturesynth" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
       <div className="instrument-head">
         <h2 id="instrument-title">Play a chord</h2>
-        <p className="hint" role="status" aria-live="polite">{status}</p>
         <button type="button" className="btn primary instrument-start" data-jtbd-action="play" data-tool-primary onClick={(event) => void playChosen(event.currentTarget)}>
           Play chord and note
         </button>
       </div>
-      {more ? <div className="keybed" hidden={!more} role="group" aria-label="Two-voice keybed">
-        <p className="hint keybed-hint">{KEYBED_HINT}</p>
+      <div className="keybed" role="group" aria-label="Two-voice keybed">
         <PianoRow
           label="Major chord keys"
           chords={majors}
@@ -878,15 +876,8 @@ export function Instrument() {
             Lit: {lit.map((n) => `${n.voice === "chord" ? "chord" : "melody"} ${n.midi}`).join(", ")}
           </p>
         ) : null}
-      </div> : null}
+      </div>
       <div className="controls" data-capability="live-chords" data-operation="tool-spec" data-state={toolState}>
-        <label htmlFor="input-path">Play with
-          <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
-            <option value="keys">Keys</option>
-            <option value="touch">Touch</option>
-            <option value="hands">Two hands</option>
-          </select>
-        </label>
         <label htmlFor="chord-choice">Chord key
           <select id="chord-choice" data-tool-input="chord" value={chordChoice} onChange={(e) => setChordChoice(e.target.value)}>
             <option value="C">C major</option>
@@ -901,9 +892,6 @@ export function Instrument() {
             <option value="B4">B4</option>
           </select>
         </label>
-        <button type="button" className="text-link" onClick={releaseChosen}>
-          Release
-        </button>
         <div data-tool-output="" aria-live="polite">{chordReadout} {noteReadout} {status}</div>
       </div>
       <div className="instrument-actions">
@@ -913,6 +901,16 @@ export function Instrument() {
       </div>
       {more ? (
       <div className="instrument-actions more-actions">
+        <label htmlFor="input-path">Play with
+          <select id="input-path" data-tool-input="input-path" value={inputPath} onChange={(e) => setInputPath(e.target.value)}>
+            <option value="keys">Keys</option>
+            <option value="touch">Touch</option>
+            <option value="hands">Two hands</option>
+          </select>
+        </label>
+        <button type="button" className="text-link" onClick={releaseChosen}>
+          Release
+        </button>
         <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
           {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
         </button>
@@ -935,7 +933,7 @@ export function Instrument() {
         </div>
       ) : null}
       {more && (cameraState === "failed" || cameraNote) ? <p className="camera-note">{cameraNote}</p> : null}
-      <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
+      <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState} hidden={!more && !takeUrl}>
         {more ? <div>
         <label htmlFor="take-access">Access
           <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
@@ -944,12 +942,12 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        </div> : null}
         <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={exportTake}>
-          Export take
+          Save take
         </button>
+        </div> : null}
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
-        <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as MP3 or WebM audio.</p>
+        {more ? <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as MP3 or WebM audio.</p> : null}
       </div>
       {takeUrl && takeBlob ? (
         <div className="take">

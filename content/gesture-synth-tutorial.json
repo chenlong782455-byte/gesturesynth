@@ -1,8 +1,8 @@
 {
-  "title": "Gesture synth tutorial: play four beats",
-  "description": "Play four beats on letter keys in this gesture synth tutorial.",
+  "title": "Gesture synth tutorial: play the letter keys",
+  "description": "Play a short phrase on letter keys in this gesture synth tutorial.",
   "h1": "Gesture synth tutorial",
-  "heroText": "This gesture synth tutorial is four beats you can play on the letter keys. Beat one holds a wide-key chord. Beat two adds one narrow-key note. Beat three changes the chord. Beat four lets both go. Then you do the same thing on the instrument.",
+  "heroText": "Stay on the letter keys for this walkthrough. The second step adds one narrow-key note. The third changes the chord. The last lets both go. Then play that phrase on the instrument.",
   "ctas": [
     {
       "label": "Open the instrument",
@@ -13,8 +13,8 @@
   "sections": [
     {
       "id": "four-beats",
-      "title": "Play these four beats",
-      "body": "Stay on the letter keys. Do not open the camera. Beat 1: hold Z, the wide key for a C chord. Beat 2: while Z is still held, tap Q once, the narrow key for C4, then let Q go. Beat 3: release Z and hold X, the wide key for a D chord. Beat 4: release X. You have played a chord, one printed note on top of it, a second chord, and a stop, all from keys you already use to type.",
+      "title": "Play the phrase",
+      "body": "Stay on the letter keys. Do not open the camera. Beat 2: while Z is still held, tap Q once, the narrow key for C4, then let Q go. Beat 4: release X. You have played a chord, one printed note on top of it, a second chord, and a stop, all from keys you already use to type.",
       "steps": [
         {
           "title": "Beat 1, hold Z",
@@ -58,11 +58,11 @@
   "faq": [
     {
       "question": "Where do I play after this gesture synth tutorial?",
-      "answer": "On the instrument at the home page. This page only walks through four beats. It does not play them for you."
+      "answer": "On the instrument at the home page. This page only walks through the phrase. It does not play it for you."
     },
     {
-      "question": "Do I need the camera for these four beats?",
-      "answer": "No. These four beats use only Z, Q, and X. Camera permission is a later choice on the instrument, not part of this walkthrough."
+      "question": "Do I need the camera for this phrase?",
+      "answer": "No. This phrase uses only Z, Q, and X. Camera permission is a later choice on the instrument, not part of this walkthrough."
     },
     {
       "question": "What if the letter on the key and a chart disagree?",
