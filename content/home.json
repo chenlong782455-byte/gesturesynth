@@ -35,6 +35,21 @@
   ],
   "sections": [
     {
+      "id": "what-this-instrument-is",
+      "title": "What this instrument is",
+      "body": "Gesturesynth is a gesture synth: a hand gesture synthesizer in the browser. Keyboard presses, screen touches, or two hands on an optional camera play the same chords and single notes. The first sound does not need an account or a camera."
+    },
+    {
+      "id": "one-result-you-can-check",
+      "title": "One result you can check on the keys",
+      "body": "On this page, hold a wide key and you hear that chord. Hold a narrow key at the same time and one note joins it, only while that key stays down. Touch or two hands do the same jobs. Record that phrase on this device and play it back: the file is the take you just made, not a sample from somewhere else."
+    },
+    {
+      "id": "keep-playing-on-this-page",
+      "title": "Keep playing on this page",
+      "body": "The keys are above. Wide keys hold a chord, narrow keys add one note, and touch or two hands can do the same. Record that phrase on this device, then come back to the keys and play the next one."
+    },
+    {
       "id": "first-chords",
       "title": "Keys and touch",
       "body": "The first sound does not wait on a camera. A denied or missing camera still leaves a playable instrument. The letter, touch, and hand list is the [gesture chart](/gesture-chart/).",
