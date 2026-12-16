@@ -14,7 +14,7 @@
     {
       "id": "play-a-chord-first",
       "title": "Play a chord on this page first",
-      "body": "Start on the instrument, not in a setup wizard. Choose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds. Add a narrow key only if you want a second voice. You do not grant a camera, install software, or leave this site to hear that chord.",
+      "body": "Start on the instrument, not in a setup wizard.\n\nChoose Keys or Touch, press a wide key, and the chord sounds. The letter on that key is the root that sounds.\n\nAdd a narrow key only if you want a second voice. You do not grant a camera, install software, or leave this site to hear that chord.",
       "steps": [
         {
           "title": "Open the instrument",
@@ -33,27 +33,63 @@
     {
       "id": "what-it-means",
       "title": "What a hand synthesizer means here",
-      "body": "Here a hand synthesizer is a two-voice keybed you play with your hands, not a camera that invents pitch from a pose. One hand holds a chord. The other adds one printed note. Those hands can be on the keyboard, on the screen, or, if you allow it, in front of the camera. A hand tracking instrument that refuses a keyboard is a different product. This one is a webcam musical instrument only when you choose that, and only as a stand-in for the same keys."
+      "body": "Here a hand synthesizer is a two-voice keybed you play with your hands, not a camera that invents pitch from a pose.\n\nOne hand holds a chord. The other adds one printed note. Those hands can be on the keyboard, on the screen, or, if you allow it, in front of the camera.\n\nA hand tracking instrument that refuses a keyboard is a different product. This one is a webcam musical instrument only when you choose that, and only as a stand-in for the same keys.",
+      "table": {
+        "caption": "Two voices, three ways to play them",
+        "columns": ["Hand", "Job", "Where it plays"],
+        "rows": [
+          { "cells": ["Chord hand", "Holds one chord until you release", "Wide key, wide touch, or camera"] },
+          { "cells": ["Note hand", "Adds one printed note while held", "Narrow key, narrow touch, or camera"] }
+        ]
+      }
     },
     {
       "id": "camera-off",
       "title": "Hear a chord in thirty seconds with the camera off",
-      "body": "Leave the camera off. On the instrument, select Keys, press Z, and a C chord sounds. That is the whole path: one choice of input, one key, one chord. Touch does the same on the wide key marked Z. Nothing waits on a permission prompt, a model download, or a lighting check. Camera play is a later choice on the instrument."
+      "body": "Leave the camera off. On the instrument, select Keys, press Z, and a C chord sounds. That is the whole path: one choice of input, one key, one chord.\n\nTouch does the same on the wide key marked Z. Nothing waits on a permission prompt, a model download, or a lighting check. Camera play is a later choice on the instrument.",
+      "table": {
+        "caption": "A C chord with the camera off",
+        "columns": ["Step", "What you do", "What you hear"],
+        "rows": [
+          { "cells": ["1", "Select Keys", "No permission prompt"] },
+          { "cells": ["2", "Press Z, or the wide key marked Z", "C chord"] },
+          { "cells": ["3", "Release", "The chord stops after a short decay"] }
+        ]
+      }
     },
     {
       "id": "compared",
       "title": "Compared with camera-only instruments",
-      "body": "The checkable difference is the order of the inputs. Keyboard and touch sound first. The camera is optional and only stands in for the same keys. A rival that requires a webcam and rejects a keyboard is the contrast, not a feature to copy. You can play this hand tracking instrument with the lens covered. A camera-only page cannot."
+      "body": "The checkable difference is the order of the inputs.\n\nKeyboard and touch sound first. The camera is optional and only stands in for the same keys.\n\nA rival that requires a webcam and rejects a keyboard is the contrast, not a feature to copy. You can play this hand tracking instrument with the lens covered. A camera-only page cannot.",
+      "table": {
+        "caption": "What plays when the lens is covered",
+        "columns": ["Input", "This instrument", "A camera-only page"],
+        "rows": [
+          { "cells": ["Keyboard", "Sounds first", "Rejected"] },
+          { "cells": ["Touch", "Sounds first", "Rejected"] },
+          { "cells": ["Camera", "Optional stand-in for the same keys", "Required"] }
+        ]
+      }
     },
     {
       "id": "no-gloves",
       "title": "No gloves or extra hardware",
-      "body": "No gloves, no MIDI controller, and no extra sensor. The keyboard you already have, or a finger on the screen, is enough. The camera in a laptop or phone is the only optional extra, and declining it does not mute a key. Recording stays on this device either way."
+      "body": "No gloves, no MIDI controller, and no extra sensor.\n\nThe keyboard you already have, or a finger on the screen, is enough.\n\nThe camera in a laptop or phone is the only optional extra, and declining it does not mute a key. Recording stays on this device either way.",
+      "table": {
+        "caption": "What you need to hear a chord",
+        "columns": ["Thing", "Needed"],
+        "rows": [
+          { "cells": ["Keyboard you already have, or a finger on the screen", "Yes"] },
+          { "cells": ["Gloves", "No"] },
+          { "cells": ["MIDI controller or extra sensor", "No"] },
+          { "cells": ["Laptop or phone camera", "Optional. Declining it does not mute a key"] }
+        ]
+      }
     },
     {
       "id": "two-hands",
       "title": "What each hand does",
-      "body": "The keybed is split by job, not by pitch range. The chord hand and the note hand sound together, and neither hand has to be on camera.",
+      "body": "The keybed is split by job, not by pitch range.\n\nThe chord hand and the note hand sound together, and neither hand has to be on camera.",
       "items": [
         {
           "title": "Wide keys hold chords",
@@ -63,12 +99,26 @@
           "title": "The note hand",
           "body": "Press the chord key and a narrow key together. Shift raises that same letter one octave, from the C4 row to the C5 row."
         }
-      ]
+      ],
+      "table": {
+        "caption": "Wide keys and the root that sounds",
+        "columns": ["Key", "Root that sounds"],
+        "rows": [
+          { "cells": ["Z", "C"] },
+          { "cells": ["X", "D"] },
+          { "cells": ["V", "E"] },
+          { "cells": ["N", "F"] },
+          { "cells": ["M", "G"] },
+          { "cells": [",", "A"] },
+          { "cells": [".", "B"] },
+          { "cells": ["Q W E R T Y U I O", "Sharp chords on the upper row"] }
+        ]
+      }
     },
     {
       "id": "without-a-camera",
       "title": "The camera is not the instrument",
-      "body": "Sound works as soon as you press a key or touch a key on the screen. Decline the camera and the keybed still plays. There is no continuous pitch and no glissando; each key is a chord or a printed note.",
+      "body": "Sound works as soon as you press a key or touch a key on the screen.\n\nDecline the camera and the keybed still plays.\n\nThere is no continuous pitch and no glissando; each key is a chord or a printed note.",
       "steps": [
         {
           "title": "Keyboard",
@@ -87,7 +137,16 @@
     {
       "id": "recording",
       "title": "Recording stays on this device",
-      "body": "Start a take from the instrument, play, then stop. The audio is kept in this browser until you download it. Nothing about the take is uploaded as part of playing."
+      "body": "Start a take from the instrument, play, then stop.\n\nThe audio is kept in this browser until you download it. Nothing about the take is uploaded as part of playing.",
+      "table": {
+        "caption": "Where a take goes",
+        "columns": ["Step", "Where it stays"],
+        "rows": [
+          { "cells": ["Start, play, stop", "This browser"] },
+          { "cells": ["Download", "This device"] },
+          { "cells": ["Playing", "Nothing about the take is uploaded"] }
+        ]
+      }
     }
   ],
   "faq": [

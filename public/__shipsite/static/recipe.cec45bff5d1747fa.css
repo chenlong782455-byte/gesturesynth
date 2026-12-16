@@ -14,6 +14,10 @@
   --space-section:32px;
 }
 html,body{background:var(--background);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
+main > section + section,
+main > .page-head + section,
+main > header + section{margin-top:var(--space-section)}
+main > section,main > .page-head,main > header.page-head{margin-bottom:0;padding-block:0;min-height:0}
 h1,h2,h3{font-family:var(--heading-font);font-weight:650;text-wrap:balance;line-height:1.15}
 a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 a:hover{color:#fff}
@@ -38,7 +42,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-header nav ul{display:flex;gap:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap;list-style:none;margin:0;padding:0}
 .site-header nav a{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 8px;color:var(--text);text-decoration:none;white-space:nowrap;font-size:.85rem}
 .site-header nav a[aria-current="page"]{color:var(--accent)}
-.page{max-width:760px;margin:0 auto;padding:28px 20px 64px;box-sizing:border-box;min-width:0}
+.page{max-width:760px;margin:0 auto;padding:0 20px 64px;box-sizing:border-box;min-width:0}
 	.page > *{min-width:0;max-width:100%}
 .page-wide{max-width:1120px}
 .page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:65ch;width:auto;box-sizing:border-box}
@@ -47,13 +51,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 	.pricing-page .offer-terms{display:block;width:auto;max-width:100%;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;margin:12px 0}
 	.pricing-page .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;justify-content:stretch;max-width:none;min-width:0;width:100%}
 	.pricing-page .plan{max-width:none;min-width:0;overflow:visible}
+.page-head{margin:0;padding:0;min-height:0}
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
-.lede{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
+.lede{font-size:1.15rem;color:var(--muted);margin:0;line-height:1.45}
+main.page > .page-head + section,main.page > section + section,.home-native > section + section,.page > section + section{margin-top:var(--space-section)}
 .prose-action{margin:8px 0 16px}
 .prose-action a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
-section{margin:0;padding-block:0}
-main.page > section + section{margin-top:var(--space-section)}
-.home-native > section + section,.page > section + section{margin-top:var(--space-section)}
+section{margin:0;padding-block:0;min-height:0}
 h2{font-size:1.45rem;margin:0 0 8px}
 .play-stage{display:grid;gap:16px}
 .play-copy p{color:var(--muted)}
@@ -99,7 +103,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 				.take-row .btn.tonal{order:-1;align-self:stretch;width:100%;min-width:min(100%,420px);max-width:none;min-height:72px;box-sizing:border-box;font-size:1.2rem;padding:18px 32px}
 			.take-row [data-tool-output],.take-row .take-note{max-width:65ch;margin:0}
 		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
-.home-close{display:grid;gap:12px;margin-top:var(--space-section);padding:0;min-height:0;border-top:1px solid var(--line)}
+.home-close{display:grid;gap:12px;margin:0;padding:0;min-height:0;border-top:0}
 	.home-close p{margin:0;max-width:65ch}
 	.home-close .btn{justify-self:start;min-width:160px}
 	.faq details{padding:10px 0}
@@ -188,9 +192,9 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-guide{display:flex;flex-direction:column;padding:clamp(22px,3vw,36px);background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:18px}
 .feedback-guide h2{margin:0;font-size:1.35rem;color:var(--text)}
 .feedback-guide p{margin:14px 0 0;color:var(--muted);max-width:60ch}
-.feedback-guide ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:0;flex:0 0 auto}
-.feedback-guide li{line-height:1.45;color:var(--muted);padding:8px 0 10px}
-.feedback-guide li+li{border-top:1px solid var(--line)}
+.feedback-guide ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:.5em;flex:0 0 auto}
+.feedback-guide li{line-height:1.45;color:var(--muted);padding:0;max-width:65ch}
+.feedback-guide li+li{border-top:0;margin-top:0}
 .feedback-guide li strong{display:block;color:var(--text);margin-bottom:2px}
 .feedback-guide li span{display:block;max-width:60ch}
 .feedback-other-route{margin:auto 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted)}
@@ -210,7 +214,16 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .steps-scan li+li{margin-top:0}
 .steps-scan li{padding:12px 14px;border:1px solid var(--line);background:var(--paper-2)}
 .steps-scan .step-title{display:block}
-.item-list li+li{margin-top:.5em}
+.item-list{display:grid;gap:.5em;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none}
+.item-list li{margin:0;line-height:1.5;padding:10px 12px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.key-map,.hand-map,.stay-map{margin:var(--space) 0 0;max-width:420px}
+.key-map svg,.hand-map svg,.stay-map svg{width:100%;height:auto;display:block}
+.key-map rect,.hand-map circle,.stay-map rect{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.key-map text,.hand-map text,.stay-map text{fill:var(--text);font-size:13px;text-anchor:middle;font-family:inherit}
+.key-map figcaption,.hand-map figcaption,.stay-map figcaption{margin-top:6px;color:var(--muted);font-size:.9rem}
+.home-under-tool{margin:8px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
+.item-list li strong{display:block;margin:0 0 2px}
+.item-list li+li{margin-top:0}
 .steps-scan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space);margin:var(--space) 0}
 .steps-scan li{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius)}
 .steps-scan li+li{margin-top:0}

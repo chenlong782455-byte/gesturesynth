@@ -119,11 +119,17 @@ function SectionTable({ table }: { table: PageTable }) {
 }
 
 /** Body, steps, items, and table rows from approved copy, including every
- *  markdown link and each row's sourceUrl. */
+ *  markdown link and each row's sourceUrl. A table lands after the first
+ *  paragraph so a scanning visitor meets it inside the text, not after it. */
 export function SectionBlocks({ section }: { section: PageSection }) {
+  const paragraphs = section.body ? section.body.split(/\n\n+/) : [];
+  const lead = paragraphs[0] ?? "";
+  const rest = paragraphs.slice(1).join("\n\n");
   return (
     <>
-      {section.body ? <Prose text={section.body} /> : null}
+      {lead ? <Prose text={lead} /> : null}
+      {section.table?.rows.length ? <SectionTable table={section.table} /> : null}
+      {rest ? <Prose text={rest} /> : null}
       {section.steps?.length ? (
         <ol className={section.steps.length >= 3 ? "steps-list steps-scan" : "steps-list"}>
           {section.steps.map((step, stepIndex) => (
@@ -146,7 +152,6 @@ export function SectionBlocks({ section }: { section: PageSection }) {
           ))}
         </ul>
       ) : null}
-      {section.table?.rows.length ? <SectionTable table={section.table} /> : null}
     </>
   );
 }
