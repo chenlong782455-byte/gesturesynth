@@ -73,7 +73,7 @@
         },
         {
           "title": "Narrow pad",
-          "body": "Adds that one printed note only while the pad is held."
+          "body": "Only one melody note sounds at a time. A second narrow pad replaces the first. Each pad shows its computer-key letter, or the note name when that pitch has no letter key."
         }
       ]
     },
