@@ -80,7 +80,7 @@ export function PricingPage({ content, config }: NativePageProps) {
                       {row.cells.map((cell, index) => (
                         index === 0
                           ? <th key={cell} scope="row">{row.sourceUrl ? <a href={row.sourceUrl} rel="noopener noreferrer">{cell}</a> : cell}</th>
-                          : <td key={cell}>{index === row.cells.length - 1 && row.sourceUrl ? <a href={row.sourceUrl} rel="noopener noreferrer">{cell}</a> : cell}</td>
+                          : <td key={cell} data-term={section.table?.columns[index] ?? ""}>{index === row.cells.length - 1 && row.sourceUrl ? <a href={row.sourceUrl} rel="noopener noreferrer">{cell}</a> : cell}</td>
                       ))}
                     </tr>
                   ))}

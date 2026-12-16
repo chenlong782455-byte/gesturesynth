@@ -96,7 +96,7 @@ function SectionTable({ table }: { table: PageTable }) {
                     {row.sourceUrl ? <SourceLink href={row.sourceUrl} label={cell} /> : cell}
                   </th>
                 ) : (
-                  <td key={`${cell}-${index}`}>
+                  <td key={`${cell}-${index}`} data-term={table.columns[index] ?? ""}>
                     {index === row.cells.length - 1 && row.sourceUrl ? (
                       <SourceLink href={row.sourceUrl} label={cell} />
                     ) : (

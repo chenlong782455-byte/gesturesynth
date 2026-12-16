@@ -239,7 +239,13 @@ button.text-link{background:none;border:0;color:var(--muted);font:inherit;text-d
   .controls > button.text-link{min-height:44px;padding:10px 16px;font-weight:650}
   .feature-grid{grid-template-columns:minmax(0,1fr)}
   .pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* On a narrow screen the column name sits above its value, so a two-word
+     header such as "This instrument" is not squeezed onto two lines. */
   .table-wrap{overflow-x:visible}
-  .table-wrap table{min-width:0;width:100%}
-  .table-wrap th,.table-wrap td{padding:8px 6px;font-size:.82rem;overflow-wrap:break-word}
+  .table-wrap table,.table-wrap thead,.table-wrap tbody,.table-wrap tr,.table-wrap th,.table-wrap td{display:block;width:100%;min-width:0;max-width:100%}
+  .table-wrap thead{display:none}
+  .table-wrap tr{padding:8px 0;border-bottom:1px solid var(--line)}
+  .table-wrap th,.table-wrap td{padding:2px 0;font-size:.82rem;overflow-wrap:break-word;border-bottom:0;white-space:normal}
+  .table-wrap th[scope="row"]{font-weight:650;padding-top:4px}
+  .table-wrap td[data-term]::before{content:attr(data-term);display:block;font-weight:650;color:var(--muted);margin-bottom:2px}
 }
