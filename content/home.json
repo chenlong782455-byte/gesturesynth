@@ -42,7 +42,7 @@
     {
       "id": "one-result-you-can-check",
       "title": "One result you can check on the keys",
-      "body": "On this page, hold a wide key and you hear that chord. Hold a narrow key at the same time and one note joins it, only while that key stays down. Touch or two hands do the same jobs. Record that phrase on this device and play it back: the file is the take you just made, not a sample from somewhere else."
+      "body": "On this page, hold a wide key and you hear that chord. Hold a narrow key at the same time and one note joins it, only while that key stays down. Touch or two hands do the same jobs. Record that phrase on this device and play it back: the file is the take you just made, not a sample from somewhere else. Gesturesynth names that chord on the wide key you are holding, so you can check the letter against what you hear."
     },
     {
       "id": "keep-playing-on-this-page",
@@ -75,7 +75,7 @@
     {
       "id": "gesture-controls",
       "title": "Two hands, two jobs",
-      "body": "Hand gestures give the chord to one hand and the notes to the other. Switching among keys, touch, and hands does not reset the music.",
+      "body": "Hand gestures give the chord to one hand and the notes to the other. Switching among keys, touch, and hands does not reset the music. Gesturesynth keeps those two jobs in place when you change input, so the chord hand does not become the note hand.",
       "items": [
         {
           "title": "Chord hand",
@@ -98,7 +98,7 @@
     {
       "id": "camera-and-sound",
       "title": "Camera stays on device",
-      "body": "Camera video is optional, and it never leaves this browser. Hand tracking reads landmarks in memory for the current gesture, then the track closes when you leave camera mode.",
+      "body": "Camera video is optional, and it never leaves this browser. Hand tracking reads landmarks in memory for the current gesture, then the track closes when you leave camera mode. Gesturesynth still starts a chord from a key when you skip the camera, so a denied camera does not stop the instrument.",
       "items": [
         {
           "title": "You choose the camera",

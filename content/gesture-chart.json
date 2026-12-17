@@ -19,7 +19,7 @@
     {
       "id": "wide-chord-keys",
       "title": "Wide keys hold a chord",
-      "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds. Computer keys play the major chords only. On the page, the wide pads already include each root's minor triad. More chords adds seventh, major seventh, minor seventh, sus2, and sus4 for the same roots.",
+      "body": "A wide key is a chord. Hold it and the chord keeps sounding until you release. The letter printed on that key is the root that sounds. Computer keys play the major chords only. The rows below are the white-key majors you check first. The other computer majors, and each root's minor triad, are on the [gesture synth tutorial](/gesture-synth-tutorial/).",
       "table": {
         "caption": "Wide chord keys on this instrument",
         "columns": [
@@ -79,37 +79,9 @@
           },
           {
             "cells": [
-              "Q",
-              "C sharp major",
-              "Computer key only"
-            ]
-          },
-          {
-            "cells": [
-              "W",
-              "D sharp major",
-              "Computer key only"
-            ]
-          },
-          {
-            "cells": [
-              "Y",
-              "F sharp major",
-              "Computer key only"
-            ]
-          },
-          {
-            "cells": [
-              "R",
-              "G sharp major",
-              "Computer key only"
-            ]
-          },
-          {
-            "cells": [
-              "T",
-              "A sharp major",
-              "Computer key only"
+              "Q through T",
+              "C sharp, D sharp, F sharp, G sharp, and A sharp major",
+              "Those computer keys, listed in the [gesture synth tutorial](/gesture-synth-tutorial/)"
             ]
           }
         ]
@@ -118,7 +90,7 @@
     {
       "id": "minor-triads",
       "title": "Minor triads on the wide pads",
-      "body": "The same roots also have a minor triad on the page. Those pads are labeled Cm, Dm, Em, Fm, Gm, Am, Bm, C#m, D#m, F#m, G#m, and A#m. A computer letter does not play them. Hold the labeled wide pad, then go back to the keys and play it.",
+      "body": "The same roots also have a minor triad on the page. A computer letter does not play them. Hold the labeled wide pad, then go back to the keys and play it. Cm, Dm, and Em are the first three to check. The rest of the minor pads are in the [gesture synth tutorial](/gesture-synth-tutorial/).",
       "table": {
         "caption": "Minor triads you can check on the page",
         "columns": [
@@ -150,65 +122,9 @@
           },
           {
             "cells": [
-              "Fm",
-              "F minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "Gm",
-              "G minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "Am",
-              "A minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "Bm",
-              "B minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "C#m",
-              "C sharp minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "D#m",
-              "D sharp minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "F#m",
-              "F sharp minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "G#m",
-              "G sharp minor",
-              "Wide pad on the page, not a computer key"
-            ]
-          },
-          {
-            "cells": [
-              "A#m",
-              "A sharp minor",
-              "Wide pad on the page, not a computer key"
+              "Fm through A#m",
+              "The other minor triads",
+              "Wide pads, listed in the [gesture synth tutorial](/gesture-synth-tutorial/)"
             ]
           }
         ]
@@ -217,7 +133,7 @@
     {
       "id": "seventh-and-sus",
       "title": "Seventh and sus from More chords",
-      "body": "More chords keeps the same roots and adds seventh, major seventh, minor seventh, sus2, and sus4. These are not extra computer letters. Open More chords on the instrument, hold the labeled pad, then return to the keys and play that chord.",
+      "body": "More chords is not extra computer letters. Open it on the instrument, hold the labeled pad, then return to the keys and play that chord. C is the example: C7, Cmaj7, Cm7, Csus2, and Csus4. The same five families for the other roots are in the [gesture synth tutorial](/gesture-synth-tutorial/). A longer take is on [pricing](/pricing/).",
       "table": {
         "caption": "What More chords adds for each root",
         "columns": [
@@ -235,79 +151,9 @@
           },
           {
             "cells": [
-              "D",
-              "D7, Dmaj7, Dm7, Dsus2, Dsus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "E",
-              "E7, Emaj7, Em7, Esus2, Esus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "F",
-              "F7, Fmaj7, Fm7, Fsus2, Fsus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "G",
-              "G7, Gmaj7, Gm7, Gsus2, Gsus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "A",
-              "A7, Amaj7, Am7, Asus2, Asus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "B",
-              "B7, Bmaj7, Bm7, Bsus2, Bsus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "C sharp",
-              "C#7, C#maj7, C#m7, C#sus2, C#sus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "D sharp",
-              "D#7, D#maj7, D#m7, D#sus2, D#sus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "F sharp",
-              "F#7, F#maj7, F#m7, F#sus2, F#sus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "G sharp",
-              "G#7, G#maj7, G#m7, G#sus2, G#sus4",
-              "More chords pad, then back to the keys"
-            ]
-          },
-          {
-            "cells": [
-              "A sharp",
-              "A#7, A#maj7, A#m7, A#sus2, A#sus4",
-              "More chords pad, then back to the keys"
+              "Other roots",
+              "The same five families",
+              "Listed in the [gesture synth tutorial](/gesture-synth-tutorial/)"
             ]
           }
         ]
@@ -316,7 +162,7 @@
     {
       "id": "narrow-melody-keys",
       "title": "Narrow keys add one note",
-      "body": "A narrow key adds the printed note on top of the chord. The note sounds only while that key is held. The letter rows run C4 through B4. Shift raises the same letters one octave, to C5 through B5. The number row plays the black keys in between.",
+      "body": "A narrow key adds the printed note on top of the chord. The note sounds only while that key is held. The letter row runs C4 through B4, and Shift raises those letters one octave. The number row plays the black keys in between. C, E, and G are the notes to check first. The rest of the letters and the number row are in the [gesture synth tutorial](/gesture-synth-tutorial/).",
       "table": {
         "caption": "Narrow melody keys, C4 through B5",
         "columns": [
@@ -334,23 +180,9 @@
           },
           {
             "cells": [
-              "D",
-              "D4",
-              "D5"
-            ]
-          },
-          {
-            "cells": [
               "E",
               "E4",
               "E5"
-            ]
-          },
-          {
-            "cells": [
-              "F",
-              "F4",
-              "F5"
             ]
           },
           {
@@ -362,51 +194,9 @@
           },
           {
             "cells": [
-              "A",
-              "A4",
-              "A5"
-            ]
-          },
-          {
-            "cells": [
-              "B",
-              "B4",
-              "B5"
-            ]
-          },
-          {
-            "cells": [
-              "2",
-              "C sharp 4",
-              "C sharp 5"
-            ]
-          },
-          {
-            "cells": [
-              "3",
-              "D sharp 4",
-              "D sharp 5"
-            ]
-          },
-          {
-            "cells": [
-              "5",
-              "F sharp 4",
-              "F sharp 5"
-            ]
-          },
-          {
-            "cells": [
-              "6",
-              "G sharp 4",
-              "G sharp 5"
-            ]
-          },
-          {
-            "cells": [
-              "7",
-              "A sharp 4",
-              "A sharp 5"
+              "2 through 7",
+              "The black keys between those letters",
+              "Listed in the [gesture synth tutorial](/gesture-synth-tutorial/)"
             ]
           }
         ]
