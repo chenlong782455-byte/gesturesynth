@@ -87,7 +87,8 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 		.key.black[aria-pressed="true"]{background:var(--accent);color:var(--ink)}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .hint{margin:0;color:var(--muted);font-size:0.9rem}
-.record-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.record-row,.instrument-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.instrument-actions .btn[data-action="export-take"]{min-height:44px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;cursor:pointer}
 .btn.primary,.ss-primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
 .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
@@ -100,7 +101,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 	.controls label,.take-row label{display:grid;gap:4px;font-size:.82rem;color:var(--muted)}
 	.controls select,.take-row select{min-height:40px}
 	.take-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;box-sizing:border-box;padding:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
-				.take-row .btn.tonal{order:-1;align-self:stretch;width:100%;min-width:min(100%,420px);max-width:none;min-height:72px;box-sizing:border-box;font-size:1.2rem;padding:18px 32px}
+				.take-row .btn.tonal{align-self:stretch;min-height:44px}
 			.take-row [data-tool-output],.take-row .take-note{max-width:65ch;margin:0}
 		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
 .home-close{display:grid;gap:12px;margin:0;padding:0;min-height:0;border-top:0}
@@ -129,7 +130,7 @@ textarea{min-height:140px}
 					  .feature-grid{grid-template-columns:1fr}
 					  .plan-grid,.pricing-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 					  .pricing-page .plan p,.pricing-page .prose p,.pricing-page .lede p{width:auto;max-width:100%;min-width:0}
-  .take-row .btn.tonal{min-width:0;width:100%}
+  .instrument-actions .btn{min-width:0}
   .table-wrap table{min-width:540px}
   .keybed{gap:6px}
   .piano{--black-h:42px}
