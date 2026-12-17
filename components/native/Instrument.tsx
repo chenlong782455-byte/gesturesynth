@@ -895,6 +895,12 @@ export function Instrument() {
         <div data-tool-output="" aria-live="polite">{chordReadout} {noteReadout} {status}</div>
       </div>
       <div className="instrument-actions">
+        <button type="button" className="btn" aria-pressed={recording} data-action="record" onClick={() => void toggleRecord()}>
+          {recording ? `Stop recording · ${elapsed}s` : capture === "finalizing" ? "Finishing…" : "Record"}
+        </button>
+        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" aria-busy={exportState === "working"} onClick={exportTake}>
+          Export take
+        </button>
         <button type="button" className="text-link more-options" aria-expanded={more} onClick={() => setMore((v) => !v)}>
           {more ? "Hide options" : "More options"}
         </button>
@@ -914,9 +920,6 @@ export function Instrument() {
         <button type="button" className="btn" aria-pressed={cameraState === "on" || cameraState === "starting"} onClick={() => void startCamera()}>
           {cameraState === "on" ? "Camera on" : cameraState === "starting" ? "Starting camera" : "Use camera"}
         </button>
-        <button type="button" className="btn" aria-pressed={recording} data-action="record" onClick={() => void toggleRecord()}>
-          {recording ? `Stop recording · ${elapsed}s` : capture === "finalizing" ? "Finishing…" : "Record"}
-        </button>
       </div>
       ) : null}
       {more ? (
@@ -933,7 +936,7 @@ export function Instrument() {
         </div>
       ) : null}
       {more && (cameraState === "failed" || cameraNote) ? <p className="camera-note">{cameraNote}</p> : null}
-      <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState} hidden={!more && !takeUrl}>
+      <div className="take-row" data-capability="take-export" data-operation="tool-spec" data-state={exportState}>
         {more ? <div>
         <label htmlFor="take-access">Access
           <select id="take-access" data-tool-input="access" value={access} onChange={(e) => setAccess(e.target.value)}>
@@ -942,9 +945,6 @@ export function Instrument() {
           </select>
         </label>
         <p className="take-plan">{plan.studio ? "Studio plan" : "Free plan"}</p>
-        <button type="button" className="btn tonal" data-jtbd-action="export" data-action="export-take" onClick={exportTake}>
-          Save take
-        </button>
         </div> : null}
         <div data-tool-output="" aria-live="polite">{exportReadout || (takeUrl ? "Take ready on this device." : "No take yet.")}</div>
         {more ? <p className="take-note">Lossless WAV and editable MIDI are the paid Studio exports (see Pricing); your free take downloads as MP3 or WebM audio.</p> : null}
