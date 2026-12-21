@@ -118,7 +118,7 @@
     {
       "id": "two-hand-phrase",
       "title": "A two-hand phrase you can play",
-      "body": "Play one short phrase with both hands, then stop it. The camera is not needed. With the camera off, the keyboard plays the same phrase. If the camera is allowed, the same split applies: the first hand holds the chord, and the second hand adds the note.\n\nThere is no glide, no glissando, and no continuous pitch. Every sound is a chord or a printed note.",
+      "body": "Play one short phrase with both hands, then stop it. The camera is not needed. With the camera off, the keyboard plays the same phrase.\n\nThere is no glide, no glissando, and no continuous pitch. Every sound is a chord or a printed note.",
       "steps": [
         {
           "title": "Left hand holds Z",

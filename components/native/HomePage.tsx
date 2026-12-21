@@ -60,13 +60,13 @@ export function HomePage({ content, config }: NativePageProps) {
             </figure>
             <figure className="key-map" aria-label="Wide and narrow keys">
               <svg viewBox="0 0 360 88" role="img">
-                <title>Wide keys hold a chord. Narrow keys add one note.</title>
+                <title>Keybed: wide chord keys and narrow note keys.</title>
                 <rect x="8" y="12" width="168" height="64" rx="8" />
                 <rect x="184" y="28" width="168" height="48" rx="8" />
                 <text x="92" y="48">Wide · chord</text>
                 <text x="268" y="56">Narrow · note</text>
               </svg>
-              <figcaption>Wide keys hold a chord. Narrow keys add one note.</figcaption>
+              <figcaption>The keybed on this page: wide keys and narrow keys.</figcaption>
             </figure>
             </>
           ) : null}

@@ -55,6 +55,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
 .lede{font-size:1.15rem;color:var(--muted);margin:0;line-height:1.45}
 main.page > .page-head + section,main.page > section + section,.home-native > section + section,.page > section + section{margin-top:var(--space-section)}
+.prose p,.lede p,.play-copy p,.home-section p,section > p{max-width:80ch}
+.prose p + p,.prose .prose-action + p,.lede p + p,.play-copy p + p,.home-section p + p,section > p + p{margin-top:0.75em}
 .prose-action{margin:8px 0 16px}
 .prose-action a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 section{margin:0;padding-block:0;min-height:0}

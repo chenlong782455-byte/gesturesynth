@@ -91,7 +91,12 @@ main > header.page-head {
 }
 .lede p + p,
 .prose p + p,
-.home-hero-copy p + p {
+.prose .prose-action + p,
+.home-hero-copy p + p,
+.home-section p + p,
+.play-copy p + p,
+section > p + p,
+.item-list > li + li {
   margin-top: var(--space-related, 0.75em);
 }
 .home-close .text-link {

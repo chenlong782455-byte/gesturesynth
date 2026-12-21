@@ -280,7 +280,7 @@ export function Instrument() {
   const [takeUrl, setTakeUrl] = useState<string | null>(null);
   const [takeBlob, setTakeBlob] = useState<Blob | null>(null);
   const [midiBlob, setMidiBlob] = useState<Blob | null>(null);
-  const [status, setStatus] = useState("Play a wide key for a chord, or a narrow key for a note.");
+  const [status, setStatus] = useState("Press a key or a pad. Sound starts in this browser.");
   const [toolState, setToolState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [exportState, setExportState] = useState<"idle" | "working" | "success" | "error">("idle");
   const [inputPath, setInputPath] = useState("keys");
