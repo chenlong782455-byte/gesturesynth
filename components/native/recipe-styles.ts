@@ -53,6 +53,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 	.pricing-page .plan{max-width:none;min-width:0;overflow:visible}
 .page-head{margin:0;padding:0;min-height:0}
 .page-head h1{font-size:clamp(2rem,4vw,3.2rem);margin:0 0 8px}
+.pricing-page{padding-top:0;padding-bottom:32px}
+.pricing-page .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.pricing-page .page-head h1{font-size:1.55rem;line-height:1.1;margin:0;flex:1 1 auto}
+.pricing-page .page-head .lede{display:none}
+.pricing-page .ss-plan-periods{display:flex;flex:0 0 auto;gap:8px;margin:0}
+.pricing-page .ss-plan-periods label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:.9rem;cursor:pointer}
+.pricing-page .ss-plan-periods label:has(input:checked){background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.pricing-page .ss-plan-periods input{width:16px;height:16px;min-height:0;margin:0}
+.pricing-page #plans{margin-top:12px}
+.pricing-page #plans .offer-terms,
+.pricing-page #plans .results-proof,
+.pricing-page #plans > p{margin:8px 0 0}
+.pricing-page .plan-grid{gap:16px;margin:0}
+.pricing-page .plan{padding:14px 16px 16px}
+.pricing-page .section-media{display:none}
+.pricing-page .plan h3{margin:0;font-size:1.2rem;line-height:1.15}
+.pricing-page .plan .price{margin:4px 0 0;line-height:1.1;font-size:1rem}
+.pricing-page .plan .price span{font-size:2rem;line-height:1}
+.pricing-page .plan ul{margin:8px 0 10px;padding-left:1.15rem;font-size:.95rem;line-height:1.35}
+.pricing-page .plan li{margin:0}
+.pricing-page .plan .plan-note{margin:4px 0 0;font-size:.9rem;line-height:1.35}
+.pricing-page .plan .mark{margin:0 0 4px;font-size:.78rem;line-height:1.2}
+.pricing-page .plan .btn,.pricing-page .plan .btn.primary{min-height:44px;padding:8px 14px;font-size:.95rem}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .lede{font-size:1.15rem;color:var(--muted);margin:0;line-height:1.45}
 main.page > .page-head + section,main.page > section + section,.home-native > section + section,.page > section + section{margin-top:var(--space-section)}
 .prose p,.lede p,.play-copy p,.home-section p,section > p{max-width:80ch}

@@ -1,4 +1,30 @@
 {
+  "/images/camera-stays.png": {
+    "width": 960,
+    "height": 540,
+    "variants": [
+      {
+        "src": "/images/derived/camera-stays.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/camera-stays.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/camera-stays.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/camera-stays.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
   "/images/phone-thumb-chord.png": {
     "width": 1184,
     "height": 864,
@@ -72,6 +98,32 @@
       },
       {
         "src": "/images/derived/two-hands-jobs.w960.webp",
+        "width": 960,
+        "format": "webp"
+      }
+    ]
+  },
+  "/images/wide-key-held.png": {
+    "width": 960,
+    "height": 540,
+    "variants": [
+      {
+        "src": "/images/derived/wide-key-held.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w960.avif",
+        "width": 960,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w480.webp",
+        "width": 480,
+        "format": "webp"
+      },
+      {
+        "src": "/images/derived/wide-key-held.w960.webp",
         "width": 960,
         "format": "webp"
       }

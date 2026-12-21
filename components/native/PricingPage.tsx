@@ -2,67 +2,86 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LastChecked, Prose, RichText, SectionBlocks } from "./Copy";
+import { Prose, RichText, SectionBlocks } from "./Copy";
 import { PageShell } from "./PageShell";
 import type { NativePageProps } from "./types";
 
 const REFUND_LINE = "Cancel anytime in the billing portal: renewal stops, and access lasts through the period already paid. Within 7 days of a charge, ask for a refund through billing support. A proportional refund if our fault blocks a paid feature you already paid for.";
 
-const PLANS: ReadonlyArray<{
-  id: string;
-  name: string;
-  price: string;
-  period: string;
-  note: string;
-  cta: string;
-  recommended?: boolean;
-}> = [
-  { id: "studio", name: "Studio", price: "Free for 7 days", period: ", then $9/month", note: "Free 120 seconds per take. Studio: 300 seconds at 48000 Hz and 16-bit, plus WAV and MIDI.", cta: "Start Studio free for 7 days, then $9/month" },
-  { id: "studio-annual", name: "Studio Annual", price: "$90", period: "/year", note: "$7.50/mo, save 17%. Same Studio takes: 300 seconds, WAV and MIDI.", cta: "Get Studio annual, $90/year", recommended: true },
-];
+const PLANS = {
+  month: {
+    id: "studio",
+    name: "Studio",
+    price: "$9",
+    period: "/month",
+    intro: "7 days free for new customers, then $9/month.",
+    quota: "300 seconds per take at 48000 Hz, 16-bit.",
+    points: ["Lossless WAV export", "Editable MIDI note events", "Same chord and melody instrument"],
+    cta: "Start Studio free for 7 days, then $9/month",
+  },
+  year: {
+    id: "studio-annual",
+    name: "Studio Annual",
+    price: "$90",
+    period: "/year",
+    intro: "$7.50/month, save 17%. Same 7-day start for new customers.",
+    quota: "300 seconds per take at 48000 Hz, 16-bit.",
+    points: ["Lossless WAV export", "Editable MIDI note events", "Same chord and melody instrument"],
+    cta: "Get Studio annual, $90/year",
+  },
+} as const;
 
 export function PricingPage({ content, config }: NativePageProps) {
+  const [period, setPeriod] = useState<"month" | "year">("year");
+  const studio = PLANS[period];
+  const billing = (
+    <div className="ss-plan-periods" role="group" aria-label="Billing period">
+      <label>
+        <input type="radio" name="billing-period" value="month" checked={period === "month"} onChange={() => setPeriod("month")} />
+        Monthly
+      </label>
+      <label>
+        <input type="radio" name="billing-period" value="year" checked={period === "year"} onChange={() => setPeriod("year")} />
+        Yearly
+      </label>
+    </div>
+  );
   return (
-    <PageShell config={config} content={content} wide pageClass="pricing-page">
-      <LastChecked at="2026-12-01" />
-      <figure className="section-media">
-        <img src="/images/pricing-listenback.png" alt="Headphones beside a laptop after a short take." width={960} height={640} />
-      </figure>
+    <PageShell config={config} content={content} wide pageClass="pricing-page" headExtra={billing}>
       <section id="plans" aria-labelledby="plans-title">
-        <h2 id="plans-title">Plans</h2>
+        <h2 id="plans-title" className="visually-hidden">Plans</h2>
         <div className="plan-grid">
-          {PLANS.map((plan) => (
-            <article className={plan.recommended ? "plan recommended" : "plan"} key={plan.id}>
-              <h3>{plan.name}</h3>
-              <p className="price">
-                <span>{plan.price}</span>{plan.period}
-              </p>
-              <p className="plan-note">{plan.note}</p>
-              <p>
-                <a
-                  className="primary"
-                  href={`/api/pay/checkout?plan=${plan.id}`}
-                  data-shipsite-checkout
-                  data-product={plan.id}
-                >
-                  {plan.cta}
-                </a>
-              </p>
-            </article>
-          ))}
+          <article className="plan">
+            <h3>Free</h3>
+            <p className="price"><span>$0</span></p>
+            <p className="plan-note">120 seconds per take. Play, replay, and download local audio.</p>
+            <ul>
+              <li>Chords and melodies on this device</li>
+              <li>Replay a take</li>
+              <li>Compressed webm download</li>
+            </ul>
+            <p><Link className="btn" href="/">Play free now</Link></p>
+          </article>
+          <article className="plan recommended">
+            <p className="mark">Most popular</p>
+            <h3>{studio.name}</h3>
+            <p className="price"><span>{studio.price}</span>{studio.period}</p>
+            <p className="plan-note">{studio.intro} {studio.quota}</p>
+            <ul>
+              {studio.points.map((point) => <li key={point}>{point}</li>)}
+            </ul>
+            <p>
+              <a
+                className="btn primary"
+                href={`/api/pay/checkout?plan=${studio.id}`}
+                data-shipsite-checkout
+                data-product={studio.id}
+              >
+                {studio.cta}
+              </a>
+            </p>
+          </article>
         </div>
-        <p className="offer-terms" data-refund-cancel>
-          {REFUND_LINE}{" "}
-          <a href="/refund/">Refund and cancel terms</a>
-        </p>
-        <ResultsProof />
-        <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
-        <p>
-          <a className="secondary" href="/api/pay/portal" data-shipsite-billing-portal>
-            Manage or cancel subscription
-          </a>
-        </p>
-        <p>Ask for a refund from the refund page. A cancelled plan keeps Studio until the date already paid.</p>
       </section>
       {(content.sections ?? []).map((section) => (
         <section id={section.id} key={section.id}>
@@ -110,6 +129,21 @@ export function PricingPage({ content, config }: NativePageProps) {
           </div>
         </section>
       ) : null}
+      <p className="offer-terms" data-refund-cancel>
+        {REFUND_LINE}{" "}
+        <a href="/refund/">Refund and cancel terms</a>
+      </p>
+      <ResultsProof />
+      <p>Sign in with Google, then subscribe. Play free now, with no account.</p>
+      <p>
+        <a className="secondary" href="/api/pay/portal" data-shipsite-billing-portal>
+          Manage or cancel subscription
+        </a>
+      </p>
+      <p>Ask for a refund from the refund page. A cancelled plan keeps Studio until the date already paid.</p>
+      <figure className="section-media">
+        <img src="/images/pricing-listenback.png" alt="Headphones beside a laptop after a short take." width={960} height={640} />
+      </figure>
       <p><Link href="/">Play free now</Link></p>
     </PageShell>
   );
