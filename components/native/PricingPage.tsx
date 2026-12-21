@@ -32,25 +32,26 @@ const PLANS = {
 } as const;
 
 export function PricingPage({ content, config }: NativePageProps) {
-  const [period, setPeriod] = useState<"month" | "year">("year");
-  const studio = PLANS[period];
-  const billing = (
-    <div className="ss-plan-periods" role="group" aria-label="Billing period">
-      <label>
-        <input type="radio" name="billing-period" value="month" checked={period === "month"} onChange={() => setPeriod("month")} />
-        Monthly
-      </label>
-      <label>
-        <input type="radio" name="billing-period" value="year" checked={period === "year"} onChange={() => setPeriod("year")} />
-        Yearly
-      </label>
-    </div>
-  );
   return (
-    <PageShell config={config} content={content} wide pageClass="pricing-page" headExtra={billing}>
+    <PageShell config={config} content={content} wide pageClass="pricing-page">
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title" className="visually-hidden">Plans</h2>
-        <div className="plan-grid">
+        {/* Radios live in this wrap so the shared period rule shows only the
+            checked set. Monthly is checked in the HTML, so first paint is the
+            Studio monthly checkout link. Both cards stay in the markup. */}
+        <div className="ss-plans-wrap">
+          <fieldset className="ss-plan-periods">
+            <legend className="visually-hidden">Billing period</legend>
+            <label>
+              <input type="radio" name="ss-billing" value="month" defaultChecked />
+              Monthly
+            </label>
+            <label>
+              <input type="radio" name="ss-billing" value="year" />
+              Yearly
+            </label>
+          </fieldset>
+          <div className="plan-grid">
           <article className="plan">
             <h3>Free</h3>
             <p className="price"><span>$0</span></p>
@@ -62,25 +63,31 @@ export function PricingPage({ content, config }: NativePageProps) {
             </ul>
             <p><Link className="btn" href="/">Play free now</Link></p>
           </article>
-          <article className="plan recommended">
-            <p className="mark">Most popular</p>
-            <h3>{studio.name}</h3>
-            <p className="price"><span>{studio.price}</span>{studio.period}</p>
-            <p className="plan-note">{studio.intro} {studio.quota}</p>
-            <ul>
-              {studio.points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-            <p>
-              <a
-                className="btn primary"
-                href={`/api/pay/checkout?plan=${studio.id}`}
-                data-shipsite-checkout
-                data-product={studio.id}
-              >
-                {studio.cta}
-              </a>
-            </p>
-          </article>
+          {(["month", "year"] as const).map((period) => {
+            const studio = PLANS[period];
+            return (
+              <article className="plan recommended" data-billing={period} key={studio.id}>
+                <p className="mark">Most popular</p>
+                <h3>{studio.name}</h3>
+                <p className="price"><span>{studio.price}</span>{studio.period}</p>
+                <p className="plan-note">{studio.intro} {studio.quota}</p>
+                <ul>
+                  {studio.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+                <p>
+                  <a
+                    className="btn primary"
+                    href={`/api/pay/checkout?plan=${studio.id}`}
+                    data-shipsite-checkout
+                    data-product={studio.id}
+                  >
+                    {studio.cta}
+                  </a>
+                </p>
+              </article>
+            );
+          })}
+          </div>
         </div>
       </section>
       {(content.sections ?? []).map((section) => (
