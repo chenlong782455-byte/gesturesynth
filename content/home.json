@@ -50,6 +50,11 @@
       "body": "The keys are above. Wide keys hold a chord, narrow keys add one note, and touch or two hands can do the same. Record that phrase on this device, then come back to the keys and play the next one."
     },
     {
+      "id": "checkable-phrase",
+      "title": "Play this phrase with the camera off",
+      "body": "Camera stays off. Hold the wide C major key and the narrow E key together. You should hear C major with E on top, only while both keys stay down. This instrument has no glissando: notes do not slide into each other."
+    },
+    {
       "id": "first-chords",
       "title": "Keys and touch",
       "body": "The first sound does not wait on a camera. A denied or missing camera still leaves a playable instrument. The letter, touch, and hand list is the [gesture chart](/gesture-chart/).",
