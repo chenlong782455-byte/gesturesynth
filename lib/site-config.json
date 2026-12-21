@@ -19,6 +19,15 @@
       "indexPolicy": "index",
       "routeCompositionRequired": true,
       "compositionIdOrTemplateFamily": "route:/",
+      "content": {
+        "sections": [
+          {
+            "id": "checkable-phrase",
+            "title": "Play this phrase with the camera off",
+            "body": "Camera stays off. Hold the wide C major key and the narrow E key together. You should hear C major with E on top, only while both keys stay down. This instrument has no glissando: notes do not slide into each other."
+          }
+        ]
+      },
       "coverageMode": "direct_screen",
       "representativeScreenId": null,
       "designIrHash": "e30fd55e2e95ff326c84c396e59fc7f8211d4beece1054d68038552f46f8f5d4",
@@ -405,6 +414,7 @@
     "sectionSequence": [
       "instrument",
       "keys",
+      "checkable-phrase",
       "hands",
       "camera",
       "return"
