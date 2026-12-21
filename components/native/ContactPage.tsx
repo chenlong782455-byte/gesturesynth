@@ -33,6 +33,9 @@ export function ContactPage({ content, config }: NativePageProps) {
 
   return (
     <PageShell config={config} content={content}>
+      <figure className="section-media">
+        <img src="/images/contact-note.png" alt="A handwritten note beside a laptop, ready to send." width={960} height={640} />
+      </figure>
       <section id="contact-form">
         <h2>Send a message</h2>
         <form className="contact-form" data-shipsite-contact onSubmit={(event) => void submit(event)}>

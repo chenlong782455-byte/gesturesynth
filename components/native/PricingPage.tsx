@@ -25,6 +25,9 @@ export function PricingPage({ content, config }: NativePageProps) {
   return (
     <PageShell config={config} content={content} wide pageClass="pricing-page">
       <LastChecked at="2026-12-01" />
+      <figure className="section-media">
+        <img src="/images/pricing-listenback.png" alt="Headphones beside a laptop after a short take." width={960} height={640} />
+      </figure>
       <section id="plans" aria-labelledby="plans-title">
         <h2 id="plans-title">Plans</h2>
         <div className="plan-grid">

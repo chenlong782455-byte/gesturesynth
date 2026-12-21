@@ -5,7 +5,7 @@
   "heroText": "Play a chord from the keys or the screen. No account.",
   "ctas": [
     {
-      "label": "Back to the keys",
+      "label": "Play chord and note",
       "href": "/#instrument",
       "primary": false
     },
@@ -47,7 +47,7 @@
     {
       "id": "keep-playing-on-this-page",
       "title": "Keep playing on this page",
-      "body": "The keys are above. Wide keys hold a chord, narrow keys add one note, and touch or two hands can do the same. Record that phrase on this device, then come back to the keys and play the next one."
+      "body": "The keys are above. Record that phrase on this device, then play the next one."
     },
     {
       "id": "checkable-phrase",

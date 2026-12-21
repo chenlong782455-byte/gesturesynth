@@ -53,6 +53,11 @@ export function HomePage({ content, config }: NativePageProps) {
             <SectionBlocks section={section} />
           )}
           {section.id === "first-chords" ? (
+            <>
+            <figure className="section-media">
+              <img src="/images/phone-thumb-chord.png" alt="A thumb presses a wide on-screen key on a phone in daylight." width={960} height={640} />
+              <figcaption>Touch can hold a chord before any camera prompt.</figcaption>
+            </figure>
             <figure className="key-map" aria-label="Wide and narrow keys">
               <svg viewBox="0 0 360 88" role="img">
                 <title>Wide keys hold a chord. Narrow keys add one note.</title>
@@ -63,8 +68,14 @@ export function HomePage({ content, config }: NativePageProps) {
               </svg>
               <figcaption>Wide keys hold a chord. Narrow keys add one note.</figcaption>
             </figure>
+            </>
           ) : null}
           {section.id === "gesture-controls" ? (
+            <>
+            <figure className="section-media">
+              <img src="/images/two-hands-jobs.png" alt="One open hand and one pinching hand above a laptop." width={1280} height={720} />
+              <figcaption>One hand holds the chord. The other adds the note.</figcaption>
+            </figure>
             <figure className="hand-map" aria-label="Two hands, two jobs">
               <svg viewBox="0 0 360 88" role="img">
                 <title>One hand holds the chord. The other adds a note.</title>
@@ -75,8 +86,14 @@ export function HomePage({ content, config }: NativePageProps) {
               </svg>
               <figcaption>One hand holds the chord. The other adds a note.</figcaption>
             </figure>
+            </>
           ) : null}
           {section.id === "camera-and-sound" ? (
+            <>
+            <figure className="section-media">
+              <img src="/images/camera-stays.png" alt="A hand covers a laptop camera in a small room." width={960} height={640} />
+              <figcaption>Leaving camera mode closes the track.</figcaption>
+            </figure>
             <figure className="stay-map" aria-label="What stays on this device">
               <svg viewBox="0 0 360 72" role="img">
                 <title>Camera, tracking, and the take stay in this browser.</title>
@@ -89,6 +106,7 @@ export function HomePage({ content, config }: NativePageProps) {
               </svg>
               <figcaption>Camera, tracking, and the take stay in this browser.</figcaption>
             </figure>
+            </>
           ) : null}
         </section>
       ))}
@@ -107,7 +125,10 @@ export function HomePage({ content, config }: NativePageProps) {
       ) : null}
       <section className="home-section home-close" id="play-again-close">
         <p>The keys are still on this page.</p>
-        <a className="text-link" href="#instrument">Back to the keys</a>
+        <figure className="section-media section-media-quiet">
+          <img src="/images/wide-key-held.png" alt="A hand holds a wide practice key while a narrower key beside it is lit." width={960} height={640} />
+        </figure>
+        <a className="text-link" href="#instrument">Play chord and note</a>
       </section>
     </main>
     </SiteChrome>

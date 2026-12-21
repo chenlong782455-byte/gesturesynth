@@ -50,6 +50,9 @@ export function AccountPage({ content, config }: NativePageProps) {
       </section>
       <section id="purchase-missing">
         <h2>Missing a purchase?</h2>
+        <figure className="section-media">
+          <img src="/images/account-receipt.png" alt="A printed receipt beside a laptop after checkout." width={960} height={640} />
+        </figure>
         <p>Sign in with the Google account you used at checkout. If the plan is still missing, use the contact form.</p>
       </section>
     </PageShell>

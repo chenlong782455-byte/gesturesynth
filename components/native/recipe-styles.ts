@@ -105,7 +105,7 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 			.take-row [data-tool-output],.take-row .take-note{max-width:65ch;margin:0}
 		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
 .home-close{display:grid;gap:12px;margin:0;padding:0;min-height:0;border-top:0}
-	.home-close p{margin:0;max-width:65ch}
+	.home-close p{margin:0 0 0.75em;max-width:65ch}
 	.home-close .btn{justify-self:start;min-width:160px}
 	.faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
@@ -202,7 +202,7 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .feedback-return{max-width:1080px;margin:44px auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding:24px clamp(22px,3vw,36px);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-sizing:border-box}
 .feedback-return-copy{display:grid;gap:6px}
 .feedback-return h2{margin:0;font-size:1.3rem;color:var(--text)}
-.feedback-return p{margin:0;color:var(--muted);max-width:60ch}
+.feedback-return p{margin:0 0 0.75em;color:var(--muted);max-width:60ch}
 .feedback-return .btn.tonal{border-color:var(--accent);color:var(--accent);font-weight:700}
 /* A painted block is read at its border-box, so inset the band's box onto the
    shared text edge at desktop widths (the same inset the cards' text keeps).
@@ -216,13 +216,22 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .steps-scan li{padding:12px 14px;border:1px solid var(--line);background:var(--paper-2)}
 .steps-scan .step-title{display:block}
 .item-list{display:grid;gap:.5em;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none}
-.item-list li{margin:0;line-height:1.5;padding:10px 12px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.item-list li{margin:0 0 0.75em;line-height:1.5;padding:10px 12px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
 .key-map,.hand-map,.stay-map{margin:var(--space) 0 0;max-width:420px}
 .key-map svg,.hand-map svg,.stay-map svg{width:100%;height:auto;display:block}
 .key-map rect,.hand-map circle,.stay-map rect{fill:var(--surface);stroke:var(--line);stroke-width:2}
 .key-map text,.hand-map text,.stay-map text{fill:var(--text);font-size:13px;text-anchor:middle;font-family:inherit}
 .key-map figcaption,.hand-map figcaption,.stay-map figcaption{margin-top:6px;color:var(--muted);font-size:.9rem}
 .home-under-tool{margin:8px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
+.home-hero-copy,.home-hero-copy .prose,.home-hero-copy p{max-width:80ch}
+.home-hero-copy p,.home-native .prose p,.page .prose p{max-width:80ch}
+.home-native .prose p,.page .prose p,.home-hero-copy p,.lede p{margin:0 0 0.75em;max-width:80ch}
+.home-native .prose p + p,.page .prose p + p,.home-hero-copy p + p,.lede p + p{margin-top:0.75em}
+.steps-list li + li{margin-top:0.75em}
+.section-media{margin:var(--space-section) 0 0;max-width:80ch}
+.section-media img{display:block;width:100%;height:auto;border-radius:12px}
+.section-media figcaption{margin-top:8px;color:var(--muted);font-size:.9rem;max-width:65ch}
+.section-media-quiet{max-width:280px}
 .item-list li strong{display:block;margin:0 0 2px}
 .item-list li+li{margin-top:0}
 .steps-scan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space);margin:var(--space) 0}

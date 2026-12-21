@@ -78,6 +78,22 @@ main > header.page-head {
 .home-close p {
   margin: 0 0 8px;
 }
+
+/* Reading text stays within about 80 characters, and stacked paragraphs take
+   the related-space step so they do not run together as one block. */
+.lede,
+.lede p,
+.prose,
+.prose p,
+.home-hero-copy,
+.home-hero-copy p {
+  max-width: 80ch;
+}
+.lede p + p,
+.prose p + p,
+.home-hero-copy p + p {
+  margin-top: var(--space-related, 0.75em);
+}
 .home-close .text-link {
   display: inline-flex;
   align-items: center;

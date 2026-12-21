@@ -9,6 +9,11 @@ export function AboutPage({ content, config }: NativePageProps) {
       {(content.sections ?? []).map((section) => (
         <section key={section.id} id={section.id}>
           <h2>{section.title}</h2>
+          {section.id === "how-a-result-is-made" ? (
+            <figure className="section-media">
+              <img src="/images/about-browser-sound.png" alt="A laptop on a desk with headphones, no camera light." width={960} height={640} />
+            </figure>
+          ) : null}
           <SectionBlocks section={section} />
         </section>
       ))}
