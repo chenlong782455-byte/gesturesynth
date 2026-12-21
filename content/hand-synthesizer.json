@@ -116,6 +116,25 @@
       }
     },
     {
+      "id": "two-hand-phrase",
+      "title": "A two-hand phrase you can play",
+      "body": "Play one short phrase with both hands, then stop it. The camera is not needed. With the camera off, the keyboard plays the same phrase. If the camera is allowed, the same split applies: the first hand holds the chord, and the second hand adds the note.\n\nThere is no glide, no glissando, and no continuous pitch. Every sound is a chord or a printed note.",
+      "steps": [
+        {
+          "title": "Left hand holds Z",
+          "body": "Hold the wide key Z. A C chord sounds, and it keeps sounding while Z stays held."
+        },
+        {
+          "title": "Right hand adds one note",
+          "body": "While Z is still held, press the narrow key Q. That adds the single printed note C4 on top of the chord."
+        },
+        {
+          "title": "Release both",
+          "body": "Let both keys go. The chord and the note stop."
+        }
+      ]
+    },
+    {
       "id": "without-a-camera",
       "title": "The camera is not the instrument",
       "body": "Sound works as soon as you press a key or touch a key on the screen.\n\nDecline the camera and the keybed still plays.\n\nThere is no continuous pitch and no glissando; each key is a chord or a printed note.",
