@@ -1,6 +1,6 @@
 {
-  "title": "Gesturesynth: play chords and melodies free",
-  "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
+  "title": "Gesturesynth: free chords from keys, camera optional",
+  "description": "Gesturesynth is a free browser instrument. Letter keys or touch play a chord plus one note. The camera is optional. Not a webcam-only theremin.",
   "h1": "Gesturesynth",
   "heroText": "Play a chord from the keys or the screen. No account.",
   "ctas": [
@@ -37,7 +37,7 @@
     {
       "id": "what-this-instrument-is",
       "title": "What this instrument is",
-      "body": "Gesturesynth is a gesture synth: a hand gesture synthesizer in the browser. Keyboard presses, screen touches, or two hands on an optional camera play the same chords and single notes. The first sound does not need an account or a camera."
+      "body": "Gesturesynth is a gesture synth: a hand gesture synthesizer in the browser. Keyboard presses, screen touches, or two hands on an optional camera play the same chords and single notes. The first sound does not need an account or a camera. Gesturesynth is an independent browser instrument: hold a wide letter key for a named chord, add a narrow letter key for one printed note, and leave the camera off. It is not the webcam hand-tracking project at gesturesynth.me."
     },
     {
       "id": "one-result-you-can-check",
@@ -142,8 +142,8 @@
         "@type": "WebPage",
         "@id": "https://site.example/#webpage",
         "url": "https://site.example/",
-        "name": "Gesturesynth: play chords and melodies free",
-        "description": "Gesturesynth turns keyboard presses, touch, or two hands on camera into chords and notes. Play free with no account, then record a take on this device.",
+        "name": "Gesturesynth: free chords from keys, camera optional",
+        "description": "Gesturesynth is a free browser instrument. Letter keys or touch play a chord plus one note. The camera is optional. Not a webcam-only theremin.",
         "isPartOf": {
           "@id": "https://site.example/#website"
         },
