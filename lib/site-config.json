@@ -1,6 +1,6 @@
 {
-  "title": "Gesturesynth: play chords and melodies free",
-  "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
+  "title": "Gesturesynth: free chords from keys, camera optional",
+  "description": "Gesturesynth is a free browser instrument. Letter keys or touch play a chord plus one note. The camera is optional. Not a webcam-only theremin.",
   "brandName": "Gesturesynth",
   "domain": "gesturesynth.shipsite-preview.dev",
   "language": "en",
@@ -9,8 +9,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Gesturesynth: play chords and melodies free",
-      "description": "Play Gesturesynth chords with keys, touch, or two hands. Free, no account.",
+      "title": "Gesturesynth: free chords from keys, camera optional",
+      "description": "Gesturesynth is a free browser instrument. Letter keys or touch play a chord plus one note. The camera is optional. Not a webcam-only theremin.",
       "index": true,
       "canonical": "/",
       "navLabel": "Gesturesynth",
