@@ -14,7 +14,8 @@ export const recipeStyles: string = `
   --space-section:32px;
 }
 html,body{background:var(--background);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.55;margin:0}
-body :where(p, li, dd, figcaption, .plan-note, .results-proof){line-height:1.55}
+/* Body line height lives once, here. 1.55 clears the 1.4 floor for Latin and the 1.5 floor for CJK. */
+body :where(p, li, dd, figcaption, .plan-note, .results-proof, .offer-terms){line-height:1.55}
 main > section + section,
 main > .page-head + section,
 main > header + section{margin-top:var(--space-section)}
@@ -47,17 +48,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .home-native{max-width:1120px;margin:0 auto;padding:0 20px 64px;box-sizing:border-box;min-width:0}
 		.page > *{min-width:0;max-width:100%}
 .home-native .page{display:block;max-width:760px;margin:0 auto;padding:0}
-main > .ss-section{max-width:none;margin:0;padding-left:0;padding-right:0}
-/* Layout Section already places the aside. Keep that feature line, and do not
-   collapse the pair into the 80ch reading column that leaves an empty half. */
-main > .ss-section .ss-container{grid-column:feature;inline-size:auto;margin-inline:0;max-inline-size:none}
-main > .ss-section .ss-body[data-aside]{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:var(--ss-group,1.5rem)}
-main > .ss-section .ss-body[data-aside] > :first-child{flex:1 1 0;min-inline-size:0;max-inline-size:none}
-main > .ss-section .ss-body[data-aside] > :last-child{flex:0 0 22rem;min-inline-size:18rem;max-inline-size:none}
-@media (max-width:700px){
-  main > .ss-section .ss-body[data-aside]{flex-wrap:wrap}
-  main > .ss-section .ss-body[data-aside] > :last-child{flex-basis:100%}
-}
+/* Home sections sit inside .home-native, so the kit's main > .ss-section
+   aside pair never matches them. Use the same placement the kit uses:
+   prose beside its aside, or an 80ch column centred when nothing sits beside it. */
+.home-native > .ss-section{max-width:none;margin-inline:0;padding-left:0;padding-right:0}
+.home-native > .ss-section .ss-container{grid-column:feature;inline-size:auto;margin-inline:0;max-inline-size:none}
+.home-native > .ss-section .ss-body:not([data-aside]) > .ss-flow{max-inline-size:80ch;margin-inline:auto}
 .page-wide{max-width:1120px}
 .page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:65ch;width:auto;box-sizing:border-box}
 .pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .results-proof{display:block;width:auto;max-width:65ch;min-width:0;box-sizing:border-box}
@@ -76,11 +72,15 @@ main > .ss-section .ss-body[data-aside] > :last-child{flex:0 0 22rem;min-inline-
 .pricing-page .ss-plan-periods label:has(input:checked){background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .pricing-page .ss-plan-periods input{width:16px;height:16px;min-height:0;margin:0}
 .pricing-page #plans{margin-top:12px}
+/* Paragraph gap from the spacing scale (0.75em, above the 0.5em floor). Margin on
+   the following block, so a later margin:0 cannot collapse this pair to 0. */
 .pricing-page .offer-terms,
-			.pricing-page .results-proof,
-			.pricing-page > p{display:block;margin:0 0 0.75em}
-	.pricing-page .results-proof + p,
-	.pricing-page > p + p{display:block;margin-block-start:0.75em}
+.pricing-page .results-proof,
+.pricing-page > p{display:block;margin-block:0 0.75em}
+.pricing-page .offer-terms + *,
+.pricing-page .results-proof + *,
+.pricing-page > p + *{display:block;margin-block-start:0.75em}
+.pricing-page > p:last-child{margin-block-end:0}
 .pricing-page .plan-grid{gap:16px;margin:0}
 .pricing-page .plan{padding:14px 16px 16px}
 .pricing-page .section-media{display:none}
@@ -89,7 +89,7 @@ main > .ss-section .ss-body[data-aside] > :last-child{flex:0 0 22rem;min-inline-
 .pricing-page .plan .price span{font-size:2rem;line-height:1}
 .pricing-page .plan ul{margin:8px 0 10px;padding-left:1.15rem;font-size:1rem}
 .pricing-page .plan li{margin:0}
-.pricing-page .plan .plan-note{margin:4px 0 0;font-size:1rem}
+.pricing-page .plan .plan-note{margin:4px 0 0;font-size:1rem;line-height:1.55}
 .pricing-page .plan .mark{margin:0 0 4px;font-size:.78rem;line-height:1.2}
 .pricing-page .plan .btn,.pricing-page .plan .btn.primary{min-height:44px;padding:8px 14px;font-size:.95rem}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
