@@ -14,19 +14,19 @@
     {
       "id": "choose-a-plan",
       "title": "Choose a plan",
-      "body": "Studio includes up to 300 seconds per take at 48000 Hz and 16-bit with either billing period. A new customer starts with 7 free days; after that, monthly renews at $9 and yearly renews at $90.",
+      "body": "Pick Free to play now, or Studio when the take needs a lossless file and MIDI.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. Play chords and melodies, replay a take, and download a local audio file."
+          "body": "Play chords and melodies, replay a take, and download a local audio file."
         },
         {
-          "title": "Studio",
-          "body": "First 7 days free for new customers, then $9/mo. Recommended for short projects."
+          "title": "Studio monthly",
+          "body": "Recommended for short projects."
         },
         {
-          "title": "Studio",
-          "body": "For regular recording throughout the year. The yearly card shows the monthly share and the annual total."
+          "title": "Studio yearly",
+          "body": "For regular recording throughout the year."
         }
       ]
     },

@@ -16,6 +16,7 @@ const PLANS = {
     period: "/month",
     intro: "7 days free for new customers, then $9/month.",
     quota: "300 seconds per take at 48000 Hz, 16-bit.",
+    // The take length, sample rate, and new-customer start are said once, on these cards.
     points: ["Lossless WAV export", "Editable MIDI note events", "Same chord and melody instrument"],
     cta: "Start Studio free for 7 days, then $9/month",
   },
@@ -24,8 +25,8 @@ const PLANS = {
     name: "Studio Annual",
     price: "$90",
     period: "/year",
-    intro: "$7.50/month, save 17%. Same 7-day start for new customers.",
-    quota: "300 seconds per take at 48000 Hz, 16-bit.",
+    intro: "$7.50/month, save 17%.",
+    quota: "Same take length and file quality as monthly Studio.",
     points: ["Lossless WAV export", "Editable MIDI note events", "Same chord and melody instrument"],
     cta: "Get Studio annual, $90/year",
   },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Section } from "../Layout";
 import type { NativePageProps } from "./types";
 import { Instrument } from "./Instrument";
 import { LastChecked, SectionBlocks } from "./Copy";
@@ -13,7 +14,8 @@ export function HomePage({ content, config }: NativePageProps) {
     "2026-12-01";
   return (
     <SiteChrome config={config}>
-    <main className="home-native">
+    <main>
+      <div className="home-native">
       <section className="home-hero" aria-labelledby="home-title">
         <h1 id="home-title">{content.h1}</h1>
         <Instrument />
@@ -31,7 +33,39 @@ export function HomePage({ content, config }: NativePageProps) {
         ) : null}
         <LastChecked at={modified} />
       </section>
-      {sections.map((section, index) => (
+      </div>
+      {sections.map((section, index) => section.id === "one-result-you-can-check" ? (
+        <Section
+          id="one-result-you-can-check"
+          key={section.id}
+          title={section.title}
+          aside={
+            <table>
+              <caption>Worked check: C major</caption>
+              <tbody>
+                <tr>
+                  <th scope="row">Key</th>
+                  <td>C major</td>
+                </tr>
+                <tr>
+                  <th scope="row">Chord</th>
+                  <td>C4 E4 G4</td>
+                </tr>
+                <tr>
+                  <th scope="row">Melody</th>
+                  <td>E4</td>
+                </tr>
+                <tr>
+                  <th scope="row">Release</th>
+                  <td>Stops the sound</td>
+                </tr>
+              </tbody>
+            </table>
+          }
+        >
+          <SectionBlocks section={{ ...section, title: "" }} />
+        </Section>
+      ) : (
         <section className={`home-section home-section-${section.id ?? index}`} id={section.id} key={section.id ?? index}>
           <div className="section-heading">
             <p className="section-number">{String(index + 1).padStart(2, "0")}</p>
@@ -110,6 +144,7 @@ export function HomePage({ content, config }: NativePageProps) {
           ) : null}
         </section>
       ))}
+      <div className="home-native">
       {faq.length ? (
         <section className="home-section home-faq" id="faq">
           <div className="section-heading"><p className="section-number">06</p><h2>Questions from the bench</h2></div>
@@ -130,6 +165,7 @@ export function HomePage({ content, config }: NativePageProps) {
         </figure>
         <a className="text-link" href="#instrument">Play chord and note</a>
       </section>
+      </div>
     </main>
     </SiteChrome>
   );
