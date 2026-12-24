@@ -44,8 +44,8 @@ function token(bytes = 16) {
 function safePath(value, fallback = "/account/") {
   return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
 }
-function cookie(name, value, maxAge, secure) {
-  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
+function cookie(name, value, maxAge, secure, httpOnly = true) {
+  return `${name}=${encodeURIComponent(value)}; Path=/; ${httpOnly ? "HttpOnly; " : ""}SameSite=Lax; Max-Age=${maxAge}${secure ? "; Secure" : ""}`;
 }
 function b64(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -107,9 +107,16 @@ async function session(request, env) {
   const value = cookies(request)[COOKIE];
   if (!value) return null;
   const row = await env.DB.prepare(
-    "SELECT user_email, user_sub, expires_at FROM shipsite_sessions WHERE token_hash=? AND expires_at>?",
+    "SELECT user_email, user_sub, user_name, user_picture, expires_at FROM shipsite_sessions WHERE token_hash=? AND expires_at>?",
   ).bind(await sha256(value), new Date().toISOString()).first().catch(() => null);
-  return row ? { email: String(row.user_email).toLowerCase(), sub: row.user_sub, token: value } : null;
+  if (!row) return null;
+  return {
+    email: String(row.user_email).toLowerCase(),
+    sub: row.user_sub,
+    name: row.user_name || "",
+    picture: row.user_picture || "",
+    token: value,
+  };
 }
 async function accountFor(env, email) {
   return env.DB.prepare("SELECT * FROM accounts WHERE email=?").bind(email).first();
@@ -263,6 +270,178 @@ function signaturesMatch(expected, signature) {
   for (let i = 0; i < left.length; i += 1) diff |= left[i] ^ right[i];
   return diff === 0;
 }
+async function recordAnalytics(env, name, props) {
+  if (!env.DB) return;
+  const nowIso = new Date().toISOString();
+  const environment = String(env.SHIPSITE_ENVIRONMENT || "production");
+  try {
+    await ensureEventsTable(env.DB);
+    await env.DB.prepare("INSERT INTO shipsite_events (id,name,path,props,environment,occurred_at,sid,created_at) VALUES (?,?,?,?,?,?,?,?)")
+      .bind(`evt_${token(8)}`, name, "/api/pay/webhook", JSON.stringify({ ...props, environment, provider: "stripe" }), environment, nowIso, "", nowIso).run();
+  } catch { /* analytics must not undo a committed grant */ }
+}
+
+function projectMatches(metadata, env) {
+  const tagged = String(metadata?.shipsite_project_id || "");
+  const mine = String(env.SHIPSITE_PROJECT_ID || "");
+  if (!mine) return false;
+  return !tagged || tagged === mine;
+}
+
+function objectProject(object, env) {
+  return projectMatches(object?.metadata, env);
+}
+
+function moneyCents(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n) : 0;
+}
+
+function stripeId(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  return String(value.id || "");
+}
+
+async function insertOrder(env, row) {
+  const now = Math.floor(Date.now() / 1000);
+  const withRef = "INSERT INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end,order_ref) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+  const withoutRef = "INSERT INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+  const base = [row.id, row.user_id, row.user_email, row.tier, row.state, "stripe", row.provider_order_id, row.provider_event_id, row.amount_usd, row.created_at || now, row.updated_at || now, row.expires_at, row.cancel_at_period_end ? 1 : 0];
+  try {
+    await env.DB.prepare(withRef).bind(...base, row.order_ref || null).run();
+  } catch (err) {
+    if (!/order_ref|no such column/i.test(String(err))) throw err;
+    await env.DB.prepare(withoutRef).bind(...base).run();
+  }
+}
+
+async function orderByRef(env, orderRef) {
+  if (!orderRef) return null;
+  try {
+    return await env.DB.prepare("SELECT * FROM orders WHERE order_ref=?").bind(orderRef).first();
+  } catch (err) {
+    if (!/order_ref|no such column/i.test(String(err))) throw err;
+    return null;
+  }
+}
+
+async function bindOrderRef(env, id, orderRef) {
+  if (!id || !orderRef) return;
+  try {
+    await env.DB.prepare("UPDATE orders SET order_ref=? WHERE id=? AND (order_ref IS NULL OR order_ref=?)").bind(orderRef, id, orderRef).run();
+  } catch (err) {
+    if (!/order_ref|no such column/i.test(String(err))) throw err;
+  }
+}
+
+/** Already-verified Stripe event. Shared by /api/pay/webhook and /api/pay/relay. No signature check. */
+export async function fulfillStripeEvent(event, env) {
+  if (!event?.id || !event?.type) return false;
+  if (!env.DB) return false;
+  const object = event.data?.object || {};
+  if (event.livemode === true) {
+    if (!liveMode(env)) return false;
+  } else if (liveMode(env) && event.livemode === false) {
+    return false;
+  }
+  const projectTagged = ["checkout.session", "subscription", "invoice", "charge", "payment_intent"].includes(String(object.object || ""));
+  if (projectTagged && !objectProject(object, env) && !objectProject(object.subscription_details || {}, env) && !objectProject({ metadata: object.metadata }, env)) {
+    return { received: true };
+  }
+  const email = String(object.customer_details?.email || object.customer_email || object.receipt_email || object.metadata?.buyer_email || "").toLowerCase();
+  const tier = String(object.metadata?.shipsite_tier_id || object.metadata?.tier || object.subscription_details?.metadata?.shipsite_tier_id || "");
+  const orderRef = String(object.metadata?.order_id || object.client_reference_id || object.subscription_details?.metadata?.order_id || "");
+  const currency = String(object.currency || "usd").toLowerCase();
+  const amount = Number(object.amount_total ?? object.amount_paid ?? object.amount ?? object.amount_received ?? 0);
+  if (amount && currency && currency !== "usd") return false;
+  const known = new Set(["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "charge.refunded", "charge.refund.updated", "refund.created", "refund.updated"]);
+  if (!known.has(event.type)) return { received: true };
+
+  const prior = await env.DB.prepare("SELECT id FROM events WHERE id=?").bind(event.id).first().catch(() => null);
+  if (prior) return { received: true };
+
+  if (event.type === "checkout.session.completed") {
+    if (String(object.payment_status || "") !== "paid" && String(object.payment_status || "") !== "no_payment_required") return false;
+    if (!email || !tier || !orderRef) return false;
+    if (String(object.metadata?.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID || "")) return false;
+    const saved = await env.DB.prepare("SELECT id, user_email, tier, amount_usd, state FROM orders WHERE order_ref=?").bind(orderRef).first().catch(() => null);
+    if (!saved) return false;
+    if (String(saved.user_email).toLowerCase() !== email) return false;
+    if (saved.tier !== tier) return false;
+    if (Number(saved.amount_usd) !== amount) return false;
+    const account = await accountFor(env, email);
+    const now = Math.floor(Date.now() / 1000);
+    const period = tier === "studio-annual" ? 366 * 86400 : 32 * 86400;
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(event.id, "stripe", event.type, now),
+      env.DB.prepare("UPDATE orders SET state='active', user_id=?, provider_order_id=?, provider_event_id=?, updated_at=?, expires_at=?, cancel_at_period_end=0 WHERE id=? AND state='pending'")
+        .bind(account.id, String(object.subscription || object.payment_intent || object.id || ""), event.id, now, now + period, saved.id),
+    ]);
+    await recordAnalytics(env, "purchase", { order_id: await sha256(orderRef), tier, amount_usd: amount / 100, currency: "USD", provider: "stripe" });
+    return { received: true };
+  }
+
+  if (event.type === "customer.subscription.deleted" || (event.type === "customer.subscription.updated" && ["canceled", "unpaid", "incomplete_expired"].includes(String(object.status || "")))) {
+    if (!email && !orderRef) return false;
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(event.id, "stripe", event.type, now).run();
+    if (orderRef) {
+      await env.DB.prepare("UPDATE orders SET state='cancelled', provider_event_id=?, updated_at=?, cancel_at_period_end=1 WHERE order_ref=? AND state='active'").bind(event.id, now, orderRef).run();
+    } else {
+      await env.DB.prepare("UPDATE orders SET state='cancelled', provider_event_id=?, updated_at=?, cancel_at_period_end=1 WHERE user_email=? AND state='active'").bind(event.id, now, email).run();
+    }
+    return { received: true };
+  }
+
+  if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.created") {
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(event.id, "stripe", event.type, now).run();
+    if (orderRef && object.current_period_end) {
+      await env.DB.prepare("UPDATE orders SET expires_at=?, cancel_at_period_end=?, updated_at=?, provider_order_id=? WHERE order_ref=? AND state='active'")
+        .bind(Number(object.current_period_end), object.cancel_at_period_end ? 1 : 0, now, String(object.id || ""), orderRef).run();
+    }
+    return { received: true };
+  }
+
+  if (event.type === "charge.refunded" || event.type.startsWith("refund.")) {
+    const refund = event.type.startsWith("refund.") ? object : (object.refunds?.data?.[0] || {});
+    const refundId = String(refund.id || object.id || event.id);
+    const already = await env.DB.prepare("SELECT id FROM events WHERE id=?").bind(`refund:${refundId}`).first().catch(() => null);
+    if (already) return { received: true };
+    const refunded = Number(refund.amount || object.amount_refunded || amount || 0);
+    const now = Math.floor(Date.now() / 1000);
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(event.id, "stripe", event.type, now),
+      env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(`refund:${refundId}`, "stripe", "refund", now),
+    ]);
+    if (orderRef) {
+      await env.DB.prepare("UPDATE orders SET state='refunded', provider_event_id=?, updated_at=? WHERE order_ref=? AND state IN ('active','pending')").bind(refundId, now, orderRef).run();
+    } else if (email) {
+      await env.DB.prepare("UPDATE orders SET state='refunded', provider_event_id=?, updated_at=? WHERE user_email=? AND state IN ('active','pending')").bind(refundId, now, email).run();
+    } else {
+      return false;
+    }
+    await recordAnalytics(env, "refund", { order_id: await sha256(orderRef || refundId), tier: tier || "studio", amount_usd: refunded / 100, refund_id: refundId, provider: "stripe" });
+    return { received: true };
+  }
+
+  if (event.type === "invoice.paid") {
+    if (!email && !orderRef) return false;
+    const now = Math.floor(Date.now() / 1000);
+    const extend = object.lines?.data?.[0]?.period?.end || (now + 32 * 86400);
+    await env.DB.prepare("INSERT OR IGNORE INTO events (id, provider, event_type, created_at) VALUES (?,?,?,?)").bind(event.id, "stripe", event.type, now).run();
+    if (orderRef) {
+      await env.DB.prepare("UPDATE orders SET provider_event_id=?, updated_at=?, expires_at=? WHERE order_ref=? AND state='active'").bind(event.id, now, Number(extend), orderRef).run();
+    } else {
+      await env.DB.prepare("UPDATE orders SET provider_event_id=?, updated_at=?, expires_at=? WHERE user_email=? AND state='active'").bind(event.id, now, Number(extend), email).run();
+    }
+    return { received: true };
+  }
+
+  return { received: true };
+}
+
 async function verifyWebhook(raw, request, env) {
   const header = request.headers.get("stripe-signature") || "";
   const timestamp = header.match(/t=([^,]+)/)?.[1];
@@ -407,16 +586,28 @@ export async function handleApi(request, env) {
     return redirect(safePath(oauth.next), [cookie(COOKIE, value, 30 * 86400, url.protocol === "https:"), cookie("gs_oauth", "", 0, url.protocol === "https:")]);
   }
 
-  if (path === "/api/auth/logout" && method === "POST") {
+  if (path === "/api/auth/logout" && (method === "POST" || method === "GET")) {
     const value = cookies(request)[COOKIE];
-    if (value) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash=?").bind(await sha256(value)).run().catch(() => {});
-    return json({ ok: true }, 200, { "set-cookie": cookie(COOKIE, "", 0, url.protocol === "https:") });
+    if (value && env.DB) await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash=?").bind(await sha256(value)).run().catch(() => {});
+    const secure = url.protocol === "https:";
+    const cleared = [cookie(COOKIE, "", 0, secure), cookie("shipsite_session_hint", "", 0, secure, false)];
+    if (wantsHtml(request) || method === "GET") {
+      return new Response(null, { status: 303, headers: { location: "/", "cache-control": "no-store", "set-cookie": cleared } });
+    }
+    return json({ ok: true, signedIn: false }, 200, { "set-cookie": cleared });
   }
 
   if (path === "/api/auth/me" && method === "GET") {
     const account = await session(request, env);
-    const order = account ? await currentOrder(env, account.email) : null;
-    return json(account ? { signed_in: true, user: { email: account.email }, ...planView(order, env) } : { signed_in: false, user: null, ...planView(null, env) });
+    if (!account) return json({ signedIn: false }, 401);
+    const order = await currentOrder(env, account.email);
+    const view = planView(order, env);
+    return json({
+      signedIn: true,
+      user: { email: account.email, name: account.name || "", picture: account.picture || "" },
+      plan: view.paid ? view.tier : "free",
+      subscription: view.paid,
+    });
   }
 
   if (path === "/api/pay/status" && method === "GET") {
@@ -491,24 +682,55 @@ export async function handleApi(request, env) {
     await recordEvent(env, "checkout_started", "/pricing/", { plan });
     const priceId = await ensureStripePrice(env, plan).catch((error) => error);
     if (priceId instanceof Error) return json({ error: "checkout_failed", message: priceId.message || "Checkout failed" }, 502);
+    const buyer = await accountFor(env, account.email);
+    if (!buyer) return json({ error: "account_missing" }, 401);
+    const orderRef = token(16);
+    const orderId = token(16);
+    const started = Math.floor(Date.now() / 1000);
+    const projectId = env.SHIPSITE_PROJECT_ID || "";
+    await insertOrder(env, {
+      id: orderId,
+      user_id: buyer.id,
+      user_email: account.email,
+      tier: plan,
+      state: "pending",
+      provider_order_id: orderRef,
+      provider_event_id: null,
+      amount_usd: TIERS[plan].cents,
+      created_at: started,
+      updated_at: started,
+      expires_at: null,
+      cancel_at_period_end: 0,
+      order_ref: orderRef,
+    });
     const session = {
       mode: "subscription",
       customer_email: account.email,
-      client_reference_id: (await accountFor(env, account.email))?.id || account.email,
+      client_reference_id: orderRef,
       customer: await ensureStripeCustomer(env, account.email),
       success_url: `${originOf(request)}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${originOf(request)}/pricing/?checkout=cancelled`,
       "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
-      "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+      "metadata[shipsite_project_id]": projectId,
       "metadata[shipsite_tier_id]": plan,
       "metadata[shipsite_plan]": plan,
-      "subscription_data[metadata][shipsite_project_id]": env.SHIPSITE_PROJECT_ID || "",
+      "metadata[order_id]": orderRef,
+      "metadata[buyer_email]": account.email,
+      "subscription_data[metadata][shipsite_project_id]": projectId,
       "subscription_data[metadata][shipsite_tier_id]": plan,
       "subscription_data[metadata][shipsite_plan]": plan,
+      "subscription_data[metadata][order_id]": orderRef,
+      "subscription_data[metadata][buyer_email]": account.email,
     };
     if (plan === "studio" && await firstTimeBuyer(env, account.email)) {
       session["subscription_data[trial_period_days]"] = "7";
+    }
+    if (session.mode === "payment") {
+      session["payment_intent_data[metadata][shipsite_project_id]"] = projectId;
+      session["payment_intent_data[metadata][shipsite_tier_id]"] = plan;
+      session["payment_intent_data[metadata][order_id]"] = orderRef;
+      session["payment_intent_data[metadata][buyer_email]"] = account.email;
     }
     for (const [key, value] of Object.entries(checkoutAttribution(searchParams))) {
       session[`metadata[${key}]`] = value;
@@ -516,15 +738,11 @@ export async function handleApi(request, env) {
     }
     const created = await stripe(env, "/checkout/sessions", session).catch((error) => error);
     if (created instanceof Error || !created.url) return json({ error: "checkout_failed", message: created.message || "Checkout failed" }, 502);
-    const checkoutUrl = created.url;
-    const now = Math.floor(Date.now() / 1000);
-    const buyer = await accountFor(env, account.email);
-    if (buyer && created.id) {
-      await env.DB.prepare("INSERT OR IGNORE INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(token(16), buyer.id, account.email, plan, "pending", "stripe", created.id, null, 0, now, now, null, 0).run()
-        .catch(() => null);
+    if (created.id) {
+      await env.DB.prepare("UPDATE orders SET provider_order_id=?, updated_at=? WHERE id=? AND state='pending'")
+        .bind(created.id, Math.floor(Date.now() / 1000), orderId).run().catch(() => null);
     }
-    return wantsHtml(request) ? redirect(checkoutUrl) : json({ checkout_url: checkoutUrl });
+    return wantsHtml(request) ? redirect(created.url) : json({ checkout_url: created.url });
   }
 
   if (path === "/api/pay/return" && method === "GET") {
@@ -545,7 +763,10 @@ export async function handleApi(request, env) {
     const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id || null;
     const periodEnd = Number(session.subscription?.current_period_end || 0) || now + (tier === "studio" ? 7 * 86400 : 365 * 86400);
     const amountCents = Number(session.amount_total ?? 0);
-    const pending = await env.DB.prepare("SELECT id FROM orders WHERE provider_order_id=? AND user_email=? AND state='pending'").bind(session.id, email).first().catch(() => null);
+    const orderRef = String(session.metadata?.order_id || session.client_reference_id || "");
+    const pending = orderRef
+      ? await env.DB.prepare("SELECT id FROM orders WHERE order_ref=? AND user_email=? AND state='pending'").bind(orderRef, email).first().catch(() => null)
+      : await env.DB.prepare("SELECT id FROM orders WHERE provider_order_id=? AND user_email=? AND state='pending'").bind(session.id, email).first().catch(() => null);
     if (pending) {
       // Keep the checkout session id in provider_order_id. /api/pay/plan looks
       // the return up by that id; overwriting it left a paid order as pending.
@@ -573,47 +794,9 @@ export async function handleApi(request, env) {
     const raw = await request.text();
     const event = await verifyWebhook(raw, request, env).catch(() => null);
     if (!event) return json({ error: "invalid_signature" }, 400);
-    const inserted = await env.DB.prepare("INSERT OR IGNORE INTO events (id,provider,event_type,created_at) VALUES (?,?,?,?)")
-      .bind(event.id, "stripe", event.type, Math.floor(Date.now() / 1000)).run();
-    if (!inserted.meta?.changes) return json({ ok: true, duplicate: true });
-    const object = event.data?.object || {};
-    const email = String(object.customer_details?.email || object.customer_email || object.receipt_email || "").toLowerCase();
-    const meta = object.metadata || object.subscription_details?.metadata || object.lines?.data?.[0]?.metadata || {};
-    const tier = meta.shipsite_tier_id || meta.shipsite_plan || "studio";
-    const paidTypes = new Set(["checkout.session.completed", "invoice.paid", "customer.subscription.created", "customer.subscription.updated"]);
-    const refunded = event.type === "charge.refunded";
-    const cancelled = event.type === "customer.subscription.deleted";
-    const active = paidTypes.has(event.type) && !refunded && !cancelled && object.status !== "canceled";
-    if (email && TIERS[tier] && (active || refunded || cancelled)) {
-      let account = await accountFor(env, email);
-      const now = Math.floor(Date.now() / 1000);
-      if (!account) {
-        const id = token(16);
-        await env.DB.prepare("INSERT INTO accounts (id,email,created_at,updated_at) VALUES (?,?,?,?)").bind(id, email, now, now).run();
-        account = { id };
-      }
-      const customer = typeof object.customer === "string" ? object.customer : object.customer?.id || null;
-      const sessionId = event.type === "checkout.session.completed" ? object.id : object.metadata?.checkout_session_id || "";
-      // Keep a checkout session id once we have one. Replacing it with the
-      // customer id made /api/pay/plan?session_id= report the paid order as pending.
-      const orderRef = sessionId || (customer && String(customer).startsWith("cus_") ? customer : object.subscription || customer || object.id);
-      const periodEnd = Number(object.current_period_end || object.lines?.data?.[0]?.period?.end || 0);
-      const amountCents = Number(object.amount_total ?? object.amount_paid ?? object.amount_refunded ?? TIERS[tier].cents);
-      const nextState = refunded ? "refunded" : cancelled ? "cancelled" : "active";
-      const pending = sessionId
-      ? await env.DB.prepare("SELECT id FROM orders WHERE provider_order_id=? AND user_email=? AND state IN ('pending','active')").bind(sessionId, email).first().catch(() => null)
-      : await env.DB.prepare("SELECT id FROM orders WHERE user_email=? AND tier=? AND state IN ('pending','active') ORDER BY created_at DESC LIMIT 1").bind(email, tier).first().catch(() => null);
-      if (pending) {
-        await env.DB.prepare("UPDATE orders SET state=?, provider_order_id=COALESCE(?, provider_order_id), provider_event_id=?, amount_usd=?, updated_at=?, expires_at=COALESCE(?, expires_at), cancel_at_period_end=? WHERE id=?")
-          .bind(nextState, sessionId || null, event.id, amountCents, now, periodEnd || null, object.cancel_at_period_end ? 1 : 0, pending.id).run();
-      } else {
-        await env.DB.prepare("INSERT INTO orders (id,user_id,user_email,tier,state,provider,provider_order_id,provider_event_id,amount_usd,created_at,updated_at,expires_at,cancel_at_period_end) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-          .bind(token(16), account.id, email, tier, nextState, "stripe", orderRef, event.id, amountCents, now, now, periodEnd || null, object.cancel_at_period_end ? 1 : 0).run();
-      }
-      if (active) await recordEvent(env, "purchase", "/account/", { tier, plan: tier, amount_usd: amountCents / 100 });
-      if (refunded) await recordEvent(env, "refund", "/account/", { tier, plan: tier, amount_usd: amountCents / 100 });
-    }
-    return json({ ok: true });
+    const result = await fulfillStripeEvent(event, env);
+    if (!result || result.ok === false) return json({ error: result?.error || "fulfillment_failed" }, result?.status || 500);
+    return json(result);
   }
 
   return json({ error: "not_found" }, 404);
