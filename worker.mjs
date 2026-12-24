@@ -1,4 +1,6 @@
-import { handleApi } from "./backend/routes.mjs";
+import { handleApi, fulfillStripeEvent } from "./backend/routes.mjs";
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -185,6 +187,13 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const pathname = new URL(request.url).pathname;
     if (pathname.startsWith("/api/")) {
+      const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+      if (authResponse) return withTransport(request, authResponse, env);
+      const relayResponse = await handleShipsiteRelay(request, env, {
+        projectId: env.SHIPSITE_PROJECT_ID,
+        fulfill: (event, e) => fulfillStripeEvent(event, e),
+      });
+      if (relayResponse) return withTransport(request, relayResponse, env);
       const api = await handleApi(request, env);
       return withTransport(request, api || new Response(JSON.stringify({ error: "not_found" }), { status: 404, headers: { "content-type": "application/json" } }), env);
     }
