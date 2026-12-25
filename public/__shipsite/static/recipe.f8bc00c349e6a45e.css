@@ -53,7 +53,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    prose beside its aside, or an 80ch column centred when nothing sits beside it. */
 .home-native > .ss-section{max-width:none;margin-inline:0;padding-left:0;padding-right:0}
 .home-native > .ss-section .ss-container{grid-column:feature;inline-size:auto;margin-inline:0;max-inline-size:none}
-.home-native > .ss-section .ss-body:not([data-aside]) > .ss-flow{max-inline-size:65ch;margin-inline:auto}
+.home-native > .ss-section .ss-body:not([data-aside]) > .ss-flow{max-inline-size:48ch;margin-inline:auto}
+.ss-section .ss-body > .ss-flow,.ss-section .ss-body > .ss-flow > p,.ss-section .ss-body > .ss-flow > .ss-set,.ss-section .ss-body > .ss-flow > .ss-set p,.ss-section .ss-body > .ss-flow > .ss-set li{max-inline-size:48ch;max-width:48ch;box-sizing:border-box}
 .home-native > section > p,
 .home-native > section .prose,
 .home-native > section .prose p,
@@ -67,12 +68,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .home-native .item-list,
 .home-native .item-list li,
 .home-native .steps-list,
-.home-native .steps-list li{display:block;width:auto;max-width:62ch;min-width:0;box-sizing:border-box;overflow-wrap:break-word;white-space:normal}
+.home-native .steps-list li{display:block;width:auto;max-width:48ch;min-width:0;box-sizing:border-box;overflow-wrap:break-word;white-space:normal}
 .page-wide{max-width:1120px}
-.page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:52ch;width:auto;box-sizing:border-box}
-.pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .results-proof{display:block;width:auto;max-width:52ch;min-width:0;box-sizing:border-box}
-.pricing-page .plan-note,.pricing-page .plan p{display:block;width:auto;max-width:52ch;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
-		.pricing-page .offer-terms{display:block;width:auto;max-width:52ch;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;margin:12px 0}
+.page-wide > section > p,.page-wide .prose p,.page-wide .faq-list p,.page-wide .lede,.page-wide .lede p{max-width:48ch;width:auto;box-sizing:border-box}
+.pricing-page .prose p,.pricing-page .lede,.pricing-page .lede p,.pricing-page .faq-list p,.pricing-page section > p,.pricing-page .results-proof{display:block;width:auto;max-width:48ch;min-width:0;box-sizing:border-box}
+.pricing-page .plan-note,.pricing-page .plan p{display:block;width:auto;max-width:48ch;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+		.pricing-page .offer-terms{display:block;width:auto;max-width:48ch;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;margin:12px 0}
 	.pricing-page .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;justify-content:stretch;max-width:none;min-width:0;width:100%}
 	.pricing-page .plan{max-width:none;min-width:0;overflow:visible}
 .page-head{margin:0;padding:0;min-height:0}
@@ -81,9 +82,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    single column above the instrument, so the title and its copy share the
    reading measure of 45–75 characters. */
 .home-native .home-hero{display:block;margin:0 0 16px}
-.home-native .home-hero h1,.home-native .page-head h1{font-size:var(--text-display, var(--step-4, 2.488rem));line-height:1.1;margin:0 0 8px;max-width:22ch}
-.home-native .home-hero .home-hero-copy{max-width:52ch}
-.home-native .home-hero .home-hero-copy p{max-width:52ch;width:auto}
+.home-hero h1,.home-native .home-hero h1,.home-native .page-head h1{font-size:var(--text-display);line-height:1.1;margin:0 0 8px;max-width:22ch}
+.home-native .home-hero .home-hero-copy{max-width:48ch}
+.home-native .home-hero .home-hero-copy p{max-width:48ch;width:auto}
 .pricing-page{padding-top:0;padding-bottom:32px}
 .pricing-page .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
 .pricing-page .page-head h1{font-size:1.55rem;line-height:1.1;margin:0;flex:1 1 auto}
@@ -96,10 +97,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* Paragraph gap from the spacing scale (0.75em, above the 0.5em floor). Margin on
    the following block, so a later margin:0 cannot collapse this pair to 0. */
 .pricing-page .offer-terms,
-.pricing-page .results-proof,
-.pricing-page > p,
-.pricing-page > section > p,
-.pricing-page .faq-list p{display:block;width:min(100%,62ch);max-width:62ch;margin-block:0 0.75em;box-sizing:border-box}
+	.pricing-page .results-proof,
+	.pricing-page > p,
+	.pricing-page > section > p,
+	.pricing-page .faq-list p{display:block;width:min(100%,48ch);max-width:48ch;margin-block:0 0.75em;box-sizing:border-box}
 .pricing-page .offer-terms + *,
 .pricing-page .results-proof + *,
 .pricing-page > p + *{display:block;margin-block-start:0.75em}
@@ -118,7 +119,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .lede{font-size:1.15rem;color:var(--muted);margin:0}
 main.page > .page-head + section,main.page > section + section,.home-native > section + section,.page > section + section{margin-top:var(--space-section)}
-.prose p,.lede p,.play-copy p,.home-section p,.home-section .prose,.home-section .prose p,section > p,p.offer-terms,.item-list,.item-list li,.license-credit{max-width:52ch}
+.prose p,.lede p,.play-copy p,.home-section p,.home-section .prose,.home-section .prose p,section > p,p.offer-terms,.item-list,.item-list li,.license-credit{max-width:65ch}
 .prose p + p,.prose .prose-action + p,.lede p + p,.play-copy p + p,.home-section p + p,section > p + p{margin-top:0.75em}
 .prose-action{margin:8px 0 16px}
 .prose-action a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
@@ -167,10 +168,10 @@ select,input[type="email"],textarea{background:#062019;border:2px solid #d7eadb;
 	.controls select,.take-row select{min-height:40px}
 	.take-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;box-sizing:border-box;padding:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
 				.take-row .btn.tonal{align-self:stretch;min-height:44px}
-			.take-row [data-tool-output],.take-row .take-note{max-width:52ch;margin:0}
+			.take-row [data-tool-output],.take-row .take-note{max-width:48ch;margin:0}
 		.take-note{margin:0;font-size:.82rem;color:var(--muted)}
 .home-close{display:grid;gap:12px;margin:0;padding:0;min-height:0;border-top:0}
-	.home-close p{margin:0 0 0.75em;max-width:52ch}
+	.home-close p{margin:0 0 0.75em;max-width:48ch}
 	.home-close .btn{justify-self:start;min-width:160px}
 	.faq details{padding:10px 0}
 .faq summary{cursor:pointer;font-weight:650}
@@ -280,17 +281,17 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .steps-scan li+li{margin-top:0}
 .steps-scan li{padding:12px 14px;border:1px solid var(--line);background:var(--paper-2)}
 .steps-scan .step-title{display:block}
-.item-list{display:grid;gap:.5em;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none;max-width:52ch;width:min(100%,52ch)}
-.item-list li{margin:0 0 0.75em;line-height:1.5;padding:10px 12px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);max-width:52ch;box-sizing:border-box}
+.item-list{display:grid;gap:.5em;grid-template-columns:minmax(0,1fr);margin:0;padding:0;list-style:none;max-width:48ch;width:min(100%,48ch)}
+.item-list li{margin:0 0 0.75em;line-height:1.5;padding:10px 12px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);max-width:48ch;box-sizing:border-box}
 .key-map,.hand-map,.stay-map{margin:var(--space) 0 0;max-width:420px}
 .key-map svg,.hand-map svg,.stay-map svg{width:100%;height:auto;display:block}
 .key-map rect,.hand-map circle,.stay-map rect{fill:var(--surface);stroke:var(--line);stroke-width:2}
 .key-map text,.hand-map text,.stay-map text{fill:var(--text);font-size:13px;text-anchor:middle;font-family:inherit}
 .key-map figcaption,.hand-map figcaption,.stay-map figcaption{margin-top:6px;color:var(--muted);font-size:.9rem}
 .home-under-tool{margin:8px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
-.home-hero-copy,.home-hero-copy .prose,.home-hero-copy p{max-width:52ch}
-.home-hero-copy p,.home-native .prose p,.page .prose p{max-width:52ch}
-.home-native .prose p,.page .prose p,.home-hero-copy p,.lede p{margin:0 0 0.75em;max-width:52ch}
+.home-hero-copy,.home-hero-copy .prose,.home-hero-copy p{max-width:48ch}
+.home-hero-copy p,.home-native .prose p,.page .prose p{max-width:48ch}
+.home-native .prose p,.page .prose p,.home-hero-copy p,.lede p{margin:0 0 0.75em;max-width:48ch}
 /* Home sections sit in a full-width column. Cap every reading paragraph,
    including the camera note, so a line stays inside 45–75 characters. */
 .home-native .home-section,
@@ -301,8 +302,8 @@ form.feedback-form{display:grid;gap:18px;margin:0;max-width:none}
 .home-native .home-section .item-list li,
 .home-native .item-list li,
 .home-native .home-hero .home-hero-copy,
-.home-native .home-hero .home-hero-copy p,
-.license-credit{max-width:52ch}
+.home-native .home-hero .home-hero-copy p{max-width:48ch}
+.license-credit{max-width:48ch;width:min(100%,48ch)}
 .home-native .ss-section{max-width:none;width:100%;margin-inline:0}
 .home-native .ss-section .ss-container{max-width:none;width:100%}
 .home-native .prose p + p,.page .prose p + p,.home-hero-copy p + p,.lede p + p{margin-top:0.75em}

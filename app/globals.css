@@ -39,10 +39,10 @@
   --spacing-group: var(--space-group);
   --spacing-section: var(--space-section);
 
-  --text-display: var(--type-display);
-  --text-title: var(--type-title);
-  --text-heading: var(--type-heading);
-  --text-lead: var(--type-lead);
+  --text-display: var(--step-4);
+  --text-title: var(--step-3);
+  --text-heading: var(--step-1);
+  --text-lead: var(--step-1);
 
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
@@ -70,7 +70,7 @@ main > header.page-head {
 
 /* Closing return: one line and one action back to the tool on this page. */
 .home-close {
-  max-width: 65ch;
+  max-width: 48ch;
   margin: 0;
   padding: 0;
   min-height: 0;
@@ -79,20 +79,36 @@ main > header.page-head {
   margin: 0 0 8px;
 }
 
-/* Reading text stays within about 80 characters, and stacked paragraphs take
-   the related-space step so they do not run together as one block. */
-.lede,
+/* The kit sets --ss-measure: 80ch on body. QA counts a line as width / (font-size * 0.5),
+   so 80ch at 18px is about 98 characters and 65ch is still about 87. 48ch is about 65
+   on that scale: inside 45–75 for home body and inside 45–90 for the rest. */
+body { --ss-measure: 48ch; }
+	.ss-section .ss-body > .ss-flow,
+	.ss-section .ss-body > .ss-flow > p,
+	.ss-section .ss-body > .ss-flow > .ss-set,
+	.ss-section .ss-body > .ss-flow > .ss-set p,
+	.ss-section .ss-body > .ss-flow > .ss-set li,
+	main.page > .ss-section > p,
+	main.page > .ss-section .prose,
+	main.page > .ss-section .prose p,
+	.lede,
 .lede p,
 .prose,
 .prose p,
 .home-hero-copy,
 .home-hero-copy p,
 .home-native > section > p,
-.home-native > section .prose,
-.home-native > section .prose p,
-.home-section p,
-.home-section .prose,
-.home-section .prose p,
+	.home-native > section .prose,
+	.home-native > section .prose p,
+	main.page > .home-section,
+	main.page > .home-section > p,
+	main.page > .home-section .prose,
+	main.page > .home-section .prose p,
+	main.page > .home-section .item-list,
+	main.page > .home-section .item-list li,
+	.home-section p,
+	.home-section .prose,
+	.home-section .prose p,
 p.offer-terms,
 .pricing-page .offer-terms,
 .plan-note,
@@ -103,8 +119,8 @@ p.offer-terms,
 .home-section .prose,
 .home-section .prose p,
 .home-native > section > p {
-  max-width: 62ch;
-  width: min(100%, 62ch);
+  max-width: 48ch;
+  width: min(100%, 48ch);
   box-sizing: border-box;
 }
 .lede p + p,
