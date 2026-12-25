@@ -86,8 +86,26 @@ main > header.page-head {
 .prose,
 .prose p,
 .home-hero-copy,
-.home-hero-copy p {
-  max-width: 80ch;
+.home-hero-copy p,
+.home-native > section > p,
+.home-native > section .prose,
+.home-native > section .prose p,
+.home-section p,
+.home-section .prose,
+.home-section .prose p,
+p.offer-terms,
+.pricing-page .offer-terms,
+.plan-note,
+.pricing-page .plan-note,
+.item-list,
+.item-list li,
+.license-credit,
+.home-section .prose,
+.home-section .prose p,
+.home-native > section > p {
+  max-width: 62ch;
+  width: min(100%, 62ch);
+  box-sizing: border-box;
 }
 .lede p + p,
 .prose p + p,
