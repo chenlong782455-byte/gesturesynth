@@ -86,8 +86,8 @@
     {
       "path": "/about/",
       "contentKey": "about",
-      "title": "What is Gesturesynth: free browser chords",
-      "description": "Gesturesynth is a free browser instrument. Keys or touch play the notes.",
+      "title": "About Gesturesynth: free chords in the browser",
+      "description": "About Gesturesynth: hold a letter key for a chord and add one note. Sound starts with the camera off. This is not the webcam-only project at gesturesynth.me.",
       "index": true,
       "canonical": "/about/",
       "navLabel": "About Gesturesynth",
