@@ -58,7 +58,6 @@ export function PricingPage({ content, config }: NativePageProps) {
             <p className="price"><span>$0</span></p>
             <p className="plan-note">120 seconds per take.</p>
             <ul>
-              <li>Play chords and melodies, replay a take, and download a local audio file</li>
               <li>120 seconds per take</li>
             </ul>
             <p><Link className="btn" href="/">Play free now</Link></p>
@@ -118,7 +117,7 @@ export function PricingPage({ content, config }: NativePageProps) {
 
             </div>
           ) : null}
-          {section.items?.length && section.title !== "Choose a plan" ? (
+          {section.items?.length && section.title !== "Choose a plan" && section.title !== "Plans" ? (
             <ul>{section.items.map((item) => <li key={item.title}><strong>{item.title}</strong> <RichText text={item.body} /></li>)}</ul>
           ) : null}
         </section>
